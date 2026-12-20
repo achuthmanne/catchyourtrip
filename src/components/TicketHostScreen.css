@@ -1,0 +1,52 @@
+.host-screen {
+  width: 100%;
+  min-height: 100svh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  animation: hostFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.host-main {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.host-page-head {
+  text-align: center;
+}
+
+.host-title {
+  margin: 0 0 8px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.8rem, 3.2vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #0a0a0a;
+}
+
+.host-title-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #ef233c;
+  padding: 0 4px;
+}
+
+.host-subtitle {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.96rem;
+  color: #71717a;
+}
+
+@keyframes hostFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

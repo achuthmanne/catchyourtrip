@@ -1,0 +1,448 @@
+.role-screen {
+  width: 100%;
+  min-height: 100svh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 32px 56px;
+  animation: roleFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.role-header {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.role-brand-btn {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.role-brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.24em;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: #0a0a0a;
+}
+
+.role-brand-accent {
+  position: relative;
+  display: inline-block;
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.18em;
+  letter-spacing: 0;
+  color: #ef233c;
+  padding: 0 0.1em;
+}
+
+.role-brand-arc {
+  position: absolute;
+  left: 27%;
+  bottom: 0.06em;
+  width: 67%;
+  height: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.role-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 28px;
+}
+
+.role-heading-wrap {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 44px;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: roleRise 0.55s 0.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.role-title {
+  margin: 0 0 10px;
+  min-height: 1.45em;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  color: #0a0a0a;
+}
+
+.role-title-highlight {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  letter-spacing: 0;
+  color: #ef233c;
+  padding: 0 0.05em;
+}
+
+.role-typing-caret {
+  display: inline-block;
+  width: 2.5px;
+  height: 0.9em;
+  margin-left: 4px;
+  vertical-align: -0.1em;
+  border-radius: 2px;
+  background-color: #ef233c;
+  animation: caretBlink 0.9s steps(1) infinite;
+}
+
+.role-subtitle {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 400;
+  color: #71717a;
+}
+
+.role-cards-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 44px;
+}
+
+.role-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 0;
+  border-radius: 22px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: transform 0.2s ease;
+}
+
+.role-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 32px 24px;
+}
+
+.role-card:nth-child(1) {
+  animation: roleRise 0.58s 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.role-card:nth-child(2) {
+  animation: roleRise 0.58s 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.role-card:active {
+  transform: scale(0.992);
+}
+
+.role-card:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 4px;
+}
+
+.role-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.role-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.role-icon-box svg {
+  width: 22px;
+  height: 22px;
+}
+
+.role-icon-seeker {
+  background-color: #f4f4f5;
+  color: #0a0a0a;
+}
+
+.role-icon-host {
+  background-color: #fef2f2;
+  color: #ef233c;
+}
+
+.role-badge {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.role-badge-neutral {
+  background-color: #f4f4f5;
+  color: #52525b;
+}
+
+.role-badge-accent {
+  background-color: #fef2f2;
+  color: #ef233c;
+}
+
+.role-card-body {
+  flex: 1;
+  margin-bottom: 22px;
+}
+
+.role-card-title {
+  margin: 0 0 8px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #0a0a0a;
+}
+
+.role-card-desc {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #52525b;
+}
+
+.role-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-chip {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #52525b;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background-color: #f4f4f5;
+}
+
+/* Ticket Tear-Line & Side Perforation Notches */
+.ticket-tear-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  pointer-events: none;
+}
+
+.ticket-notch-inward {
+  width: 10px;
+  height: 20px;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  flex-shrink: 0;
+}
+
+.ticket-notch-left {
+  border-left: none;
+  border-radius: 0 20px 20px 0;
+  margin-left: -1.5px;
+}
+
+.ticket-notch-right {
+  border-right: none;
+  border-radius: 20px 0 0 20px;
+  margin-right: -1.5px;
+}
+
+.ticket-dash-line {
+  flex: 1;
+  height: 0;
+  margin: 0 10px;
+  border-top: 1.5px dashed #e4e4e7;
+}
+
+.role-card-footer {
+  width: 100%;
+  padding: 16px 32px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ticket-stub-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ticket-barcode {
+  width: 34px;
+  height: 14px;
+  color: #d4d4d8;
+  transition: color 0.28s ease;
+}
+
+.role-card:hover .ticket-barcode {
+  color: #a1a1aa;
+}
+
+.role-action-text {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #0a0a0a;
+}
+
+.role-arrow-circle {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background-color 0.28s ease;
+}
+
+.role-card:hover .role-arrow-circle {
+  background-color: #ef233c;
+}
+
+.role-arrow {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+
+.role-arrow-primary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.role-arrow-secondary {
+  transform: translateX(-16px);
+  opacity: 0;
+}
+
+.role-card:hover .role-arrow-primary {
+  transform: translateX(16px);
+  opacity: 0;
+}
+
+.role-card:hover .role-arrow-secondary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+@keyframes roleFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes roleRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes caretBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .role-screen {
+    padding: 20px 16px 36px;
+  }
+
+  .role-main {
+    padding-top: 24px;
+  }
+
+  .role-heading-wrap {
+    margin-bottom: 28px;
+  }
+
+  .role-title {
+    min-height: 2.8em;
+  }
+
+  .role-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .role-card-content {
+    padding: 24px 22px 18px;
+  }
+
+  .role-card-footer {
+    padding: 14px 22px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-screen,
+  .role-heading-wrap,
+  .role-card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .role-typing-caret {
+    display: none;
+  }
+}

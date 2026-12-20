@@ -1,0 +1,262 @@
+.splash-screen {
+  width: 100%;
+  min-height: 100svh;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  user-select: none;
+}
+
+.splash-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
+.splash-wordmark {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.28em;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 6vw, 3.85rem);
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+  text-transform: lowercase;
+  color: #0a0a0a;
+  text-align: center;
+}
+
+.word-item {
+  display: inline-block;
+  opacity: 0;
+}
+
+.word-catch {
+  transform: translateX(-26px) scale(0.95);
+  letter-spacing: 0.03em;
+}
+
+.word-trip {
+  transform: translateX(26px) scale(0.95);
+  letter-spacing: 0.03em;
+}
+
+.word-your {
+  transform: translateY(6px) scale(0.78);
+}
+
+.splash-stage.is-playing .word-catch {
+  animation: convergeLeft 0.68s 0.08s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-stage.is-playing .word-trip {
+  animation: convergeRight 0.68s 0.08s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-stage.is-playing .word-your {
+  animation: centerSpring 0.62s 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.splash-wordmark-accent {
+  position: relative;
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.18em;
+  letter-spacing: 0;
+  color: #ef233c;
+  padding: 0 0.14em;
+}
+
+.splash-arc {
+  position: absolute;
+  left: 27%;
+  bottom: 0.08em;
+  width: 67%;
+  height: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.splash-arc-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.splash-stage.is-playing .splash-arc-path {
+  animation: drawArc 0.58s 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Neat Minimal Pill CTA */
+.splash-cta-wrap {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.splash-stage.is-playing .splash-cta-wrap {
+  animation: ctaReveal 0.62s 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.journey-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 7px 0 20px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 999px;
+  background: rgba(244, 244, 246, 0.72);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.journey-cta:active {
+  transform: scale(0.985);
+}
+
+.journey-cta:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 4px;
+}
+
+.journey-cta-label {
+  white-space: nowrap;
+}
+
+.journey-cta-circle {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background-color 0.28s ease;
+}
+
+.journey-cta:hover .journey-cta-circle {
+  background-color: #ef233c;
+}
+
+.journey-arrow {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+
+.journey-arrow-primary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.journey-arrow-secondary {
+  transform: translateX(-16px);
+  opacity: 0;
+}
+
+.journey-cta:hover .journey-arrow-primary {
+  transform: translateX(16px);
+  opacity: 0;
+}
+
+.journey-cta:hover .journey-arrow-secondary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+@keyframes convergeLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-26px) scale(0.95);
+    letter-spacing: 0.03em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    letter-spacing: -0.035em;
+  }
+}
+
+@keyframes convergeRight {
+  0% {
+    opacity: 0;
+    transform: translateX(26px) scale(0.95);
+    letter-spacing: 0.03em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    letter-spacing: -0.035em;
+  }
+}
+
+@keyframes centerSpring {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.78);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawArc {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ctaReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-stage.is-playing .word-catch,
+  .splash-stage.is-playing .word-trip,
+  .splash-stage.is-playing .word-your,
+  .splash-stage.is-playing .splash-arc-path,
+  .splash-stage.is-playing .splash-cta-wrap {
+    animation: none;
+  }
+
+  .word-item,
+  .splash-cta-wrap {
+    opacity: 1;
+    transform: none;
+    letter-spacing: inherit;
+  }
+
+  .splash-arc-path {
+    stroke-dashoffset: 0;
+  }
+}
