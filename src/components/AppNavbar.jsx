@@ -5,7 +5,20 @@ function getInitial(name) {
   return name.trim().charAt(0).toUpperCase();
 }
 
+const HOST_TABS = [
+  { id: 'host', label: 'host a ticket' },
+  { id: 'my-tickets', label: 'my tickets', showCount: true },
+  { id: 'plan-trip', label: 'plan a trip' },
+];
+
+const SEEKER_TABS = [
+  { id: 'browse', label: 'find tickets' },
+  { id: 'requests', label: 'urgent requests' },
+  { id: 'plan-trip', label: 'plan a trip' },
+];
+
 function AppNavbar({
+  variant = 'host',
   activeTab = 'host',
   onTabChange,
   ticketCount = 0,
@@ -14,6 +27,8 @@ function AppNavbar({
   onSignOut,
   onBackHome,
 }) {
+  const tabs = variant === 'seeker' ? SEEKER_TABS : HOST_TABS;
+
   return (
     <header className="app-navbar">
       <div className="app-navbar-inner">
@@ -49,38 +64,21 @@ function AppNavbar({
 
         <nav className="app-navbar-center" aria-label="Primary navigation">
           <div className="nav-tabs-pill" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'host'}
-              className={`nav-tab-btn ${activeTab === 'host' ? 'is-active' : ''}`}
-              onClick={() => onTabChange?.('host')}
-            >
-              host a ticket
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'my-tickets'}
-              className={`nav-tab-btn ${activeTab === 'my-tickets' ? 'is-active' : ''}`}
-              onClick={() => onTabChange?.('my-tickets')}
-            >
-              <span>my tickets</span>
-              {ticketCount > 0 ? (
-                <span className="nav-tab-count">{ticketCount}</span>
-              ) : null}
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'plan-trip'}
-              className={`nav-tab-btn ${activeTab === 'plan-trip' ? 'is-active' : ''}`}
-              onClick={() => onTabChange?.('plan-trip')}
-            >
-              plan a trip
-            </button>
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                className={`nav-tab-btn ${activeTab === tab.id ? 'is-active' : ''}`}
+                onClick={() => onTabChange?.(tab.id)}
+              >
+                <span>{tab.label}</span>
+                {tab.showCount && ticketCount > 0 ? (
+                  <span className="nav-tab-count">{ticketCount}</span>
+                ) : null}
+              </button>
+            ))}
           </div>
         </nav>
 

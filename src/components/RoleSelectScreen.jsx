@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import SharpArrow from './SharpArrow';
 import './RoleSelectScreen.css';
 
 const HEADLINE_PHRASES = [
@@ -203,32 +204,8 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
                 <span className="role-action-text">find a ticket</span>
               </div>
               <span className="role-arrow-circle" aria-hidden="true">
-                <svg
-                  className="role-arrow role-arrow-primary"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                >
-                  <path
-                    d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <svg
-                  className="role-arrow role-arrow-secondary"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                >
-                  <path
-                    d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <SharpArrow className="role-arrow role-arrow-primary" />
+                <SharpArrow className="role-arrow role-arrow-secondary" />
               </span>
             </div>
           </button>
@@ -262,14 +239,14 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
               <div className="role-card-body">
                 <h2 className="role-card-title">ticket host</h2>
                 <p className="role-card-desc">
-                  plans changed or holding an extra seat? share your ticket at
-                  original price so no journey goes missed.
+                  plans changed or holding an extra seat? share your spare
+                  ticket cleanly so no journey goes missed.
                 </p>
               </div>
 
               <div className="role-card-meta">
-                <span className="role-chip">smart whatsapp paste</span>
-                <span className="role-chip">original fare badge</span>
+                <span className="role-chip">train · bus · flight</span>
+                <span className="role-chip">direct whatsapp connect</span>
               </div>
             </div>
 
@@ -297,32 +274,8 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
                 <span className="role-action-text">host a ticket</span>
               </div>
               <span className="role-arrow-circle" aria-hidden="true">
-                <svg
-                  className="role-arrow role-arrow-primary"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                >
-                  <path
-                    d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <svg
-                  className="role-arrow role-arrow-secondary"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                >
-                  <path
-                    d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <SharpArrow className="role-arrow role-arrow-primary" />
+                <SharpArrow className="role-arrow role-arrow-secondary" />
               </span>
             </div>
           </button>

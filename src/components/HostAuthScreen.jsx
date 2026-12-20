@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createHostAccount, signInHost } from '../data/authStore';
+import SharpArrow from './SharpArrow';
 import './HostAuthScreen.css';
 
 function HostAuthScreen({ onBackHome, onSwitchPath, onAuthenticated }) {
@@ -198,7 +199,8 @@ function HostAuthScreen({ onBackHome, onSwitchPath, onAuthenticated }) {
                         switchMode(mode === 'signup' ? 'signin' : 'signup')
                       }
                     >
-                      {mode === 'signup' ? 'go to sign in →' : 'create account →'}
+                      <span>{mode === 'signup' ? 'go to sign in' : 'create account'}</span>
+                      <SharpArrow className="auth-inline-arrow" />
                     </button>
                   ) : null}
                 </div>
@@ -219,32 +221,8 @@ function HostAuthScreen({ onBackHome, onSwitchPath, onAuthenticated }) {
                         : 'sign in & continue'}
                   </span>
                   <span className="auth-arrow-circle" aria-hidden="true">
-                    <svg
-                      className="auth-arrow auth-arrow-primary"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                    >
-                      <path
-                        d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <svg
-                      className="auth-arrow auth-arrow-secondary"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                    >
-                      <path
-                        d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    <SharpArrow className="auth-arrow auth-arrow-primary" />
+                    <SharpArrow className="auth-arrow auth-arrow-secondary" />
                   </span>
                 </button>
               </div>

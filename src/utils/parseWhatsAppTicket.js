@@ -144,6 +144,11 @@ function extractPrice(text) {
   };
 }
 
+function extractTrainNumber(text) {
+  const match = text.match(/\b(\d{5})\b/);
+  return match ? match[1] : '';
+}
+
 export function parseWhatsAppTicket(rawText) {
   if (!rawText || !rawText.trim()) {
     return null;
@@ -153,6 +158,7 @@ export function parseWhatsAppTicket(rawText) {
   const route = extractRoute(rawText);
   const date = extractDate(rawText);
   const phone = extractPhone(rawText);
+  const trainNumber = mode === 'train' ? extractTrainNumber(rawText) : '';
   const serviceName = extractServiceName(rawText, mode);
   const seatClass = extractClassAndSeat(rawText);
   const status = extractStatus(rawText);
@@ -160,6 +166,7 @@ export function parseWhatsAppTicket(rawText) {
 
   return {
     mode,
+    trainNumber,
     serviceName,
     from: route.from,
     to: route.to,

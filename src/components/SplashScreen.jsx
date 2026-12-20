@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import SharpArrow from './SharpArrow';
 import './SplashScreen.css';
 
 function SplashScreen({ onGetStarted }) {
@@ -85,32 +86,8 @@ function SplashScreen({ onGetStarted }) {
           >
             <span className="journey-cta-label">start your journey</span>
             <span className="journey-cta-circle" aria-hidden="true">
-              <svg
-                className="journey-arrow journey-arrow-primary"
-                viewBox="0 0 20 20"
-                fill="none"
-              >
-                <path
-                  d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <svg
-                className="journey-arrow journey-arrow-secondary"
-                viewBox="0 0 20 20"
-                fill="none"
-              >
-                <path
-                  d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <SharpArrow className="journey-arrow journey-arrow-primary" />
+              <SharpArrow className="journey-arrow journey-arrow-secondary" />
             </span>
           </button>
         </div>

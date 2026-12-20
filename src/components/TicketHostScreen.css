@@ -9,13 +9,20 @@
 
 .host-main {
   width: 100%;
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 40px 24px 64px;
+  padding: 28px 24px 72px;
+}
+
+.host-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .host-page-head {
   text-align: center;
+  margin-bottom: 6px;
 }
 
 .host-title {
@@ -39,7 +46,789 @@
   margin: 0;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.96rem;
-  color: #71717a;
+  color: #0a0a0a;
+}
+
+.clean-card {
+  border: 1.5px solid #e4e4e7;
+  border-radius: 22px;
+  background-color: #ffffff;
+  padding: 26px;
+}
+
+/* Smart Paste Card */
+.smart-paste-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.smart-pill {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background-color: #fef2f2;
+  color: #ef233c;
+}
+
+.smart-caption {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  color: #a1a1aa;
+}
+
+.smart-textarea {
+  width: 100%;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background-color: #fafafa;
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.smart-textarea:focus {
+  border-color: #0a0a0a;
+  background-color: #ffffff;
+}
+
+.smart-paste-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.smart-feedback {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  color: #52525b;
+}
+
+.pill-action-btn {
+  height: 38px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Host Form Card */
+.host-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mode-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-tab {
+  height: 44px;
+  border-radius: 13px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.mode-tab svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mode-tab.is-active {
+  border-color: #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.train-lookup-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.train-lookup-grid,
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.route-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.autocomplete-wrap {
+  position: relative;
+}
+
+.field-label {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #0a0a0a;
+}
+
+.field-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.field-input:focus {
+  border-color: #0a0a0a;
+}
+
+.field-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.field-textarea:focus {
+  border-color: #0a0a0a;
+}
+
+.fare-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fare-type-btn {
+  height: 44px;
+  border-radius: 13px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.fare-type-btn.is-active {
+  border-color: #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.bp-fare-tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.bp-fare-tag.is-negotiable {
+  border-color: #fecdd3;
+  background-color: #fff5f6;
+  color: #ef233c;
+}
+
+.autocomplete-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 14px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.autocomplete-item {
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.autocomplete-item:hover {
+  background-color: #f4f4f5;
+}
+
+.ac-primary {
+  font-size: 0.86rem;
+  color: #0a0a0a;
+}
+
+.ac-sub {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #0a0a0a;
+  white-space: nowrap;
+}
+
+.ac-sub-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ac-arrow {
+  width: 12px;
+  height: 12px;
+}
+
+.train-edit-note {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  color: #0a0a0a;
+}
+
+.swap-btn {
+  width: 42px;
+  height: 44px;
+  border-radius: 13px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.swap-btn:hover {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.swap-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.quick-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.quick-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.quick-chip.is-selected {
+  border-color: #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.fare-toggle-row {
+  display: flex;
+}
+
+.fare-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #fafafa;
+  color: #52525b;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fare-check-pill.is-checked {
+  border-color: #fecdd3;
+  background-color: #fef2f2;
+  color: #0a0a0a;
+}
+
+.fare-check-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background-color: #d4d4d8;
+}
+
+.fare-check-pill.is-checked .fare-check-dot {
+  background-color: #ef233c;
+}
+
+.host-error {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #ef233c;
+}
+
+.host-footer-cta {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+/* Soft-Glass CTA with Hover Red Arrow Circle */
+.glass-arrow-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 7px 0 20px;
+  border: 1px solid #e4e4e7;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.glass-arrow-cta:active {
+  transform: scale(0.985);
+}
+
+.glass-arrow-cta:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.glass-arrow-circle {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background-color 0.28s ease;
+}
+
+.glass-arrow-cta:hover .glass-arrow-circle {
+  background-color: #ef233c;
+}
+
+.glass-arrow {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+
+.glass-arrow-primary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.glass-arrow-secondary {
+  transform: translateX(-16px);
+  opacity: 0;
+}
+
+.glass-arrow-cta:hover .glass-arrow-primary {
+  transform: translateX(16px);
+  opacity: 0;
+}
+
+.glass-arrow-cta:hover .glass-arrow-secondary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* Perforated Boarding-Pass Card (Preview / Published / My Tickets) */
+.boarding-pass-card {
+  border: 1.5px solid #e4e4e7;
+  border-radius: 22px;
+  background-color: #ffffff;
+}
+
+.boarding-pass-body {
+  padding: 26px 28px 20px;
+}
+
+.bp-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.my-ticket-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bp-mode-pill,
+.bp-status-pill,
+.availability-pill {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.bp-mode-pill {
+  border: 1px solid #0a0a0a;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.bp-status-pill {
+  background-color: #fff5f6;
+  color: #ef233c;
+}
+
+.availability-pill {
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.availability-pill.status-available {
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.availability-pill.status-on-hold {
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.availability-pill.status-sold {
+  background-color: #fef2f2;
+  color: #ef233c;
+}
+
+.bp-service-name {
+  margin: 0 0 18px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #0a0a0a;
+}
+
+.bp-route-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  margin-bottom: 18px;
+}
+
+.bp-city {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bp-city-right {
+  text-align: right;
+}
+
+.bp-label {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.76rem;
+  color: #0a0a0a;
+}
+
+.bp-city-name {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0a0a0a;
+  overflow-wrap: anywhere;
+}
+
+.bp-city-time {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #ef233c;
+}
+
+.bp-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef233c;
+  flex-shrink: 0;
+}
+
+.bp-arrow-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.bp-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bp-val {
+  margin: 3px 0 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #0a0a0a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bp-fare {
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+
+.bp-markup-tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.bp-notes {
+  margin: 14px 0 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  color: #0a0a0a;
+}
+
+.bp-tear-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+
+.bp-notch {
+  width: 10px;
+  height: 20px;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  flex-shrink: 0;
+}
+
+.bp-notch-left {
+  border-left: none;
+  border-radius: 0 20px 20px 0;
+  margin-left: -1.5px;
+}
+
+.bp-notch-right {
+  border-right: none;
+  border-radius: 20px 0 0 20px;
+  margin-right: -1.5px;
+}
+
+.bp-dash {
+  flex: 1;
+  border-top: 1.5px dashed #e4e4e7;
+  margin: 0 10px;
+}
+
+.bp-stub {
+  padding: 16px 28px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp-edit-btn,
+.bp-delete-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.bp-btn-arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.bp-edit-btn:hover {
+  border-color: #0a0a0a;
+}
+
+.bp-delete-btn:hover {
+  border-color: #fecdd3;
+  background-color: #fef2f2;
+  color: #ef233c;
+}
+
+.published-actions-right,
+.my-ticket-actions,
+.status-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.my-tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mini-status-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mini-status-btn.is-active {
+  border-color: #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.empty-state-card {
+  text-align: center;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-state-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.empty-state-text {
+  margin: 0 0 8px;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.92rem;
+  color: #0a0a0a;
 }
 
 @keyframes hostFadeIn {
@@ -48,5 +837,32 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .host-main {
+    padding: 20px 16px 56px;
+  }
+
+  .clean-card,
+  .boarding-pass-body {
+    padding: 20px;
+  }
+
+  .bp-stub {
+    padding: 14px 20px 18px;
+  }
+
+  .train-lookup-grid,
+  .two-col-grid,
+  .route-grid,
+  .bp-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .swap-btn {
+    width: 100%;
+    height: 36px;
   }
 }

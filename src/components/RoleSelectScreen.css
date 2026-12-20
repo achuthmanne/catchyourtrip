@@ -114,7 +114,7 @@
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.02rem;
   font-weight: 400;
-  color: #71717a;
+  color: #0a0a0a;
 }
 
 .role-cards-grid {
@@ -189,12 +189,14 @@
 }
 
 .role-icon-seeker {
-  background-color: #f4f4f5;
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
   color: #0a0a0a;
 }
 
 .role-icon-host {
-  background-color: #fef2f2;
+  background-color: #fff5f6;
+  border: 1px solid #fecdd3;
   color: #ef233c;
 }
 
@@ -202,17 +204,19 @@
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
 }
 
 .role-badge-neutral {
-  background-color: #f4f4f5;
-  color: #52525b;
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  color: #0a0a0a;
 }
 
 .role-badge-accent {
-  background-color: #fef2f2;
+  background-color: #fff5f6;
+  border: 1px solid #fecdd3;
   color: #ef233c;
 }
 
@@ -233,10 +237,10 @@
 .role-card-desc {
   margin: 0;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 400;
   line-height: 1.55;
-  color: #52525b;
+  color: #0a0a0a;
 }
 
 .role-card-meta {
@@ -249,10 +253,11 @@
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
-  color: #52525b;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background-color: #f4f4f5;
+  color: #0a0a0a;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
 }
 
 /* Ticket Tear-Line & Side Perforation Notches */
@@ -309,12 +314,13 @@
 .ticket-barcode {
   width: 34px;
   height: 14px;
-  color: #d4d4d8;
-  transition: color 0.28s ease;
+  color: #0a0a0a;
+  opacity: 0.35;
+  transition: opacity 0.28s ease;
 }
 
 .role-card:hover .ticket-barcode {
-  color: #a1a1aa;
+  opacity: 0.75;
 }
 
 .role-action-text {

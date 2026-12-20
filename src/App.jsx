@@ -3,6 +3,7 @@ import SplashScreen from './components/SplashScreen';
 import RoleSelectScreen from './components/RoleSelectScreen';
 import HostAuthScreen from './components/HostAuthScreen';
 import TicketHostScreen from './components/TicketHostScreen';
+import TicketSeekerScreen from './components/TicketSeekerScreen';
 import { clearLegacyLocalStorage } from './data/authStore';
 
 function App() {
@@ -16,6 +17,10 @@ function App() {
   const handleSelectRole = (role) => {
     if (role === 'host') {
       setScreen(currentUser ? 'host' : 'host-auth');
+      return;
+    }
+    if (role === 'seeker') {
+      setScreen('seeker');
     }
   };
 
@@ -26,8 +31,19 @@ function App() {
 
   const handleSignOut = () => {
     setCurrentUser(null);
-    setScreen('host-auth');
+    setScreen((prev) => (prev === 'host' ? 'host-auth' : prev));
   };
+
+  if (screen === 'seeker') {
+    return (
+      <TicketSeekerScreen
+        currentUser={currentUser}
+        onSignOut={handleSignOut}
+        onSwitchPath={() => setScreen('role')}
+        onBackHome={() => setScreen('splash')}
+      />
+    );
+  }
 
   if (screen === 'host-auth') {
     return (
