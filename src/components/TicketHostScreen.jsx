@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AppNavbar from './AppNavbar';
 import SharpArrow from './SharpArrow';
 import { TravelModeIllustration } from './TravelModeIcon';
@@ -19,6 +19,8 @@ import {
   loadHostTickets,
   updateTicketAvailability,
 } from '../data/ticketsStore';
+import { loadActiveUrgentRequests } from '../data/urgentRequestsStore';
+import { doesTicketMatchUrgentRequest } from '../utils/routeMatcher';
 import './TicketHostScreen.css';
 
 const MODE_LABELS = {
@@ -167,10 +169,81 @@ function createInitialForm(currentUser) {
   };
 }
 
+function buildHostToSeekerWhatsAppHref(req, ticket) {
+  const servicePart = ticket?.serviceName ? ` (${ticket.serviceName})` : '';
+  const farePart = ticket?.price
+    ? `Fare: ₹${ticket.price}${ticket.isNegotiable ? ' (Negotiable)' : ' (Fixed)'}`
+    : '';
+  const text = [
+    `Hi ${req.requesterName || ''}!`,
+    `I saw your urgent ticket request on catch your trip for ${req.from} → ${req.to} on ${formatDisplayDate(req.date)}.`,
+    ticket?.from && ticket?.to
+      ? `I have a spare ${ticket.mode || ''} ticket${servicePart}: ${ticket.from} → ${ticket.to}.`
+      : null,
+    farePart || null,
+    '',
+    'Still need it?',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  return `https://wa.me/91${req.phone}?text=${encodeURIComponent(text)}`;
+}
+
+function UrgentMatchSuggestions({ matches, ticketContext }) {
+  if (!matches || matches.length === 0) return null;
+
+  return (
+    <div
+      className="urgent-match-box"
+      role="region"
+      aria-label="Matching urgent ticket requests"
+    >
+      <div className="urgent-match-head">
+        <span className="urgent-match-badge">
+          {matches.length}{' '}
+          {matches.length === 1 ? 'urgent request matches' : 'urgent requests match'}
+        </span>
+        <span className="urgent-match-sub">
+          travelers actively looking for this route & date
+        </span>
+      </div>
+
+      <div className="urgent-match-list">
+        {matches.map((req) => (
+          <div key={req.id} className="urgent-match-row">
+            <div className="urgent-match-info">
+              <strong className="urgent-match-route">
+                <span>{req.from}</span>
+                <SharpArrow className="urgent-match-arrow" />
+                <span>{req.to}</span>
+              </strong>
+              <span className="urgent-match-meta">
+                {req.requesterName} · {req.mode || 'train'} · {formatDisplayDate(req.date)}
+                {req.matchType === 'via' ? ' · via stop match' : ''}
+              </span>
+            </div>
+            <a
+              href={buildHostToSeekerWhatsAppHref(req, ticketContext)}
+              target="_blank"
+              rel="noreferrer"
+              className="urgent-match-wa"
+            >
+              <span>message on whatsapp</span>
+              <SharpArrow className="urgent-match-cta-arrow" />
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) {
   const [activeTab, setActiveTab] = useState('host');
   const [viewStep, setViewStep] = useState('form');
   const [form, setForm] = useState(() => createInitialForm(currentUser));
+  const [formRouteStops, setFormRouteStops] = useState([]);
   const [trainSuggestions, setTrainSuggestions] = useState([]);
   const [fromSuggestions, setFromSuggestions] = useState([]);
   const [toSuggestions, setToSuggestions] = useState([]);
@@ -179,6 +252,7 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
   const [publishedTicket, setPublishedTicket] = useState(null);
   const [copiedId, setCopiedId] = useState('');
   const [tickets, setTickets] = useState([]);
+  const [urgentRequests, setUrgentRequests] = useState([]);
   const [loadingTickets, setLoadingTickets] = useState(Boolean(currentUser?.id));
   const flightLookupTimerRef = useRef(null);
 
@@ -193,6 +267,16 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
     },
     [],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    loadActiveUrgentRequests().then((rows) => {
+      if (!cancelled) setUrgentRequests(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -235,6 +319,16 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
       to: toLabel,
       notes: train.via ? `Via ${train.via}` : prev.notes,
     }));
+
+    if (Array.isArray(train.stops) && train.stops.length > 0) {
+      setFormRouteStops(train.stops);
+    } else if (/^\d{5}$/.test(String(train.number || ''))) {
+      fetchTrainRouteStops(String(train.number)).then((info) => {
+        if (info && Array.isArray(info.stops)) {
+          setFormRouteStops(info.stops);
+        }
+      });
+    }
   };
 
   const handleTrainNumberChange = async (value) => {
@@ -266,6 +360,7 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
           toCode: lastStop?.code || '',
           toName: lastStop?.name || '',
           via: '',
+          stops: liveInfo.stops,
         });
         return;
       }
@@ -479,6 +574,7 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
 
   const handleResetToNew = () => {
     setForm(createInitialForm(currentUser));
+    setFormRouteStops([]);
     setFormError('');
     setPublishedTicket(null);
     setViewStep('form');
@@ -512,6 +608,7 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
 
   const previewData = {
     mode: form.mode,
+    routeStops: formRouteStops,
     serviceName:
       form.serviceName.trim() ||
       (form.mode === 'flight' && form.flightNumber.trim()
@@ -539,6 +636,38 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
     phone: form.phone.trim(),
     notes: form.notes.trim(),
   };
+
+  const getMatchesForTicket = (ticketLike) => {
+    if (!urgentRequests.length || !ticketLike?.date) return [];
+    const matched = [];
+    for (const req of urgentRequests) {
+      const res = doesTicketMatchUrgentRequest(ticketLike, req);
+      if (res.matched) {
+        matched.push({ ...req, matchType: res.matchType });
+      }
+    }
+    return matched;
+  };
+
+  const draftMatches = useMemo(() => {
+    if (!urgentRequests.length || !form.date || !form.from.trim() || !form.to.trim()) {
+      return [];
+    }
+    const draftTicket = {
+      mode: form.mode,
+      availability: 'available',
+      from: form.from,
+      to: form.to,
+      date: form.date,
+      routeStops: formRouteStops,
+      notes: form.notes,
+    };
+    return urgentRequests.reduce((acc, req) => {
+      const res = doesTicketMatchUrgentRequest(draftTicket, req);
+      if (res.matched) acc.push({ ...req, matchType: res.matchType });
+      return acc;
+    }, []);
+  }, [urgentRequests, form.mode, form.from, form.to, form.date, form.notes, formRouteStops]);
 
   const getAvailableClasses = () => {
     if (form.mode !== 'train') return modeMeta.quickClasses;
@@ -603,6 +732,7 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                       aria-selected={form.mode === modeKey}
                       className={`mode-tab ${form.mode === modeKey ? 'is-active' : ''}`}
                       onClick={() => {
+                        setFormRouteStops([]);
                         setTrainSuggestions([]);
                         setFromSuggestions([]);
                         setToSuggestions([]);
@@ -1252,6 +1382,11 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
 
               {formError ? <p className="host-error">{formError}</p> : null}
 
+              <UrgentMatchSuggestions
+                matches={draftMatches}
+                ticketContext={previewData}
+              />
+
               <div className="host-footer-cta">
                 <button type="submit" className="glass-arrow-cta">
                   <span>preview ticket</span>
@@ -1581,6 +1716,10 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                 </div>
               </div>
             </div>
+            <UrgentMatchSuggestions
+              matches={getMatchesForTicket(publishedTicket)}
+              ticketContext={publishedTicket}
+            />
           </div>
         ) : null}
 
@@ -1786,6 +1925,11 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                         </button>
                       </div>
                     </div>
+
+                    <UrgentMatchSuggestions
+                      matches={getMatchesForTicket(ticket)}
+                      ticketContext={ticket}
+                    />
                   </div>
                 ))}
               </div>

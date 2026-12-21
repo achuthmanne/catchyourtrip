@@ -23,6 +23,7 @@ function AppNavbar({
   onTabChange,
   ticketCount = 0,
   currentUser,
+  onSignIn,
   onSwitchPath,
   onSignOut,
   onBackHome,
@@ -108,6 +109,14 @@ function AppNavbar({
                 sign out
               </button>
             </>
+          ) : onSignIn ? (
+            <button
+              type="button"
+              className="nav-ghost-btn"
+              onClick={onSignIn}
+            >
+              sign in
+            </button>
           ) : null}
         </div>
       </div>

@@ -3,7 +3,12 @@ import { createHostAccount, signInHost } from '../data/authStore';
 import SharpArrow from './SharpArrow';
 import './HostAuthScreen.css';
 
-function HostAuthScreen({ onBackHome, onSwitchPath, onAuthenticated }) {
+function HostAuthScreen({
+  purpose = 'host',
+  onBackHome,
+  onSwitchPath,
+  onAuthenticated,
+}) {
   const [mode, setMode] = useState('signup');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -131,19 +136,27 @@ function HostAuthScreen({ onBackHome, onSwitchPath, onAuthenticated }) {
                 {mode === 'signup' ? (
                   <>
                     create your{' '}
-                    <span className="auth-title-accent">host pass</span>
+                    <span className="auth-title-accent">
+                      {purpose === 'seeker' ? 'traveler pass' : 'host pass'}
+                    </span>
                   </>
                 ) : (
                   <>
                     welcome back,{' '}
-                    <span className="auth-title-accent">host</span>
+                    <span className="auth-title-accent">
+                      {purpose === 'seeker' ? 'traveler' : 'host'}
+                    </span>
                   </>
                 )}
               </h1>
               <p className="auth-subtitle">
-                {mode === 'signup'
-                  ? 'takes 5 seconds — manage your posted tickets & stop calls anytime.'
-                  : 'enter your whatsapp number to manage your hosted tickets.'}
+                {purpose === 'seeker'
+                  ? mode === 'signup'
+                    ? 'takes 5 seconds — post urgent requests & manage them anytime.'
+                    : 'enter your whatsapp number to post or manage urgent requests.'
+                  : mode === 'signup'
+                    ? 'takes 5 seconds — manage your posted tickets & stop calls anytime.'
+                    : 'enter your whatsapp number to manage your hosted tickets.'}
               </p>
             </div>
 

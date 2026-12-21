@@ -67,10 +67,18 @@
   padding: 12px 14px 0;
 }
 
+.search-mode-dock.is-three-modes {
+  max-width: 480px;
+}
+
 .search-mode-bar {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.search-mode-bar.is-three-modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .search-mode-btn {
@@ -118,6 +126,10 @@
   transform: translateX(calc(var(--mode-index, 0) * 100%));
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+}
+
+.search-mode-bar.is-three-modes .search-mode-active-slot {
+  width: 33.3333%;
 }
 
 .search-mode-active-bar {
@@ -513,6 +525,7 @@
 }
 
 .st-label {
+  display: block;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.74rem;
   color: #0a0a0a;
@@ -566,7 +579,7 @@
 
 .st-val {
   min-width: 0;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.9rem;
   font-weight: 500;
@@ -781,7 +794,8 @@
     background-color: #ffffff;
   }
 
-  .search-mode-dock {
+  .search-mode-dock,
+  .search-mode-dock.is-three-modes {
     margin: 0;
     max-width: none;
     border: none;
@@ -1027,5 +1041,291 @@
   .st-wa-cta {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* Urgent Requests Form & Cards */
+.urgent-post-card {
+  gap: 14px;
+}
+
+.urgent-contact-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.urgent-contact-cell {
+  border: 1.5px solid #e4e4e7;
+  border-radius: 16px;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease;
+}
+
+.urgent-contact-cell:focus-within {
+  border-color: #0a0a0a;
+}
+
+.urgent-feedback {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.urgent-feedback.is-error {
+  color: #ef233c;
+}
+
+.urgent-feedback.is-success {
+  color: #059669;
+}
+
+.urgent-post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.urgent-expiry-hint {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  color: #52525b;
+}
+
+.urgent-feed-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.urgent-feed-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.urgent-feed-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.urgent-filter-input {
+  height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 999px;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  color: #0a0a0a;
+  background-color: #ffffff;
+  outline: none;
+  min-width: 220px;
+}
+
+.urgent-filter-input:focus {
+  border-color: #0a0a0a;
+}
+
+.urgent-refresh-btn {
+  height: 40px;
+  padding: 0 16px;
+}
+
+.urgent-date-val {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.urgent-today-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background-color: #ef233c;
+  color: #ffffff;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.urgent-auth-gate {
+  border: 1.5px solid #e4e4e7;
+  border-radius: 22px;
+  padding: 24px 26px;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.urgent-auth-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.urgent-auth-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.urgent-auth-sub {
+  margin: 0;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+.urgent-feed-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1.5px solid #e4e4e7;
+}
+
+.urgent-feed-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: #52525b;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.96rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.urgent-tab-label {
+  position: relative;
+  display: inline-block;
+  padding: 10px 0 11px;
+}
+
+.urgent-tab-label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.5px;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: #ef233c;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.urgent-feed-tab.is-active {
+  color: #0a0a0a;
+  font-weight: 700;
+}
+
+.urgent-feed-tab.is-active .urgent-tab-label::after {
+  transform: scaleX(1);
+}
+
+.urgent-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background-color: #f4f4f5;
+  color: #52525b;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.urgent-feed-tab.is-active .urgent-tab-count {
+  background-color: #fff5f6;
+  color: #ef233c;
+}
+
+.urgent-own-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #fecdd3;
+  background-color: #fff5f6;
+  color: #ef233c;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.urgent-close-btn {
+  border: 1.5px solid #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  border-radius: 999px;
+  height: 36px;
+  padding: 0 16px;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.urgent-close-btn:hover {
+  background-color: #ef233c;
+  border-color: #ef233c;
+  color: #ffffff;
+}
+
+
+
+@media (max-width: 680px) {
+  .urgent-auth-gate {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .urgent-feed-tabs {
+    width: 100%;
+    gap: 20px;
+  }
+
+  .urgent-feed-tab {
+    font-size: 0.9rem;
+  }
+
+  .urgent-feed-controls {
+    width: 100%;
+  }
+
+  .urgent-filter-input {
+    flex: 1;
+    min-width: 0;
   }
 }
