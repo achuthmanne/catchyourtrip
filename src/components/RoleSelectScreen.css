@@ -127,6 +127,7 @@
 
 .role-card {
   position: relative;
+  min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -232,6 +233,7 @@
   font-weight: 600;
   letter-spacing: -0.025em;
   color: #0a0a0a;
+  overflow-wrap: anywhere;
 }
 
 .role-card-desc {
@@ -241,6 +243,7 @@
   font-weight: 400;
   line-height: 1.55;
   color: #0a0a0a;
+  overflow-wrap: anywhere;
 }
 
 .role-card-meta {

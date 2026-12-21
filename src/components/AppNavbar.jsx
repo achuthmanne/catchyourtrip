@@ -93,7 +93,7 @@ function AppNavbar({
 
           {currentUser ? (
             <>
-              <div className="nav-user-pill">
+              <div className="nav-user-pill" title={currentUser.name}>
                 <span className="nav-user-avatar" aria-hidden="true">
                   {getInitial(currentUser.name)}
                 </span>

@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AppNavbar from './AppNavbar';
 import SharpArrow from './SharpArrow';
-import TravelModeIcon from './TravelModeIcon';
+import { TravelModeIllustration } from './TravelModeIcon';
 import {
   fetchTrainRouteStops,
   findTrainByNumber,
   searchStations,
   searchTrains,
 } from '../utils/railwayLookup';
+import {
+  fetchFlightSchedule,
+  parseFlightNumberInput,
+  searchAirports,
+} from '../utils/flightLookup';
 import {
   addTicket,
   deleteTicket,
@@ -23,25 +28,40 @@ const MODE_LABELS = {
     fromPlaceholder: 'search station (e.g. PGW, Jalandhar)',
     toPlaceholder: 'search station (e.g. TATA, Asansol)',
     classPlaceholder: 'e.g. 3A · Side Lower',
+    notesPlaceholder: 'e.g. any extra details (window berth, e-ticket handoff)',
     quickClasses: ['1A', '2A', '3A', '3E', 'SL', 'CC', '2S'],
   },
   bus: {
     serviceLabel: 'bus operator & coach',
     servicePlaceholder: 'e.g. ZingBus Volvo AC Sleeper',
-    fromPlaceholder: 'e.g. Chandigarh ISBT',
-    toPlaceholder: 'e.g. Manali',
-    classPlaceholder: 'e.g. Lower Sleeper (Single)',
-    quickClasses: ['AC Sleeper', 'Volvo', 'Semi-Sleeper', 'Seater'],
+    fromPlaceholder: 'e.g. Jalandhar',
+    toPlaceholder: 'e.g. New Delhi',
+    classPlaceholder: 'e.g. AC Sleeper · L12',
+    notesPlaceholder: 'e.g. any extra details (pickup landmark, luggage, m-ticket)',
+    quickClasses: ['AC Sleeper', 'Non-AC Sleeper', 'Volvo', 'AC Seater', 'Semi-Sleeper'],
   },
   flight: {
     serviceLabel: 'airline & flight number',
-    servicePlaceholder: 'e.g. IndiGo 6E-2142',
-    fromPlaceholder: 'e.g. Delhi (DEL)',
-    toPlaceholder: 'e.g. Bengaluru (BLR)',
+    servicePlaceholder: 'auto-filled or e.g. IndiGo 6E-2142',
+    fromPlaceholder: 'search airport (e.g. DEL, Chandigarh)',
+    toPlaceholder: 'search airport (e.g. BLR, Hyderabad)',
     classPlaceholder: 'e.g. Economy · Window 14A',
+    notesPlaceholder: 'e.g. any extra details (baggage limit, meal, handoff)',
     quickClasses: ['Economy', 'Premium Economy', 'Business'],
   },
 };
+
+const SEAT_PREF_LABELS = {
+  any: 'anyone',
+  female: 'female only',
+  male: 'male only',
+};
+
+function formatSeatPrefBadge(pref) {
+  if (pref === 'female') return 'female seat only';
+  if (pref === 'male') return 'male seat only';
+  return '';
+}
 
 function getTodayIsoDate() {
   const now = new Date();
@@ -62,25 +82,55 @@ function formatDisplayDate(dateStr) {
   });
 }
 
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function formatRouteTiming(prefix, time, dateStr) {
+  const parts = [time, formatShortDate(dateStr)].filter(Boolean);
+  return parts.length > 0 ? `${prefix} ${parts.join(' · ')}` : '';
+}
+
 function buildWhatsAppShareText(ticket) {
   const modeTitle = ticket.mode.toUpperCase();
+  const depText = formatRouteTiming('dep', ticket.departureTime, ticket.date);
+  const arrText = formatRouteTiming('arr', ticket.arrivalTime, ticket.arrivalDate);
   const timingLine =
-    ticket.departureTime || ticket.arrivalTime
-      ? `Timing: ${ticket.departureTime || '—'} → ${ticket.arrivalTime || '—'}`
-      : null;
+    ticket.mode === 'train' || ticket.mode === 'flight'
+      ? depText || arrText
+        ? `Timing: ${depText || '—'} → ${arrText || '—'}`
+        : null
+      : ticket.departureTime
+        ? `Time: ${ticket.departureTime}`
+        : null;
   const priceLine = ticket.price
     ? `Fare: ₹${ticket.price} (${ticket.isNegotiable ? 'Negotiable' : 'Fixed'})`
     : 'Fare: Negotiable';
 
+  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
+
   return [
     `${modeTitle} TICKET AVAILABLE`,
     ticket.serviceName ? `Service: ${ticket.serviceName}` : null,
-    `From: ${ticket.from}`,
-    `To: ${ticket.to}`,
+    ticket.boardingPoint
+      ? `From: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
+      : `From: ${ticket.from}`,
+    ticket.droppingPoint
+      ? `To: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
+      : `To: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}`,
     timingLine,
     ticket.seatClass ? `Class / Seat: ${ticket.seatClass}` : null,
-    `Status: ${ticket.status}`,
+    ticket.mode === 'flight' && ticket.flightStops ? `Type: ${ticket.flightStops}` : null,
+    ticket.mode === 'flight' && ticket.baggage ? `Baggage: ${ticket.baggage}` : null,
+    seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
+    ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
     priceLine,
     ticket.notes ? `Notes: ${ticket.notes}` : null,
     ticket.phone ? `WhatsApp: +91 ${ticket.phone}` : null,
@@ -95,13 +145,20 @@ function createInitialForm(currentUser) {
   return {
     mode: 'train',
     trainNumber: '',
+    flightNumber: '',
     serviceName: '',
     from: '',
     to: '',
+    boardingPoint: '',
+    droppingPoint: '',
     date: '',
+    arrivalDate: '',
     departureTime: '',
     arrivalTime: '',
     seatClass: '',
+    seatPreference: 'any',
+    flightStops: 'non-stop',
+    baggage: '15kg + 7kg',
     status: 'Confirmed',
     price: '',
     isNegotiable: false,
@@ -123,9 +180,19 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
   const [copiedId, setCopiedId] = useState('');
   const [tickets, setTickets] = useState([]);
   const [loadingTickets, setLoadingTickets] = useState(Boolean(currentUser?.id));
+  const flightLookupTimerRef = useRef(null);
 
   const todayIso = getTodayIsoDate();
   const modeMeta = MODE_LABELS[form.mode];
+
+  useEffect(
+    () => () => {
+      if (flightLookupTimerRef.current) {
+        clearTimeout(flightLookupTimerRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -212,12 +279,55 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
     }
   };
 
+  const handleFlightNumberChange = (value) => {
+    const cleanInput = value.toUpperCase().replace(/[^A-Z0-9-\s]/g, '').slice(0, 10);
+    const parsed = parseFlightNumberInput(cleanInput);
+
+    setForm((prev) => ({
+      ...prev,
+      flightNumber: cleanInput,
+      serviceName: parsed.serviceLabel || prev.serviceName,
+    }));
+    if (formError) setFormError('');
+
+    if (flightLookupTimerRef.current) {
+      clearTimeout(flightLookupTimerRef.current);
+    }
+
+    if (!parsed.isComplete) return;
+
+    flightLookupTimerRef.current = setTimeout(async () => {
+      const info = await fetchFlightSchedule(parsed.iata, form.date);
+      if (!info) return;
+
+      setForm((prev) => {
+        if (parseFlightNumberInput(prev.flightNumber).iata !== parsed.iata) {
+          return prev;
+        }
+        const resolvedAirline = info.airlineName || parsed.airlineName;
+        return {
+          ...prev,
+          serviceName: resolvedAirline
+            ? `${resolvedAirline} ${parsed.displayNumber}`
+            : prev.serviceName || parsed.displayNumber,
+          from: info.from || prev.from,
+          to: info.to || prev.to,
+          departureTime: info.departureTime || prev.departureTime,
+          arrivalTime: info.arrivalTime || prev.arrivalTime,
+        };
+      });
+    }, 450);
+  };
+
   const handleStationInput = async (field, value) => {
     updateField(field, value);
-    if (form.mode !== 'train') return;
+    if (form.mode !== 'train' && form.mode !== 'flight') return;
 
     if (value.trim().length >= 2) {
-      const matches = await searchStations(value, 6);
+      const matches =
+        form.mode === 'flight'
+          ? searchAirports(value, 6)
+          : await searchStations(value, 6);
       if (field === 'from') {
         setFromSuggestions(matches);
       } else {
@@ -247,7 +357,11 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
       setFormError('enter a train number or train name');
       return;
     }
-    if (form.mode !== 'train' && !form.serviceName.trim()) {
+    if (form.mode === 'flight' && !form.serviceName.trim() && !form.flightNumber.trim()) {
+      setFormError('enter a flight number or airline name');
+      return;
+    }
+    if (form.mode === 'bus' && !form.serviceName.trim()) {
       setFormError(`enter your ${modeMeta.serviceLabel}`);
       return;
     }
@@ -261,6 +375,14 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
     }
     if (form.date < todayIso) {
       setFormError('journey date cannot be in the past');
+      return;
+    }
+    if (
+      (form.mode === 'train' || form.mode === 'flight') &&
+      form.arrivalDate &&
+      form.arrivalDate < form.date
+    ) {
+      setFormError('arrival date cannot be before journey date');
       return;
     }
     if (!form.price.trim() || Number(form.price) <= 0) {
@@ -305,7 +427,9 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
           ? `${cleanTrainNo} – ${liveTrainName}`
           : cleanTrainNo
             ? `Train ${cleanTrainNo}`
-            : `${form.mode.toUpperCase()} Ticket`);
+            : form.mode === 'flight' && form.flightNumber.trim()
+              ? parseFlightNumberInput(form.flightNumber).serviceLabel
+              : `${form.mode.toUpperCase()} Ticket`);
 
       const result = await addTicket({
         hostId: currentUser?.id,
@@ -315,11 +439,21 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
         serviceName: resolvedServiceName,
         from: form.from.trim(),
         to: form.to.trim(),
+        boardingPoint: form.mode === 'bus' ? form.boardingPoint.trim() : '',
+        droppingPoint: form.mode === 'bus' ? form.droppingPoint.trim() : '',
         date: form.date,
+        arrivalDate:
+          form.mode === 'train' || form.mode === 'flight' ? form.arrivalDate : '',
         departureTime: form.departureTime.trim(),
-        arrivalTime: form.arrivalTime.trim(),
+        arrivalTime:
+          form.mode === 'train' || form.mode === 'flight'
+            ? form.arrivalTime.trim()
+            : '',
         seatClass: form.seatClass.trim() || 'Standard',
-        status: form.status.trim() || 'Confirmed',
+        seatPreference: form.mode === 'bus' ? form.seatPreference : 'any',
+        flightStops: form.mode === 'flight' ? form.flightStops : 'non-stop',
+        baggage: form.mode === 'flight' ? form.baggage : '15kg + 7kg',
+        status: form.mode === 'train' ? form.status.trim() || 'Confirmed' : 'Confirmed',
         price: form.price.trim(),
         isNegotiable: form.isNegotiable,
         originalPriceOnly: false,
@@ -378,14 +512,28 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
 
   const previewData = {
     mode: form.mode,
-    serviceName: form.serviceName.trim() || `Train ${form.trainNumber.trim()}`,
+    serviceName:
+      form.serviceName.trim() ||
+      (form.mode === 'flight' && form.flightNumber.trim()
+        ? parseFlightNumberInput(form.flightNumber).serviceLabel
+        : `Train ${form.trainNumber.trim()}`),
     from: form.from.trim(),
     to: form.to.trim(),
+    boardingPoint: form.mode === 'bus' ? form.boardingPoint.trim() : '',
+    droppingPoint: form.mode === 'bus' ? form.droppingPoint.trim() : '',
     date: form.date,
+    arrivalDate:
+      form.mode === 'train' || form.mode === 'flight' ? form.arrivalDate : '',
     departureTime: form.departureTime.trim(),
-    arrivalTime: form.arrivalTime.trim(),
+    arrivalTime:
+      form.mode === 'train' || form.mode === 'flight'
+        ? form.arrivalTime.trim()
+        : '',
     seatClass: form.seatClass.trim() || 'Standard',
-    status: form.status.trim() || 'Confirmed',
+    seatPreference: form.mode === 'bus' ? form.seatPreference : 'any',
+    flightStops: form.mode === 'flight' ? form.flightStops : 'non-stop',
+    baggage: form.mode === 'flight' ? form.baggage : '15kg + 7kg',
+    status: form.mode === 'train' ? form.status.trim() || 'Confirmed' : 'Confirmed',
     price: form.price.trim(),
     isNegotiable: form.isNegotiable,
     phone: form.phone.trim(),
@@ -435,30 +583,63 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
             </div>
 
             <form className="clean-card host-form-card" onSubmit={handlePreview}>
-              <div className="mode-selector" role="tablist" aria-label="Travel mode">
-                {(['train', 'bus', 'flight']).map((modeKey) => (
-                  <button
-                    key={modeKey}
-                    type="button"
-                    role="tab"
-                    aria-selected={form.mode === modeKey}
-                    className={`mode-tab ${form.mode === modeKey ? 'is-active' : ''}`}
-                    onClick={() => {
-                      setTrainSuggestions([]);
-                      setFromSuggestions([]);
-                      setToSuggestions([]);
-                      setForm((prev) => ({
-                        ...prev,
-                        mode: modeKey,
-                        trainNumber: '',
-                        serviceName: '',
-                      }));
-                    }}
-                  >
-                    <TravelModeIcon mode={modeKey} />
-                    <span>{modeKey}</span>
-                  </button>
-                ))}
+              <div className="mode-bar-wrap">
+                <div
+                  className="mode-selector"
+                  role="tablist"
+                  aria-label="Travel mode"
+                  style={{
+                    '--mode-index': Math.max(
+                      0,
+                      ['train', 'bus', 'flight'].indexOf(form.mode),
+                    ),
+                  }}
+                >
+                  {(['train', 'bus', 'flight']).map((modeKey) => (
+                    <button
+                      key={modeKey}
+                      type="button"
+                      role="tab"
+                      aria-selected={form.mode === modeKey}
+                      className={`mode-tab ${form.mode === modeKey ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setTrainSuggestions([]);
+                        setFromSuggestions([]);
+                        setToSuggestions([]);
+                        if (flightLookupTimerRef.current) {
+                          clearTimeout(flightLookupTimerRef.current);
+                        }
+                        setForm((prev) => ({
+                          ...prev,
+                          mode: modeKey,
+                          trainNumber: '',
+                          flightNumber: '',
+                          serviceName: '',
+                          boardingPoint: '',
+                          droppingPoint: '',
+                          arrivalDate: '',
+                          departureTime: '',
+                          arrivalTime: '',
+                          seatPreference: 'any',
+                          flightStops: 'non-stop',
+                          baggage: '15kg + 7kg',
+                          status: 'Confirmed',
+                        }));
+                      }}
+                    >
+                      <span className="mode-icon-wrap" aria-hidden="true">
+                        <TravelModeIllustration
+                          mode={modeKey}
+                          active={form.mode === modeKey}
+                        />
+                      </span>
+                      <span className="mode-tab-label">{modeKey}</span>
+                    </button>
+                  ))}
+                  <span className="mode-active-slot" aria-hidden="true">
+                    <span className="mode-active-bar" />
+                  </span>
+                </div>
               </div>
 
               {form.mode === 'train' ? (
@@ -518,6 +699,43 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
 
                   <p className="train-edit-note">
                     if train name or route looks outdated, feel free to edit it manually.
+                  </p>
+                </div>
+              ) : form.mode === 'flight' ? (
+                <div className="train-lookup-block">
+                  <div className="train-lookup-grid">
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="flightNumber">
+                        flight number
+                      </label>
+                      <input
+                        id="flightNumber"
+                        type="text"
+                        className="field-input"
+                        value={form.flightNumber}
+                        onChange={(e) => handleFlightNumberChange(e.target.value)}
+                        placeholder="e.g. 6E-2142 or AI-806"
+                        autoComplete="off"
+                      />
+                    </div>
+
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="serviceName">
+                        {modeMeta.serviceLabel}
+                      </label>
+                      <input
+                        id="serviceName"
+                        type="text"
+                        className="field-input"
+                        value={form.serviceName}
+                        onChange={(e) => updateField('serviceName', e.target.value)}
+                        placeholder={modeMeta.servicePlaceholder}
+                      />
+                    </div>
+                  </div>
+
+                  <p className="train-edit-note">
+                    airline auto-fills from flight code — feel free to edit route or timings manually.
                   </p>
                 </div>
               ) : (
@@ -631,100 +849,235 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                 </div>
               </div>
 
-              <div className="two-col-grid">
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="departureTime">
-                    departure time
-                  </label>
-                  <input
-                    id="departureTime"
-                    type="time"
-                    className="field-input"
-                    value={form.departureTime}
-                    onChange={(e) => updateField('departureTime', e.target.value)}
-                  />
-                </div>
+              {form.mode === 'bus' ? (
+                <div className="two-col-grid">
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor="boardingPoint">
+                      boarding point (optional)
+                    </label>
+                    <input
+                      id="boardingPoint"
+                      type="text"
+                      className="field-input"
+                      value={form.boardingPoint}
+                      onChange={(e) => updateField('boardingPoint', e.target.value)}
+                      placeholder="e.g. LPU Main Gate / PAP Chowk"
+                    />
+                  </div>
 
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="arrivalTime">
-                    arrival time
-                  </label>
-                  <input
-                    id="arrivalTime"
-                    type="time"
-                    className="field-input"
-                    value={form.arrivalTime}
-                    onChange={(e) => updateField('arrivalTime', e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="two-col-grid">
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="journeyDate">
-                    journey date
-                  </label>
-                  <input
-                    id="journeyDate"
-                    type="date"
-                    min={todayIso}
-                    className="field-input"
-                    value={form.date}
-                    onChange={(e) => updateField('date', e.target.value)}
-                  />
-                </div>
-
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="ticketFare">
-                    fare (₹)
-                  </label>
-                  <input
-                    id="ticketFare"
-                    type="number"
-                    min="1"
-                    className="field-input"
-                    value={form.price}
-                    onChange={(e) => updateField('price', e.target.value)}
-                    placeholder="e.g. 1200"
-                  />
-                </div>
-              </div>
-
-              <div className="two-col-grid">
-                <div className="field-wrap">
-                  <span className="field-label">fare type</span>
-                  <div className="fare-type-grid" role="group" aria-label="Fare type">
-                    <button
-                      type="button"
-                      className={`fare-type-btn ${!form.isNegotiable ? 'is-active' : ''}`}
-                      onClick={() => updateField('isNegotiable', false)}
-                    >
-                      fixed price
-                    </button>
-                    <button
-                      type="button"
-                      className={`fare-type-btn ${form.isNegotiable ? 'is-active' : ''}`}
-                      onClick={() => updateField('isNegotiable', true)}
-                    >
-                      negotiable
-                    </button>
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor="droppingPoint">
+                      dropping point (optional)
+                    </label>
+                    <input
+                      id="droppingPoint"
+                      type="text"
+                      className="field-input"
+                      value={form.droppingPoint}
+                      onChange={(e) => updateField('droppingPoint', e.target.value)}
+                      placeholder="e.g. Kashmere Gate ISBT"
+                    />
                   </div>
                 </div>
+              ) : null}
 
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="ticketStatus">
-                    ticket status
-                  </label>
-                  <input
-                    id="ticketStatus"
-                    type="text"
-                    className="field-input"
-                    value={form.status}
-                    onChange={(e) => updateField('status', e.target.value)}
-                    placeholder="e.g. Confirmed / RAC 67"
-                  />
-                </div>
-              </div>
+              {form.mode === 'train' || form.mode === 'flight' ? (
+                <>
+                  <div className="two-col-grid">
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="journeyDate">
+                        departure (date & time)
+                      </label>
+                      <div className="split-datetime-box">
+                        <input
+                          id="journeyDate"
+                          type="date"
+                          min={todayIso}
+                          className="split-dt-input"
+                          aria-label="Departure date"
+                          value={form.date}
+                          onChange={(e) => {
+                            const nextDate = e.target.value;
+                            setForm((prev) => ({
+                              ...prev,
+                              date: nextDate,
+                              arrivalDate:
+                                prev.arrivalDate && nextDate && prev.arrivalDate < nextDate
+                                  ? nextDate
+                                  : prev.arrivalDate,
+                            }));
+                            if (formError) setFormError('');
+                          }}
+                        />
+                        <span className="split-dt-divider" aria-hidden="true" />
+                        <input
+                          id="departureTime"
+                          type="time"
+                          className="split-dt-input"
+                          aria-label="Departure time"
+                          value={form.departureTime}
+                          onChange={(e) => updateField('departureTime', e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="arrivalDate">
+                        arrival (date & time)
+                      </label>
+                      <div className="split-datetime-box">
+                        <input
+                          id="arrivalDate"
+                          type="date"
+                          min={form.date || todayIso}
+                          className="split-dt-input"
+                          aria-label="Arrival date"
+                          value={form.arrivalDate}
+                          onChange={(e) => updateField('arrivalDate', e.target.value)}
+                        />
+                        <span className="split-dt-divider" aria-hidden="true" />
+                        <input
+                          id="arrivalTime"
+                          type="time"
+                          className="split-dt-input"
+                          aria-label="Arrival time"
+                          value={form.arrivalTime}
+                          onChange={(e) => updateField('arrivalTime', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="two-col-grid">
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="ticketFare">
+                        fare (₹)
+                      </label>
+                      <input
+                        id="ticketFare"
+                        type="number"
+                        min="1"
+                        className="field-input"
+                        value={form.price}
+                        onChange={(e) => updateField('price', e.target.value)}
+                        placeholder={form.mode === 'flight' ? 'e.g. 4200' : 'e.g. 1200'}
+                      />
+                    </div>
+
+                    <div className="field-wrap">
+                      <span className="field-label">fare type</span>
+                      <div className="radio-row" role="radiogroup" aria-label="Fare type">
+                        <label className="radio-option">
+                          <input
+                            type="radio"
+                            name="fareType"
+                            className="radio-native"
+                            checked={!form.isNegotiable}
+                            onChange={() => updateField('isNegotiable', false)}
+                          />
+                          <span className="radio-circle" aria-hidden="true">
+                            <span className="radio-dot" />
+                          </span>
+                          <span>fixed price</span>
+                        </label>
+                        <label className="radio-option">
+                          <input
+                            type="radio"
+                            name="fareType"
+                            className="radio-native"
+                            checked={form.isNegotiable}
+                            onChange={() => updateField('isNegotiable', true)}
+                          />
+                          <span className="radio-circle" aria-hidden="true">
+                            <span className="radio-dot" />
+                          </span>
+                          <span>negotiable</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="two-col-grid">
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="journeyDate">
+                        journey date
+                      </label>
+                      <input
+                        id="journeyDate"
+                        type="date"
+                        min={todayIso}
+                        className="field-input"
+                        value={form.date}
+                        onChange={(e) => updateField('date', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="journeyTime">
+                        {form.mode === 'bus' ? 'departure time' : 'journey time'}
+                      </label>
+                      <input
+                        id="journeyTime"
+                        type="time"
+                        className="field-input"
+                        value={form.departureTime}
+                        onChange={(e) => updateField('departureTime', e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="two-col-grid">
+                    <div className="field-wrap">
+                      <label className="field-label" htmlFor="ticketFare">
+                        fare (₹)
+                      </label>
+                      <input
+                        id="ticketFare"
+                        type="number"
+                        min="1"
+                        className="field-input"
+                        value={form.price}
+                        onChange={(e) => updateField('price', e.target.value)}
+                        placeholder="e.g. 1200"
+                      />
+                    </div>
+
+                    <div className="field-wrap">
+                      <span className="field-label">fare type</span>
+                      <div className="radio-row" role="radiogroup" aria-label="Fare type">
+                        <label className="radio-option">
+                          <input
+                            type="radio"
+                            name="fareType"
+                            className="radio-native"
+                            checked={!form.isNegotiable}
+                            onChange={() => updateField('isNegotiable', false)}
+                          />
+                          <span className="radio-circle" aria-hidden="true">
+                            <span className="radio-dot" />
+                          </span>
+                          <span>fixed price</span>
+                        </label>
+                        <label className="radio-option">
+                          <input
+                            type="radio"
+                            name="fareType"
+                            className="radio-native"
+                            checked={form.isNegotiable}
+                            onChange={() => updateField('isNegotiable', true)}
+                          />
+                          <span className="radio-circle" aria-hidden="true">
+                            <span className="radio-dot" />
+                          </span>
+                          <span>negotiable</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <div className="two-col-grid">
                 <div className="field-wrap">
@@ -779,9 +1132,113 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                 </div>
               </div>
 
+              {form.mode === 'train' ? (
+                <div className="field-wrap seat-pref-field">
+                  <span className="field-label">ticket status</span>
+                  <div
+                    className="radio-row radio-row-wide"
+                    role="radiogroup"
+                    aria-label="Ticket status"
+                  >
+                    {(['Confirmed', 'RAC', 'Waitlist']).map((statusOpt) => (
+                      <label key={statusOpt} className="radio-option">
+                        <input
+                          type="radio"
+                          name="ticketStatus"
+                          className="radio-native"
+                          value={statusOpt}
+                          checked={form.status === statusOpt}
+                          onChange={() => updateField('status', statusOpt)}
+                        />
+                        <span className="radio-circle" aria-hidden="true">
+                          <span className="radio-dot" />
+                        </span>
+                        <span>{statusOpt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ) : form.mode === 'bus' ? (
+                <div className="field-wrap seat-pref-field">
+                  <span className="field-label">seat allowed for</span>
+                  <div
+                    className="radio-row radio-row-wide"
+                    role="radiogroup"
+                    aria-label="Seat allowed for"
+                  >
+                    {(['any', 'female', 'male']).map((prefKey) => (
+                      <label key={prefKey} className="radio-option">
+                        <input
+                          type="radio"
+                          name="seatPreference"
+                          className="radio-native"
+                          value={prefKey}
+                          checked={form.seatPreference === prefKey}
+                          onChange={() => updateField('seatPreference', prefKey)}
+                        />
+                        <span className="radio-circle" aria-hidden="true">
+                          <span className="radio-dot" />
+                        </span>
+                        <span>{SEAT_PREF_LABELS[prefKey]}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ) : form.mode === 'flight' ? (
+                <div className="two-col-grid seat-pref-field">
+                  <div className="field-wrap">
+                    <span className="field-label">flight type</span>
+                    <div className="radio-row" role="radiogroup" aria-label="Flight type">
+                      {(['non-stop', '1 stop', '2+ stops']).map((stopOpt) => (
+                        <label key={stopOpt} className="radio-option">
+                          <input
+                            type="radio"
+                            name="flightStops"
+                            className="radio-native"
+                            value={stopOpt}
+                            checked={form.flightStops === stopOpt}
+                            onChange={() => updateField('flightStops', stopOpt)}
+                          />
+                          <span className="radio-circle" aria-hidden="true">
+                            <span className="radio-dot" />
+                          </span>
+                          <span>{stopOpt}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="field-wrap">
+                    <span className="field-label">baggage allowance</span>
+                    <div
+                      className="radio-row radio-row-wide"
+                      role="radiogroup"
+                      aria-label="Baggage allowance"
+                    >
+                      {(['15kg + 7kg', '7kg cabin only']).map((bagOpt) => (
+                        <label key={bagOpt} className="radio-option">
+                          <input
+                            type="radio"
+                            name="baggage"
+                            className="radio-native"
+                            value={bagOpt}
+                            checked={form.baggage === bagOpt}
+                            onChange={() => updateField('baggage', bagOpt)}
+                          />
+                          <span className="radio-circle" aria-hidden="true">
+                            <span className="radio-dot" />
+                          </span>
+                          <span>{bagOpt}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
               <div className="field-wrap">
                 <label className="field-label" htmlFor="ticketNotes">
-                  major halts / notes (optional)
+                  notes (optional)
                 </label>
                 <textarea
                   id="ticketNotes"
@@ -789,7 +1246,7 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                   className="field-textarea"
                   value={form.notes}
                   onChange={(e) => updateField('notes', e.target.value)}
-                  placeholder="e.g. Via Patna, original e-ticket screenshot ready"
+                  placeholder={modeMeta.notesPlaceholder}
                 />
               </div>
 
@@ -822,7 +1279,17 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
             <div className="boarding-pass-card">
               <div className="boarding-pass-body">
                 <div className="bp-top-row">
-                  <span className="bp-mode-pill">{previewData.mode}</span>
+                  <div className="my-ticket-badges">
+                    <span className="bp-mode-pill">{previewData.mode}</span>
+                    {previewData.mode === 'flight' && previewData.flightStops ? (
+                      <span className="bp-pref-pill">{previewData.flightStops}</span>
+                    ) : null}
+                    {formatSeatPrefBadge(previewData.seatPreference) ? (
+                      <span className="bp-pref-pill">
+                        {formatSeatPrefBadge(previewData.seatPreference)}
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
 
                 <h2 className="bp-service-name">{previewData.serviceName}</h2>
@@ -831,8 +1298,24 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                   <div className="bp-city">
                     <span className="bp-label">from</span>
                     <strong className="bp-city-name">{previewData.from}</strong>
-                    {previewData.departureTime ? (
-                      <span className="bp-city-time">dep {previewData.departureTime}</span>
+                    {previewData.boardingPoint ? (
+                      <span className="bp-city-point">
+                        boarding · {previewData.boardingPoint}
+                      </span>
+                    ) : null}
+                    {(previewData.mode === 'train' || previewData.mode === 'flight') &&
+                    formatRouteTiming(
+                      'dep',
+                      previewData.departureTime,
+                      previewData.date,
+                    ) ? (
+                      <span className="bp-city-time">
+                        {formatRouteTiming(
+                          'dep',
+                          previewData.departureTime,
+                          previewData.date,
+                        )}
+                      </span>
                     ) : null}
                   </div>
                   <span className="bp-arrow" aria-hidden="true">
@@ -841,21 +1324,51 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                   <div className="bp-city bp-city-right">
                     <span className="bp-label">to</span>
                     <strong className="bp-city-name">{previewData.to}</strong>
-                    {previewData.arrivalTime ? (
-                      <span className="bp-city-time">arr {previewData.arrivalTime}</span>
+                    {previewData.droppingPoint ? (
+                      <span className="bp-city-point">
+                        dropping · {previewData.droppingPoint}
+                      </span>
+                    ) : null}
+                    {(previewData.mode === 'train' || previewData.mode === 'flight') &&
+                    formatRouteTiming(
+                      'arr',
+                      previewData.arrivalTime,
+                      previewData.arrivalDate,
+                    ) ? (
+                      <span className="bp-city-time">
+                        {formatRouteTiming(
+                          'arr',
+                          previewData.arrivalTime,
+                          previewData.arrivalDate,
+                        )}
+                      </span>
                     ) : null}
                   </div>
                 </div>
 
                 <div className="bp-details-grid">
                   <div>
-                    <span className="bp-label">journey date</span>
-                    <p className="bp-val">{formatDisplayDate(previewData.date)}</p>
+                    <span className="bp-label">
+                      {previewData.mode === 'bus' ? 'date & time' : 'journey date'}
+                    </span>
+                    <p className="bp-val">
+                      {formatDisplayDate(previewData.date)}
+                      {previewData.mode === 'bus' && previewData.departureTime
+                        ? ` · ${previewData.departureTime}`
+                        : ''}
+                    </p>
                   </div>
-                  <div>
-                    <span className="bp-label">ticket status</span>
-                    <p className="bp-val">{previewData.status}</p>
-                  </div>
+                  {previewData.mode === 'train' ? (
+                    <div>
+                      <span className="bp-label">ticket status</span>
+                      <p className="bp-val">{previewData.status}</p>
+                    </div>
+                  ) : previewData.mode === 'flight' ? (
+                    <div>
+                      <span className="bp-label">baggage</span>
+                      <p className="bp-val">{previewData.baggage}</p>
+                    </div>
+                  ) : null}
                   <div>
                     <span className="bp-label">class & seat</span>
                     <p className="bp-val">{previewData.seatClass}</p>
@@ -933,7 +1446,17 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
             <div className="boarding-pass-card">
               <div className="boarding-pass-body">
                 <div className="bp-top-row">
-                  <span className="bp-mode-pill">{publishedTicket.mode}</span>
+                  <div className="my-ticket-badges">
+                    <span className="bp-mode-pill">{publishedTicket.mode}</span>
+                    {publishedTicket.mode === 'flight' && publishedTicket.flightStops ? (
+                      <span className="bp-pref-pill">{publishedTicket.flightStops}</span>
+                    ) : null}
+                    {formatSeatPrefBadge(publishedTicket.seatPreference) ? (
+                      <span className="bp-pref-pill">
+                        {formatSeatPrefBadge(publishedTicket.seatPreference)}
+                      </span>
+                    ) : null}
+                  </div>
                   <span className="availability-pill status-available">available</span>
                 </div>
                 <h2 className="bp-service-name">{publishedTicket.serviceName}</h2>
@@ -941,8 +1464,25 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                   <div className="bp-city">
                     <span className="bp-label">from</span>
                     <strong className="bp-city-name">{publishedTicket.from}</strong>
-                    {publishedTicket.departureTime ? (
-                      <span className="bp-city-time">dep {publishedTicket.departureTime}</span>
+                    {publishedTicket.boardingPoint ? (
+                      <span className="bp-city-point">
+                        boarding · {publishedTicket.boardingPoint}
+                      </span>
+                    ) : null}
+                    {(publishedTicket.mode === 'train' ||
+                      publishedTicket.mode === 'flight') &&
+                    formatRouteTiming(
+                      'dep',
+                      publishedTicket.departureTime,
+                      publishedTicket.date,
+                    ) ? (
+                      <span className="bp-city-time">
+                        {formatRouteTiming(
+                          'dep',
+                          publishedTicket.departureTime,
+                          publishedTicket.date,
+                        )}
+                      </span>
                     ) : null}
                   </div>
                   <span className="bp-arrow" aria-hidden="true">
@@ -951,8 +1491,25 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                   <div className="bp-city bp-city-right">
                     <span className="bp-label">to</span>
                     <strong className="bp-city-name">{publishedTicket.to}</strong>
-                    {publishedTicket.arrivalTime ? (
-                      <span className="bp-city-time">arr {publishedTicket.arrivalTime}</span>
+                    {publishedTicket.droppingPoint ? (
+                      <span className="bp-city-point">
+                        dropping · {publishedTicket.droppingPoint}
+                      </span>
+                    ) : null}
+                    {(publishedTicket.mode === 'train' ||
+                      publishedTicket.mode === 'flight') &&
+                    formatRouteTiming(
+                      'arr',
+                      publishedTicket.arrivalTime,
+                      publishedTicket.arrivalDate,
+                    ) ? (
+                      <span className="bp-city-time">
+                        {formatRouteTiming(
+                          'arr',
+                          publishedTicket.arrivalTime,
+                          publishedTicket.arrivalDate,
+                        )}
+                      </span>
                     ) : null}
                   </div>
                 </div>
@@ -961,10 +1518,22 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                     <span className="bp-label">date</span>
                     <p className="bp-val">{formatDisplayDate(publishedTicket.date)}</p>
                   </div>
-                  <div>
-                    <span className="bp-label">ticket status</span>
-                    <p className="bp-val">{publishedTicket.status}</p>
-                  </div>
+                  {publishedTicket.mode === 'train' ? (
+                    <div>
+                      <span className="bp-label">ticket status</span>
+                      <p className="bp-val">{publishedTicket.status}</p>
+                    </div>
+                  ) : publishedTicket.mode === 'flight' ? (
+                    <div>
+                      <span className="bp-label">baggage</span>
+                      <p className="bp-val">{publishedTicket.baggage}</p>
+                    </div>
+                  ) : (
+                    <div>
+                      <span className="bp-label">departure time</span>
+                      <p className="bp-val">{publishedTicket.departureTime || '—'}</p>
+                    </div>
+                  )}
                   <div>
                     <span className="bp-label">class & seat</span>
                     <p className="bp-val">{publishedTicket.seatClass}</p>
@@ -1053,7 +1622,17 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                   <div key={ticket.id} className="boarding-pass-card">
                     <div className="boarding-pass-body">
                       <div className="bp-top-row">
-                        <span className="bp-mode-pill">{ticket.mode}</span>
+                        <div className="my-ticket-badges">
+                          <span className="bp-mode-pill">{ticket.mode}</span>
+                          {ticket.mode === 'flight' && ticket.flightStops ? (
+                            <span className="bp-pref-pill">{ticket.flightStops}</span>
+                          ) : null}
+                          {formatSeatPrefBadge(ticket.seatPreference) ? (
+                            <span className="bp-pref-pill">
+                              {formatSeatPrefBadge(ticket.seatPreference)}
+                            </span>
+                          ) : null}
+                        </div>
                         <span
                           className={`availability-pill status-${ticket.availability.replace(/\s+/g, '-')}`}
                         >
@@ -1067,8 +1646,24 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                         <div className="bp-city">
                           <span className="bp-label">from</span>
                           <strong className="bp-city-name">{ticket.from}</strong>
-                          {ticket.departureTime ? (
-                            <span className="bp-city-time">dep {ticket.departureTime}</span>
+                          {ticket.boardingPoint ? (
+                            <span className="bp-city-point">
+                              boarding · {ticket.boardingPoint}
+                            </span>
+                          ) : null}
+                          {(ticket.mode === 'train' || ticket.mode === 'flight') &&
+                          formatRouteTiming(
+                            'dep',
+                            ticket.departureTime,
+                            ticket.date,
+                          ) ? (
+                            <span className="bp-city-time">
+                              {formatRouteTiming(
+                                'dep',
+                                ticket.departureTime,
+                                ticket.date,
+                              )}
+                            </span>
                           ) : null}
                         </div>
                         <span className="bp-arrow" aria-hidden="true">
@@ -1077,21 +1672,51 @@ function TicketHostScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) 
                         <div className="bp-city bp-city-right">
                           <span className="bp-label">to</span>
                           <strong className="bp-city-name">{ticket.to}</strong>
-                          {ticket.arrivalTime ? (
-                            <span className="bp-city-time">arr {ticket.arrivalTime}</span>
+                          {ticket.droppingPoint ? (
+                            <span className="bp-city-point">
+                              dropping · {ticket.droppingPoint}
+                            </span>
+                          ) : null}
+                          {(ticket.mode === 'train' || ticket.mode === 'flight') &&
+                          formatRouteTiming(
+                            'arr',
+                            ticket.arrivalTime,
+                            ticket.arrivalDate,
+                          ) ? (
+                            <span className="bp-city-time">
+                              {formatRouteTiming(
+                                'arr',
+                                ticket.arrivalTime,
+                                ticket.arrivalDate,
+                              )}
+                            </span>
                           ) : null}
                         </div>
                       </div>
 
                       <div className="bp-details-grid">
                         <div>
-                          <span className="bp-label">date</span>
-                          <p className="bp-val">{formatDisplayDate(ticket.date)}</p>
+                          <span className="bp-label">
+                            {ticket.mode === 'bus' ? 'date & time' : 'date'}
+                          </span>
+                          <p className="bp-val">
+                            {formatDisplayDate(ticket.date)}
+                            {ticket.mode === 'bus' && ticket.departureTime
+                              ? ` · ${ticket.departureTime}`
+                              : ''}
+                          </p>
                         </div>
-                        <div>
-                          <span className="bp-label">ticket status</span>
-                          <p className="bp-val">{ticket.status}</p>
-                        </div>
+                        {ticket.mode === 'train' ? (
+                          <div>
+                            <span className="bp-label">ticket status</span>
+                            <p className="bp-val">{ticket.status}</p>
+                          </div>
+                        ) : ticket.mode === 'flight' ? (
+                          <div>
+                            <span className="bp-label">baggage</span>
+                            <p className="bp-val">{ticket.baggage}</p>
+                          </div>
+                        ) : null}
                         <div>
                           <span className="bp-label">class & seat</span>
                           <p className="bp-val">{ticket.seatClass}</p>

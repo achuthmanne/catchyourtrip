@@ -128,6 +128,7 @@
 
 /* Right Controls */
 .app-navbar-right {
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -155,6 +156,7 @@
 }
 
 .nav-user-pill {
+  min-width: 0;
   height: 36px;
   padding: 0 13px 0 6px;
   border-radius: 999px;
@@ -166,6 +168,7 @@
 }
 
 .nav-user-avatar {
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   border-radius: 999px;

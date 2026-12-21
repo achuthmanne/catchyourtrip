@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import AppNavbar from './AppNavbar';
 import SharpArrow from './SharpArrow';
-import TravelModeIcon from './TravelModeIcon';
+import { TravelModeIllustration } from './TravelModeIcon';
 import { loadActivePublicTickets } from '../data/ticketsStore';
 import { searchStations } from '../utils/railwayLookup';
+import { searchAirports } from '../utils/flightLookup';
 import './TicketSeekerScreen.css';
 
 const MODE_SEARCH_META = {
@@ -13,8 +14,6 @@ const MODE_SEARCH_META = {
     fromPlaceholder: 'origin city or station (e.g. Jalandhar, Delhi)',
     toLabel: 'to',
     toPlaceholder: 'destination (e.g. Tatanagar, Patna)',
-    extraLabel: 'train, bus or airline',
-    extraPlaceholder: 'e.g. 13006, 3A, Indigo',
   },
   train: {
     label: 'train',
@@ -22,8 +21,6 @@ const MODE_SEARCH_META = {
     fromPlaceholder: 'search station (e.g. PGW, Jalandhar)',
     toLabel: 'to station',
     toPlaceholder: 'search station (e.g. TATA, Asansol)',
-    extraLabel: 'train no. or class',
-    extraPlaceholder: 'e.g. 13006, 3A, SL',
   },
   bus: {
     label: 'bus',
@@ -31,8 +28,6 @@ const MODE_SEARCH_META = {
     fromPlaceholder: 'e.g. Chandigarh, Delhi',
     toLabel: 'dropping city',
     toPlaceholder: 'e.g. Manali, Jaipur',
-    extraLabel: 'operator or coach',
-    extraPlaceholder: 'e.g. Volvo, Sleeper',
   },
   flight: {
     label: 'flight',
@@ -40,8 +35,6 @@ const MODE_SEARCH_META = {
     fromPlaceholder: 'e.g. Delhi (DEL), Chandigarh',
     toLabel: 'to airport / city',
     toPlaceholder: 'e.g. Bengaluru, Hyderabad',
-    extraLabel: 'airline or class',
-    extraPlaceholder: 'e.g. IndiGo, Economy',
   },
 };
 
@@ -64,14 +57,54 @@ function formatDisplayDate(dateStr) {
   });
 }
 
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function formatRouteTiming(prefix, time, dateStr) {
+  const parts = [time, formatShortDate(dateStr)].filter(Boolean);
+  return parts.length > 0 ? `${prefix} ${parts.join(' · ')}` : '';
+}
+
+function formatSeatPrefBadge(pref) {
+  if (pref === 'female') return 'female seat only';
+  if (pref === 'male') return 'male seat only';
+  return '';
+}
+
 function buildWhatsAppHref(ticket) {
+  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
+  const depText = formatRouteTiming('dep', ticket.departureTime, ticket.date);
+  const arrText = formatRouteTiming('arr', ticket.arrivalTime, ticket.arrivalDate);
   const text = [
     `Hi ${ticket.hostName || ''}!`,
     `I saw your ${ticket.mode} ticket on catch your trip:`,
     `${ticket.serviceName}`,
-    `Route: ${ticket.from} to ${ticket.to}`,
+    ticket.boardingPoint
+      ? `From: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
+      : `From: ${ticket.from}`,
+    ticket.droppingPoint
+      ? `To: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
+      : `To: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}`,
+    ticket.mode === 'train' || ticket.mode === 'flight'
+      ? depText || arrText
+        ? `Timing: ${depText || '—'} → ${arrText || '—'}`
+        : null
+      : ticket.departureTime
+        ? `Time: ${ticket.departureTime}`
+        : null,
     ticket.seatClass ? `Class/Seat: ${ticket.seatClass}` : null,
+    ticket.mode === 'flight' && ticket.flightStops ? `Type: ${ticket.flightStops}` : null,
+    ticket.mode === 'flight' && ticket.baggage ? `Baggage: ${ticket.baggage}` : null,
+    ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
+    seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
     ticket.price
       ? `Fare: ₹${ticket.price} (${ticket.isNegotiable ? 'Negotiable' : 'Fixed'})`
       : null,
@@ -132,8 +165,14 @@ function evaluateTicketMatch(ticket, fromQuery, toQuery) {
     return { matched: true, matchType: 'all' };
   }
 
-  const directFrom = !hasFrom || matchesField(ticket.from, fromQuery);
-  const directTo = !hasTo || matchesField(ticket.to, toQuery);
+  const directFrom =
+    !hasFrom ||
+    matchesField(ticket.from, fromQuery) ||
+    matchesField(ticket.boardingPoint, fromQuery);
+  const directTo =
+    !hasTo ||
+    matchesField(ticket.to, toQuery) ||
+    matchesField(ticket.droppingPoint, toQuery);
 
   if (directFrom && directTo) {
     return { matched: true, matchType: 'direct' };
@@ -187,7 +226,6 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
   const [fromQuery, setFromQuery] = useState('');
   const [toQuery, setToQuery] = useState('');
   const [dateFilter, setDateFilter] = useState('');
-  const [extraQuery, setExtraQuery] = useState('');
   const [fromSuggestions, setFromSuggestions] = useState([]);
   const [toSuggestions, setToSuggestions] = useState([]);
   const [tickets, setTickets] = useState([]);
@@ -218,14 +256,25 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
       setToQuery(value);
     }
 
-    if (modeFilter !== 'train' && modeFilter !== 'all') {
+    if (modeFilter !== 'train' && modeFilter !== 'flight' && modeFilter !== 'all') {
       setFromSuggestions([]);
       setToSuggestions([]);
       return;
     }
 
     if (value.trim().length >= 2) {
-      const matches = await searchStations(value, 6);
+      let matches = [];
+      if (modeFilter === 'flight') {
+        matches = searchAirports(value, 6);
+      } else if (modeFilter === 'train') {
+        matches = await searchStations(value, 6);
+      } else {
+        const [airports, stations] = await Promise.all([
+          Promise.resolve(searchAirports(value, 3)),
+          searchStations(value, 4),
+        ]);
+        matches = [...airports, ...stations];
+      }
       if (field === 'from') {
         setFromSuggestions(matches);
       } else {
@@ -250,7 +299,6 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
     setFromQuery('');
     setToQuery('');
     setDateFilter('');
-    setExtraQuery('');
     setFromSuggestions([]);
     setToSuggestions([]);
   };
@@ -266,8 +314,6 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
   };
 
   const filteredTickets = useMemo(() => {
-    const extraClean = extraQuery.trim().toLowerCase();
-
     const matched = [];
     for (const ticket of tickets) {
       if (modeFilter !== 'all' && ticket.mode !== modeFilter) continue;
@@ -276,18 +322,6 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
       const routeEval = evaluateTicketMatch(ticket, fromQuery, toQuery);
       if (!routeEval.matched) continue;
 
-      if (extraClean) {
-        const extraHaystack = [
-          ticket.serviceName,
-          ticket.seatClass,
-          ticket.status,
-          ticket.notes,
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!extraHaystack.includes(extraClean)) continue;
-      }
-
       matched.push({ ...ticket, matchType: routeEval.matchType });
     }
 
@@ -295,14 +329,13 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
       if (a.matchType === b.matchType) return 0;
       return a.matchType === 'direct' ? -1 : 1;
     });
-  }, [tickets, modeFilter, fromQuery, toQuery, dateFilter, extraQuery]);
+  }, [tickets, modeFilter, fromQuery, toQuery, dateFilter]);
 
   const hasActiveFilters =
     modeFilter !== 'all' ||
     fromQuery.trim() !== '' ||
     toQuery.trim() !== '' ||
-    dateFilter !== '' ||
-    extraQuery.trim() !== '';
+    dateFilter !== '';
 
   return (
     <div className="seeker-screen">
@@ -328,26 +361,50 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
               </p>
             </div>
 
-            <section className="seeker-search-widget" aria-label="Search tickets">
-              <div className="search-mode-bar" role="tablist" aria-label="Travel mode filter">
-                {(['all', 'train', 'bus', 'flight']).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={modeFilter === key}
-                    className={`search-mode-btn ${modeFilter === key ? 'is-active' : ''}`}
-                    onClick={() => {
-                      setModeFilter(key);
-                      setFromSuggestions([]);
-                      setToSuggestions([]);
-                    }}
-                  >
-                    <TravelModeIcon mode={key} />
-                    <span>{MODE_SEARCH_META[key].label}</span>
-                  </button>
-                ))}
+            <div className="search-system-wrap">
+              <div className="search-mode-dock">
+                <div
+                  className="search-mode-bar"
+                  role="tablist"
+                  aria-label="Travel mode filter"
+                  style={{
+                    '--mode-index': Math.max(
+                      0,
+                      ['all', 'train', 'bus', 'flight'].indexOf(modeFilter),
+                    ),
+                  }}
+                >
+                  {(['all', 'train', 'bus', 'flight']).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={modeFilter === key}
+                      className={`search-mode-btn ${modeFilter === key ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setModeFilter(key);
+                        setFromSuggestions([]);
+                        setToSuggestions([]);
+                      }}
+                    >
+                      <span className="search-mode-icon-wrap" aria-hidden="true">
+                        <TravelModeIllustration
+                          mode={key}
+                          active={modeFilter === key}
+                        />
+                      </span>
+                      <span className="search-mode-label">
+                        {MODE_SEARCH_META[key].label}
+                      </span>
+                    </button>
+                  ))}
+                  <span className="search-mode-active-slot" aria-hidden="true">
+                    <span className="search-mode-active-bar" />
+                  </span>
+                </div>
               </div>
+
+              <section className="seeker-search-widget" aria-label="Search tickets">
 
               <div className="search-fields-box">
                 <div className="search-route-pair">
@@ -458,20 +515,6 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                     onChange={(e) => setDateFilter(e.target.value)}
                   />
                 </div>
-
-                <div className="search-cell search-extra-cell">
-                  <label className="search-cell-label" htmlFor="seekerExtra">
-                    {modeMeta.extraLabel}
-                  </label>
-                  <input
-                    id="seekerExtra"
-                    type="text"
-                    className="search-cell-input"
-                    value={extraQuery}
-                    onChange={(e) => setExtraQuery(e.target.value)}
-                    placeholder={modeMeta.extraPlaceholder}
-                  />
-                </div>
               </div>
 
               <div className="search-footer-bar">
@@ -506,7 +549,8 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                   </span>
                 </button>
               </div>
-            </section>
+              </section>
+            </div>
 
             <section className="seeker-results-section" aria-label="Available tickets">
               {loading ? (
@@ -552,6 +596,14 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                         <div className="seeker-card-top">
                           <div className="seeker-card-pills">
                             <span className="st-mode-pill">{ticket.mode}</span>
+                            {ticket.mode === 'flight' && ticket.flightStops ? (
+                              <span className="st-pref-pill">{ticket.flightStops}</span>
+                            ) : null}
+                            {formatSeatPrefBadge(ticket.seatPreference) ? (
+                              <span className="st-pref-pill">
+                                {formatSeatPrefBadge(ticket.seatPreference)}
+                              </span>
+                            ) : null}
                             {ticket.matchType === 'direct' ? (
                               <span className="st-match-pill is-direct">direct match</span>
                             ) : ticket.matchType === 'via' ? (
@@ -571,9 +623,19 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                           <div className="st-city">
                             <span className="st-label">from</span>
                             <strong className="st-city-name">{ticket.from}</strong>
-                            {ticket.departureTime ? (
+                            {ticket.boardingPoint ? (
+                              <span className="st-city-point">
+                                boarding · {ticket.boardingPoint}
+                              </span>
+                            ) : null}
+                            {(ticket.mode === 'train' || ticket.mode === 'flight') &&
+                            formatRouteTiming('dep', ticket.departureTime, ticket.date) ? (
                               <span className="st-city-time">
-                                dep {ticket.departureTime}
+                                {formatRouteTiming(
+                                  'dep',
+                                  ticket.departureTime,
+                                  ticket.date,
+                                )}
                               </span>
                             ) : null}
                           </div>
@@ -583,9 +645,23 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                           <div className="st-city st-city-right">
                             <span className="st-label">to</span>
                             <strong className="st-city-name">{ticket.to}</strong>
-                            {ticket.arrivalTime ? (
+                            {ticket.droppingPoint ? (
+                              <span className="st-city-point">
+                                dropping · {ticket.droppingPoint}
+                              </span>
+                            ) : null}
+                            {(ticket.mode === 'train' || ticket.mode === 'flight') &&
+                            formatRouteTiming(
+                              'arr',
+                              ticket.arrivalTime,
+                              ticket.arrivalDate,
+                            ) ? (
                               <span className="st-city-time">
-                                arr {ticket.arrivalTime}
+                                {formatRouteTiming(
+                                  'arr',
+                                  ticket.arrivalTime,
+                                  ticket.arrivalDate,
+                                )}
                               </span>
                             ) : null}
                           </div>
@@ -596,10 +672,22 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                             <span className="st-label">date</span>
                             <p className="st-val">{formatDisplayDate(ticket.date)}</p>
                           </div>
-                          <div>
-                            <span className="st-label">ticket status</span>
-                            <p className="st-val">{ticket.status}</p>
-                          </div>
+                          {ticket.mode === 'train' ? (
+                            <div>
+                              <span className="st-label">ticket status</span>
+                              <p className="st-val">{ticket.status}</p>
+                            </div>
+                          ) : ticket.mode === 'flight' ? (
+                            <div>
+                              <span className="st-label">baggage</span>
+                              <p className="st-val">{ticket.baggage || '15kg + 7kg'}</p>
+                            </div>
+                          ) : (
+                            <div>
+                              <span className="st-label">departure time</span>
+                              <p className="st-val">{ticket.departureTime || '—'}</p>
+                            </div>
+                          )}
                           <div>
                             <span className="st-label">class & seat</span>
                             <p className="st-val">{ticket.seatClass}</p>
