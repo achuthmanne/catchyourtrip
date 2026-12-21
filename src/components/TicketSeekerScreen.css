@@ -759,24 +759,35 @@
 
 @media (max-width: 640px) {
   .seeker-main {
-    padding: 18px 14px 56px;
+    padding: 16px 14px 52px;
   }
 
   .seeker-browse-wrap {
-    gap: 22px;
+    gap: 20px;
   }
 
   .seeker-title {
-    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+    font-size: clamp(1.48rem, 6.2vw, 1.85rem);
   }
 
   .seeker-subtitle {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  /* Unified Attached Mobile Search Card */
+  .search-system-wrap {
+    border: 1.5px solid #e4e4e7;
+    border-radius: 22px;
+    background-color: #ffffff;
   }
 
   .search-mode-dock {
-    margin: 0 auto -24px;
-    padding: 10px 6px 0;
+    margin: 0;
+    max-width: none;
+    border: none;
+    border-bottom: 1.5px solid #e4e4e7;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 6px 0;
   }
 
   .search-mode-btn {
@@ -786,49 +797,217 @@
   }
 
   .search-mode-icon-wrap svg {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
 
   .search-mode-active-bar {
-    width: 42px;
+    width: 40px;
   }
 
   .seeker-search-widget {
-    padding: 40px 14px 18px;
-    gap: 16px;
+    border: none;
+    border-radius: 0 0 20px 20px;
+    padding: 16px 14px 16px;
+    gap: 14px;
   }
 
+  .search-fields-box {
+    gap: 10px;
+  }
+
+  /* Connected From / To Container with Floating Swap Circle */
   .search-route-pair {
-    grid-template-columns: 1fr;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1.5px solid #e4e4e7;
+    border-radius: 16px;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease;
   }
 
-  .search-cell {
-    min-height: 66px;
-    padding: 12px 14px;
+  .search-route-pair:focus-within {
+    border-color: #0a0a0a;
+  }
+
+  .search-route-pair .search-cell {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    min-height: 60px;
+    padding: 10px 54px 10px 14px;
+    gap: 3px;
+  }
+
+  .search-route-pair .search-cell:first-child {
+    border-bottom: 1px solid #e4e4e7;
+  }
+
+  .search-swap-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1.5px solid #e4e4e7;
+    background-color: #ffffff;
+  }
+
+  .search-swap-btn svg {
+    width: 15px;
+    height: 15px;
+    transform: rotate(90deg);
+  }
+
+  .search-date-cell {
+    min-height: 58px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    gap: 3px;
+  }
+
+  .search-cell-label {
+    font-size: 0.74rem;
   }
 
   .search-cell-input {
     font-size: 1rem;
   }
 
-  .search-swap-btn {
-    height: 36px;
-    width: 100%;
-  }
-
-  .search-swap-btn svg {
-    transform: rotate(90deg);
+  .search-cell-input::placeholder {
+    font-size: 0.84rem;
   }
 
   .search-footer-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
   }
 
   .search-stats-wrap {
-    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .search-count-text {
+    font-size: 0.82rem;
+  }
+
+  .search-refresh-cta {
+    height: 38px;
+    padding: 0 5px 0 14px;
+    gap: 9px;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+
+  .search-cta-circle {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Mobile Boarding-Pass Ticket Cards */
+  .seeker-cards-grid {
+    gap: 16px;
+  }
+
+  .seeker-ticket-card {
+    border-radius: 20px;
+  }
+
+  .seeker-ticket-body {
+    padding: 18px 16px 14px;
+  }
+
+  .seeker-card-top {
+    margin-bottom: 10px;
+  }
+
+  .st-service-name {
+    font-size: 1.04rem;
+    margin-bottom: 12px;
+  }
+
+  .st-route-box {
+    padding: 12px 13px;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .st-city-name {
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .st-city-point {
+    font-size: 0.72rem;
+  }
+
+  .st-city-time {
+    font-size: 0.74rem;
+  }
+
+  .st-arrow-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .st-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .st-label {
+    font-size: 0.72rem;
+  }
+
+  .st-val {
+    font-size: 0.86rem;
+  }
+
+  .st-fare {
+    font-size: 0.94rem;
+  }
+
+  .st-notes {
+    margin-top: 10px;
+    font-size: 0.8rem;
+  }
+
+  .st-stub {
+    padding: 12px 16px 16px;
+    gap: 10px;
+  }
+
+  .st-phone-text {
+    font-size: 0.8rem;
+    flex: 1 1 110px;
+  }
+
+  .st-wa-cta {
+    height: 36px;
+    padding: 0 4px 0 12px;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+
+  .st-wa-circle {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 360px) {
+  .search-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .search-refresh-cta {
@@ -836,41 +1015,9 @@
     justify-content: space-between;
   }
 
-  .seeker-ticket-body {
-    padding: 18px 16px 16px;
-  }
-
-  .st-stub {
-    padding: 14px 16px 18px;
-  }
-}
-
-@media (max-width: 480px) {
-  .st-route-box {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 13px 14px;
-  }
-
-  .st-city-right {
-    text-align: left;
-  }
-
-  .st-arrow {
-    align-self: flex-start;
-    transform: rotate(90deg);
-  }
-
-  .st-details-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
   .st-stub {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
   }
 
   .st-phone-text {
