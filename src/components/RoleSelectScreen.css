@@ -413,19 +413,25 @@
 
 @media (max-width: 720px) {
   .role-screen {
-    padding: 20px 16px 36px;
+    padding: 18px 16px 36px;
   }
 
   .role-main {
-    padding-top: 24px;
+    justify-content: flex-start;
+    padding-top: 26px;
   }
 
   .role-heading-wrap {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   .role-title {
-    min-height: 2.8em;
+    min-height: 3.9em;
+    font-size: clamp(1.42rem, 6.2vw, 1.85rem);
+  }
+
+  .role-subtitle {
+    font-size: 0.92rem;
   }
 
   .role-cards-grid {
@@ -434,11 +440,23 @@
   }
 
   .role-card-content {
-    padding: 24px 22px 18px;
+    padding: 22px 20px 18px;
+  }
+
+  .role-card-top {
+    margin-bottom: 18px;
+  }
+
+  .role-card-title {
+    font-size: 1.28rem;
+  }
+
+  .role-card-desc {
+    font-size: 0.92rem;
   }
 
   .role-card-footer {
-    padding: 14px 22px 20px;
+    padding: 14px 20px 18px;
   }
 }
 

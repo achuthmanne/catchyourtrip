@@ -259,3 +259,17 @@
     stroke-dashoffset: 0;
   }
 }
+
+@media (max-width: 520px) {
+  .splash-screen {
+    padding: 20px 18px;
+  }
+
+  .splash-stage {
+    gap: 28px;
+  }
+
+  .splash-wordmark {
+    font-size: clamp(1.95rem, 8.6vw, 2.5rem);
+  }
+}

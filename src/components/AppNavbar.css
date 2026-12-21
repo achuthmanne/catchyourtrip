@@ -233,16 +233,38 @@
 
   .nav-tabs-pill {
     width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .nav-tab-btn {
+    flex: 1 1 auto;
     justify-content: center;
-    overflow-x: auto;
+    padding: 0 10px;
   }
 }
 
 @media (max-width: 520px) {
+  .app-navbar-inner {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .nav-brand-text {
+    font-size: clamp(1.08rem, 4.5vw, 1.32rem);
+  }
+
+  .app-navbar-right {
+    gap: 6px;
+  }
+
   .nav-ghost-btn,
   .nav-signout-btn {
+    height: 32px;
     padding: 0 10px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .nav-user-name {
@@ -250,11 +272,20 @@
   }
 
   .nav-user-pill {
-    padding: 0 5px;
+    height: 32px;
+    padding: 0 4px;
   }
 
   .nav-tab-btn {
-    padding: 0 12px;
-    font-size: 0.82rem;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 0.75rem;
+    gap: 5px;
+  }
+
+  .nav-tab-count {
+    min-width: 16px;
+    height: 16px;
+    font-size: 0.68rem;
   }
 }

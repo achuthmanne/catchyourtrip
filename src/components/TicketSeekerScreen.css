@@ -759,34 +759,57 @@
 
 @media (max-width: 640px) {
   .seeker-main {
-    padding: 20px 16px 56px;
+    padding: 18px 14px 56px;
+  }
+
+  .seeker-browse-wrap {
+    gap: 22px;
+  }
+
+  .seeker-title {
+    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+  }
+
+  .seeker-subtitle {
+    font-size: 0.9rem;
   }
 
   .search-mode-dock {
-    margin: 0 auto -26px;
-    padding: 10px 8px 0;
+    margin: 0 auto -24px;
+    padding: 10px 6px 0;
   }
 
   .search-mode-btn {
-    padding: 2px 4px 11px;
-    font-size: 0.78rem;
+    padding: 2px 2px 10px;
+    font-size: 0.74rem;
+    gap: 4px;
   }
 
   .search-mode-icon-wrap svg {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .search-mode-active-bar {
-    width: 44px;
+    width: 42px;
   }
 
   .seeker-search-widget {
-    padding: 44px 16px 18px;
+    padding: 40px 14px 18px;
+    gap: 16px;
   }
 
   .search-route-pair {
     grid-template-columns: 1fr;
+  }
+
+  .search-cell {
+    min-height: 66px;
+    padding: 12px 14px;
+  }
+
+  .search-cell-input {
+    font-size: 1rem;
   }
 
   .search-swap-btn {
@@ -794,11 +817,68 @@
     width: 100%;
   }
 
+  .search-swap-btn svg {
+    transform: rotate(90deg);
+  }
+
+  .search-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .search-stats-wrap {
+    justify-content: space-between;
+  }
+
+  .search-refresh-cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .seeker-ticket-body {
-    padding: 20px;
+    padding: 18px 16px 16px;
   }
 
   .st-stub {
-    padding: 14px 20px 18px;
+    padding: 14px 16px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .st-route-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 13px 14px;
+  }
+
+  .st-city-right {
+    text-align: left;
+  }
+
+  .st-arrow {
+    align-self: flex-start;
+    transform: rotate(90deg);
+  }
+
+  .st-details-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .st-stub {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .st-phone-text {
+    flex: none;
+  }
+
+  .st-wa-cta {
+    width: 100%;
+    justify-content: space-between;
   }
 }

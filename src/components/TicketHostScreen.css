@@ -1000,16 +1000,51 @@
 
 @media (max-width: 640px) {
   .host-main {
-    padding: 20px 16px 56px;
+    padding: 18px 14px 56px;
+  }
+
+  .host-title {
+    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+  }
+
+  .host-subtitle {
+    font-size: 0.9rem;
   }
 
   .clean-card,
   .boarding-pass-body {
-    padding: 20px;
+    padding: 18px 16px;
+  }
+
+  .mode-tab {
+    padding: 2px 6px 11px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+
+  .mode-icon-wrap svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mode-active-bar {
+    width: 46px;
+  }
+
+  .field-input,
+  .field-textarea,
+  .split-dt-input {
+    font-size: 1rem;
+  }
+
+  .radio-row,
+  .radio-row-wide {
+    gap: 14px 20px;
+    min-height: 38px;
   }
 
   .bp-stub {
-    padding: 14px 20px 18px;
+    padding: 14px 16px 18px;
   }
 
   .train-lookup-grid,
@@ -1022,5 +1057,63 @@
   .swap-btn {
     width: 100%;
     height: 36px;
+  }
+
+  .swap-btn svg {
+    transform: rotate(90deg);
+  }
+
+  .host-footer-cta {
+    justify-content: stretch;
+  }
+
+  .host-footer-cta .glass-arrow-cta,
+  .bp-stub .glass-arrow-cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .published-actions-right,
+  .my-ticket-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .split-datetime-box {
+    grid-template-columns: minmax(0, 1.35fr) 1px minmax(0, 1fr);
+  }
+
+  .split-dt-input {
+    padding: 0 8px;
+    font-size: 0.92rem;
+  }
+
+  .bp-route-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .bp-city-right {
+    text-align: left;
+  }
+
+  .bp-arrow {
+    align-self: flex-start;
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 360px) {
+  .split-datetime-box {
+    grid-template-columns: 1fr;
+  }
+
+  .split-dt-divider {
+    width: 100%;
+    height: 1px;
   }
 }
