@@ -195,10 +195,18 @@ function PrivacyPolicyScreen({ onBackHome }) {
               privacy inquiries, takedown requests, or account deletion, please
               contact our Privacy &amp; Grievance Support at{' '}
               <a
-                href="mailto:achuthchowdary96@gmail.com"
+                href="mailto:privacy@catchyourticket.in"
                 className="privacy-link"
               >
-                achuthchowdary96@gmail.com
+                privacy@catchyourticket.in
+              </a>
+              . To report suspicious listings, unverified seller activity, or
+              spam, write to{' '}
+              <a
+                href="mailto:support@catchyourticket.in"
+                className="privacy-link"
+              >
+                support@catchyourticket.in
               </a>
               . Verified requests are processed promptly.
             </p>
