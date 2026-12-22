@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { triggerWelcomeEmailOnce } from './emailStore';
 
 const LEGACY_KEYS = [
   'catchyourtrip_tickets_v1',
@@ -98,7 +99,7 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
   const avatarUrl = meta.avatar_url || meta.picture || '';
 
   const selectCols =
-    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at';
+    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, welcome_email_sent, created_at';
 
   const { data: existingByAuth, error: authLookupErr } = await supabase
     .from('hosts')
@@ -107,10 +108,12 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
     .maybeSingle();
 
   if (!authLookupErr && existingByAuth) {
+    triggerWelcomeEmailOnce(existingByAuth, authUser);
     return mapHostRowToUser(existingByAuth, authUser);
   }
 
   if (authLookupErr && authLookupErr.code === '42703') {
+    triggerWelcomeEmailOnce(null, authUser);
     return mapHostRowToUser(null, authUser);
   }
 
@@ -133,7 +136,9 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
         .select(selectCols)
         .single();
 
-      return mapHostRowToUser(updated || existingByEmail, authUser);
+      const resolvedRow = updated || existingByEmail;
+      triggerWelcomeEmailOnce(resolvedRow, authUser);
+      return mapHostRowToUser(resolvedRow, authUser);
     }
   }
 
@@ -146,6 +151,7 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
       avatar_url: avatarUrl || null,
       phone: null,
       whatsapp_verified: false,
+      welcome_email_sent: false,
     })
     .select(selectCols)
     .single();
@@ -157,11 +163,14 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
       .eq('auth_user_id', authUser.id)
       .maybeSingle();
     if (retryRow) {
+      triggerWelcomeEmailOnce(retryRow, authUser);
       return mapHostRowToUser(retryRow, authUser);
     }
+    triggerWelcomeEmailOnce(null, authUser);
     return mapHostRowToUser(null, authUser);
   }
 
+  triggerWelcomeEmailOnce(created, authUser);
   return mapHostRowToUser(created, authUser);
 }
 

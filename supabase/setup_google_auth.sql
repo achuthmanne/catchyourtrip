@@ -1,11 +1,12 @@
 -- Run this in Supabase Dashboard -> SQL Editor (project: oktkdhrnvzkwezrnuags)
--- Upgrades public.hosts for Google OAuth + Email Auth and ensures authenticated permissions.
+-- Upgrades public.hosts for Google OAuth + Email Auth, welcome tracking, and authenticated RLS.
 
 alter table public.hosts
   add column if not exists auth_user_id uuid unique references auth.users(id) on delete set null,
   add column if not exists email text,
   add column if not exists avatar_url text,
-  add column if not exists whatsapp_verified boolean not null default false;
+  add column if not exists whatsapp_verified boolean not null default false,
+  add column if not exists welcome_email_sent boolean not null default false;
 
 alter table public.hosts
   alter column phone drop not null;

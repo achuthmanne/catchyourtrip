@@ -17,6 +17,7 @@ import {
   updateTicketAvailability,
 } from '../data/ticketsStore';
 import { loadActiveUrgentRequests } from '../data/urgentRequestsStore';
+import { sendUnverifiedWhatsAppAlert } from '../data/emailStore';
 import { doesTicketMatchUrgentRequest } from '../utils/routeMatcher';
 import { formatTicketCount, getTicketPricing } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
@@ -653,6 +654,9 @@ function TicketHostScreen({
       setTickets((prev) => [result.ticket, ...prev]);
       setPublishedTicket(result.ticket);
       setViewStep('published');
+      if (!activeUser.whatsappVerified) {
+        sendUnverifiedWhatsAppAlert(result.ticket);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setPublishing(false);
