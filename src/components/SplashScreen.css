@@ -296,16 +296,9 @@
   color: #52525b;
 }
 
-.splash-footer-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.8rem;
-  color: #71717a;
-}
-
 .splash-privacy-link {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
   color: #0a0a0a;
   font-weight: 600;
   text-decoration: underline;

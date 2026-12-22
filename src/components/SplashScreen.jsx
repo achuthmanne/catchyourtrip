@@ -107,20 +107,16 @@ function SplashScreen({ onGetStarted, onOpenPrivacy }) {
       >
         <p className="splash-purpose">
           Discover and transfer spare train, bus, cab, movie, event, and hotel
-          tickets directly with verified travelers on WhatsApp — no login
-          needed to browse live listings.
+          tickets directly with travelers on WhatsApp — no login needed to
+          browse live listings.
         </p>
-        <div className="splash-footer-meta">
-          <span>catchyourticket.in</span>
-          <span aria-hidden="true">·</span>
-          <a
-            href="/privacy"
-            className="splash-privacy-link"
-            onClick={handlePrivacyClick}
-          >
-            Privacy Policy
-          </a>
-        </div>
+        <a
+          href="/privacy"
+          className="splash-privacy-link"
+          onClick={handlePrivacyClick}
+        >
+          Privacy Policy
+        </a>
       </footer>
     </main>
   );
