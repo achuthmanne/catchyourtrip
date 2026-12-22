@@ -1,5 +1,5 @@
 -- Run this in Supabase Dashboard -> SQL Editor (project: oktkdhrnvzkwezrnuags)
--- Upgrades public.hosts so Google OAuth accounts can link cleanly & store Verified Seller status.
+-- Upgrades public.hosts for Google OAuth + Email Auth and ensures authenticated permissions.
 
 alter table public.hosts
   add column if not exists auth_user_id uuid unique references auth.users(id) on delete set null,
@@ -13,3 +13,44 @@ alter table public.hosts
 create unique index if not exists hosts_email_unique_idx
   on public.hosts (lower(email))
   where email is not null;
+
+-- Ensure authenticated users can read/create/update their own hosts row
+grant select, insert, update on public.hosts to authenticated;
+grant select, insert, update, delete on public.tickets to authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'hosts' and policyname = 'hosts_authenticated_own_all'
+  ) then
+    create policy hosts_authenticated_own_all on public.hosts
+      for all
+      to authenticated
+      using (auth_user_id = (select auth.uid()))
+      with check (auth_user_id = (select auth.uid()));
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'tickets' and policyname = 'tickets_authenticated_own_all'
+  ) then
+    create policy tickets_authenticated_own_all on public.tickets
+      for all
+      to authenticated
+      using (
+        exists (
+          select 1 from public.hosts h
+          where h.id = tickets.host_id
+            and h.auth_user_id = (select auth.uid())
+        )
+      )
+      with check (
+        exists (
+          select 1 from public.hosts h
+          where h.id = tickets.host_id
+            and h.auth_user_id = (select auth.uid())
+        )
+      );
+  end if;
+end $$;

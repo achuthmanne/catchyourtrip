@@ -81,7 +81,9 @@ export async function signInWithGoogle(returnScreen = 'host') {
   return { ok: true };
 }
 
-export async function syncHostFromAuthUser(authUser, fallbackName = '') {
+const inflightHostSyncs = new Map();
+
+async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
   if (!authUser) return null;
 
   const meta = authUser.user_metadata || {};
@@ -95,11 +97,12 @@ export async function syncHostFromAuthUser(authUser, fallbackName = '') {
   const cleanEmail = (authUser.email || '').trim().toLowerCase();
   const avatarUrl = meta.avatar_url || meta.picture || '';
 
+  const selectCols =
+    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at';
+
   const { data: existingByAuth, error: authLookupErr } = await supabase
     .from('hosts')
-    .select(
-      'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
-    )
+    .select(selectCols)
     .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
@@ -114,9 +117,7 @@ export async function syncHostFromAuthUser(authUser, fallbackName = '') {
   if (cleanEmail) {
     const { data: existingByEmail } = await supabase
       .from('hosts')
-      .select(
-        'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
-      )
+      .select(selectCols)
       .eq('email', cleanEmail)
       .maybeSingle();
 
@@ -129,9 +130,7 @@ export async function syncHostFromAuthUser(authUser, fallbackName = '') {
           avatar_url: avatarUrl || existingByEmail.avatar_url || '',
         })
         .eq('id', existingByEmail.id)
-        .select(
-          'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
-        )
+        .select(selectCols)
         .single();
 
       return mapHostRowToUser(updated || existingByEmail, authUser);
@@ -148,16 +147,38 @@ export async function syncHostFromAuthUser(authUser, fallbackName = '') {
       phone: null,
       whatsapp_verified: false,
     })
-    .select(
-      'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
-    )
+    .select(selectCols)
     .single();
 
-  if (insertErr || !created) {
+  if (insertErr) {
+    const { data: retryRow } = await supabase
+      .from('hosts')
+      .select(selectCols)
+      .eq('auth_user_id', authUser.id)
+      .maybeSingle();
+    if (retryRow) {
+      return mapHostRowToUser(retryRow, authUser);
+    }
     return mapHostRowToUser(null, authUser);
   }
 
   return mapHostRowToUser(created, authUser);
+}
+
+export async function syncHostFromAuthUser(authUser, fallbackName = '') {
+  if (!authUser?.id) return null;
+  const existingPromise = inflightHostSyncs.get(authUser.id);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const promise = syncHostFromAuthUserInternal(authUser, fallbackName).finally(
+    () => {
+      inflightHostSyncs.delete(authUser.id);
+    },
+  );
+  inflightHostSyncs.set(authUser.id, promise);
+  return promise;
 }
 
 export async function signUpWithEmailPassword({ name, email, password }) {

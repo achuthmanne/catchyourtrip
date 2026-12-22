@@ -34,15 +34,12 @@ function App() {
       setCurrentUser(hostProfile);
       const pendingScreen = consumePendingOAuthScreen();
       if (pendingScreen === 'host') {
+        if (window.location.search || window.location.hash) {
+          window.history.replaceState({}, '', '/');
+        }
         setScreen('host');
       }
     };
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) {
-        hydrateAuthUser(data.session.user);
-      }
-    });
 
     const {
       data: { subscription },
