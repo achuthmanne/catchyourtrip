@@ -10,7 +10,7 @@ function escapeHtml(value) {
 }
 
 function buildBrandLogoHtml() {
-  return `<img src="${EMAIL_BRAND_URL}/email-brand-logo.png" alt="catch your ticket" width="210" height="39" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;height:auto;" />`;
+  return `<span style="display:inline-block;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:25px;font-weight:600;letter-spacing:-0.035em;color:#0a0a0a;line-height:1.25;">catch&nbsp;<span style="display:inline-block;font-family:'Satisfy','Brush Script MT',cursive;font-weight:400;font-size:30px;letter-spacing:0;color:#ef233c;padding:0 2px;">your</span>&nbsp;ticket</span>`;
 }
 
 function buildEmailShell({ heading, bodyHtml, ctaLabel, ctaHref, footerNote }) {
@@ -20,9 +20,14 @@ function buildEmailShell({ heading, bodyHtml, ctaLabel, ctaHref, footerNote }) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(heading)}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600&family=Red+Hat+Display:wght@400;500;600;700&family=Satisfy&display=swap" rel="stylesheet" />
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600&family=Red+Hat+Display:wght@400;500;600;700&family=Satisfy&display=swap');
+    </style>
   </head>
-  <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0a0a0a;">
+  <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0a0a0a;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 16px;background-color:#f4f4f5;">
       <tr>
         <td align="center">
@@ -54,7 +59,13 @@ function buildEmailShell({ heading, bodyHtml, ctaLabel, ctaHref, footerNote }) {
                                     ${escapeHtml(ctaLabel)}
                                   </td>
                                   <td style="padding:6px 6px 6px 0;">
-                                    <img src="${EMAIL_BRAND_URL}/email-arrow-circle.png" alt="" width="32" height="32" style="display:block;border:0;border-radius:999px;" />
+                                    <table role="presentation" cellspacing="0" cellpadding="0">
+                                      <tr>
+                                        <td align="center" valign="middle" width="32" height="32" style="width:32px;height:32px;border-radius:999px;background-color:#0a0a0a;color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:700;line-height:32px;text-align:center;">
+                                          &#8594;
+                                        </td>
+                                      </tr>
+                                    </table>
                                   </td>
                                 </tr>
                               </table>
@@ -140,15 +151,18 @@ function buildUnverifiedAlertPayload(user, ticket) {
           Your ${mode} listing is now live with <strong>${phone}</strong>, which is not verified yet:
         </p>
         <div style="padding:14px 16px;border-radius:12px;border:1px solid #e4e4e7;background-color:#fafafa;margin:0 0 16px;">
-          <p style="margin:0 0 4px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
-          <p style="margin:0;font-size:13.5px;color:#52525b;">${fromCity} &rarr; ${toCity} &middot; ${date}</p>
+          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
+          <p style="margin:0 0 3px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
+            ${fromCity}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toCity}
+          </p>
+          <p style="margin:0;font-size:12.5px;color:#71717a;">Date: ${date}</p>
         </div>
         <p style="margin:0;">
           Once WhatsApp OTP verification rolls out, verifying your number will display a <strong>Verified Seller</strong> badge so travelers can trust your listing right away. Remember to mark your ticket as <strong>On Hold</strong> or <strong>Sold</strong> once taken.
         </p>
       `,
       ctaLabel: 'Manage your listing',
-      ctaHref: EMAIL_BRAND_URL,
+      ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
       footerNote: `
         Questions or spam reports? Contact
         <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />

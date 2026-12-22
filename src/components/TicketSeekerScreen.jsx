@@ -75,6 +75,12 @@ function formatDisplayDate(dateStr) {
   });
 }
 
+function formatSeatPrefBadge(pref) {
+  if (pref === 'female') return 'female seat only';
+  if (pref === 'male') return 'male seat only';
+  return '';
+}
+
 function buildWhatsAppHref(ticket) {
   const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
   const pricing = getTicketPricing(ticket);

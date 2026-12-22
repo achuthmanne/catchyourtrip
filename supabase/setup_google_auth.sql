@@ -18,6 +18,7 @@ create unique index if not exists hosts_email_unique_idx
 -- Ensure authenticated users can read/create/update their own hosts row
 grant select, insert, update on public.hosts to authenticated;
 grant select, insert, update, delete on public.tickets to authenticated;
+grant select on public.active_tickets to anon, authenticated;
 
 do $$
 begin
@@ -30,6 +31,19 @@ begin
       to authenticated
       using (auth_user_id = (select auth.uid()))
       with check (auth_user_id = (select auth.uid()));
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'tickets' and policyname = 'tickets_public_read_active'
+  ) then
+    create policy tickets_public_read_active on public.tickets
+      for select
+      to anon, authenticated
+      using (
+        availability in ('available', 'on hold')
+        and journey_date >= current_date
+      );
   end if;
 
   if not exists (

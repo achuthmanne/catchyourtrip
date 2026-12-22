@@ -13,12 +13,21 @@ import {
   syncHostFromAuthUser,
 } from './data/authStore';
 
+function getInitialPathState() {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  if (path === '/privacy') {
+    return { screen: 'privacy', hostTab: 'host' };
+  }
+  if (path === '/my-tickets') {
+    return { screen: 'host', hostTab: 'my-tickets' };
+  }
+  return { screen: 'splash', hostTab: 'host' };
+}
+
 function App() {
-  const [screen, setScreen] = useState(() =>
-    window.location.pathname.replace(/\/+$/, '') === '/privacy'
-      ? 'privacy'
-      : 'splash',
-  );
+  const [initialPath] = useState(() => getInitialPathState());
+  const [screen, setScreen] = useState(initialPath.screen);
+  const [hostInitialTab, setHostInitialTab] = useState(initialPath.hostTab);
   const [currentUser, setCurrentUser] = useState(null);
   const [passwordRecoveryOpen, setPasswordRecoveryOpen] = useState(false);
 
@@ -65,6 +74,7 @@ function App() {
 
   const handleSelectRole = (role) => {
     if (role === 'host') {
+      setHostInitialTab('host');
       setScreen('host');
       return;
     }
@@ -97,10 +107,21 @@ function App() {
       ) : screen === 'host' ? (
         <TicketHostScreen
           currentUser={currentUser}
+          initialTab={hostInitialTab}
           onAuthenticated={setCurrentUser}
           onSignOut={handleSignOut}
-          onSwitchPath={() => setScreen('role')}
-          onBackHome={() => setScreen('splash')}
+          onSwitchPath={() => {
+            if (window.location.pathname !== '/') {
+              window.history.replaceState({}, '', '/');
+            }
+            setScreen('role');
+          }}
+          onBackHome={() => {
+            if (window.location.pathname !== '/') {
+              window.history.replaceState({}, '', '/');
+            }
+            setScreen('splash');
+          }}
         />
       ) : screen === 'role' ? (
         <RoleSelectScreen

@@ -327,15 +327,98 @@ function saveHostDraft(draft) {
   }
 }
 
+function isTicketPhoneVerified(ticketPhone, user) {
+  const cleanTicketPhone = String(ticketPhone || '').trim();
+  const cleanUserPhone = String(user?.phone || '').trim();
+  return (
+    Boolean(user?.whatsappVerified) &&
+    Boolean(cleanUserPhone) &&
+    cleanTicketPhone === cleanUserPhone
+  );
+}
+
+function VerifySellerCard({
+  phone,
+  isVerified,
+  hasDifferentVerifiedNumber = false,
+  expanded,
+  onToggle,
+  hintText,
+}) {
+  const cleanPhone = String(phone || '').trim();
+  if (!/^[6-9]\d{9}$/.test(cleanPhone)) return null;
+
+  return (
+    <div className={`verify-seller-card ${isVerified ? 'is-verified' : ''}`}>
+      <div className="verify-seller-row">
+        <div className="verify-seller-left">
+          <span className="verify-seller-icon" aria-hidden="true">
+            <ShieldCheck size={18} strokeWidth={2} />
+          </span>
+          <div className="verify-seller-copy">
+            <p className="verify-seller-title">
+              {isVerified
+                ? 'verified seller badge active'
+                : hasDifferentVerifiedNumber
+                  ? 'verify new number to keep verified seller badge'
+                  : 'verify your number to get verified seller badge'}
+            </p>
+            <p className="verify-seller-sub">
+              {isVerified
+                ? `+91 ${cleanPhone} is verified — seekers will see your trusted badge.`
+                : `verify +91 ${cleanPhone} via quick OTP so seekers trust your ticket faster.`}
+            </p>
+          </div>
+        </div>
+
+        {!isVerified ? (
+          <button
+            type="button"
+            className="verify-seller-btn"
+            onClick={onToggle}
+          >
+            {expanded ? 'hide' : 'verify number'}
+          </button>
+        ) : null}
+      </div>
+
+      {expanded && !isVerified ? (
+        <p className="verify-seller-hint">{hintText}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function TicketWhatsAppStatus({ ticket, currentUser, fullWidth = false }) {
+  const verified = isTicketPhoneVerified(ticket.phone, currentUser);
+
+  return (
+    <div className={fullWidth ? 'bp-detail-full' : undefined}>
+      <span className="bp-label">whatsapp</span>
+      <div className="bp-wa-status-row">
+        <span className="bp-val bp-val-inline">+91 {ticket.phone}</span>
+        <span
+          className={`bp-wa-badge ${verified ? 'is-verified' : 'is-unverified'}`}
+        >
+          {verified ? 'verified' : 'not verified'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function TicketHostScreen({
   currentUser,
+  initialTab = 'host',
   onAuthenticated,
   onSignOut,
   onSwitchPath,
   onBackHome,
 }) {
   const [initialDraft] = useState(() => loadSavedHostDraft());
-  const [activeTab, setActiveTab] = useState('host');
+  const [activeTab, setActiveTab] = useState(() =>
+    initialTab === 'my-tickets' ? 'my-tickets' : 'host',
+  );
   const [viewStep, setViewStep] = useState(() =>
     initialDraft?.viewStep === 'preview' ? 'preview' : 'form',
   );
@@ -362,11 +445,15 @@ function TicketHostScreen({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authIntent, setAuthIntent] = useState('publish');
   const [showVerifyHint, setShowVerifyHint] = useState(false);
+  const [verifyingTicketId, setVerifyingTicketId] = useState(null);
 
   const hasValidWhatsApp = /^[6-9]\d{9}$/.test(form.phone.trim());
-  const isPhoneAlreadyVerified =
+  const isPhoneAlreadyVerified = isTicketPhoneVerified(form.phone, currentUser);
+  const hasDifferentVerifiedNumber =
     Boolean(currentUser?.whatsappVerified) &&
-    currentUser?.phone === form.phone.trim();
+    Boolean(currentUser?.phone) &&
+    hasValidWhatsApp &&
+    !isPhoneAlreadyVerified;
 
   const visibleTickets = currentUser?.id ? tickets : [];
   const loadingTickets =
@@ -654,7 +741,7 @@ function TicketHostScreen({
       setTickets((prev) => [result.ticket, ...prev]);
       setPublishedTicket(result.ticket);
       setViewStep('published');
-      if (!activeUser.whatsappVerified) {
+      if (!isTicketPhoneVerified(result.ticket.phone, activeUser)) {
         sendUnverifiedWhatsAppAlert(result.ticket);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1323,49 +1410,14 @@ function TicketHostScreen({
               </div>
 
               {hasValidWhatsApp ? (
-                <div
-                  className={`verify-seller-card ${
-                    isPhoneAlreadyVerified ? 'is-verified' : ''
-                  }`}
-                >
-                  <div className="verify-seller-row">
-                    <div className="verify-seller-left">
-                      <span className="verify-seller-icon" aria-hidden="true">
-                        <ShieldCheck size={18} strokeWidth={2} />
-                      </span>
-                      <div className="verify-seller-copy">
-                        <p className="verify-seller-title">
-                          {isPhoneAlreadyVerified
-                            ? 'verified seller badge active'
-                            : 'verify your number to get verified seller badge'}
-                        </p>
-                        <p className="verify-seller-sub">
-                          {isPhoneAlreadyVerified
-                            ? `+91 ${form.phone.trim()} is verified — seekers will see your trusted badge.`
-                            : `verify +91 ${form.phone.trim()} via quick OTP so seekers trust your ticket faster.`}
-                        </p>
-                      </div>
-                    </div>
-
-                    {!isPhoneAlreadyVerified ? (
-                      <button
-                        type="button"
-                        className="verify-seller-btn"
-                        onClick={() => setShowVerifyHint((prev) => !prev)}
-                      >
-                        {showVerifyHint ? 'hide' : 'verify number'}
-                      </button>
-                    ) : null}
-                  </div>
-
-                  {showVerifyHint && !isPhoneAlreadyVerified ? (
-                    <p className="verify-seller-hint">
-                      whatsapp OTP verification is rolling out next — you can
-                      still preview & publish your ticket now, and verify +91{' '}
-                      {form.phone.trim()} once OTP is enabled.
-                    </p>
-                  ) : null}
-                </div>
+                <VerifySellerCard
+                  phone={form.phone}
+                  isVerified={isPhoneAlreadyVerified}
+                  hasDifferentVerifiedNumber={hasDifferentVerifiedNumber}
+                  expanded={showVerifyHint}
+                  onToggle={() => setShowVerifyHint((prev) => !prev)}
+                  hintText={`whatsapp OTP verification is rolling out next — you can still preview & publish your ticket now, and verify +91 ${form.phone.trim()} once OTP is enabled.`}
+                />
               ) : null}
 
               {formError ? <p className="host-error">{formError}</p> : null}
@@ -1765,10 +1817,10 @@ function TicketHostScreen({
                                 {formatTicketCount(ticket.ticketCount)}
                               </p>
                             </div>
-                            <div>
-                              <span className="bp-label">whatsapp</span>
-                              <p className="bp-val">+91 {ticket.phone}</p>
-                            </div>
+                            <TicketWhatsAppStatus
+                              ticket={ticket}
+                              currentUser={currentUser}
+                            />
                           </>
                         )}
                         <div>
@@ -1780,12 +1832,28 @@ function TicketHostScreen({
                           <HostFareSummary ticket={ticket} />
                         </div>
                         {ticket.mode === 'train' ? (
-                          <div className="bp-detail-full">
-                            <span className="bp-label">whatsapp</span>
-                            <p className="bp-val">+91 {ticket.phone}</p>
-                          </div>
+                          <TicketWhatsAppStatus
+                            ticket={ticket}
+                            currentUser={currentUser}
+                            fullWidth
+                          />
                         ) : null}
                       </div>
+
+                      <VerifySellerCard
+                        phone={ticket.phone}
+                        isVerified={isTicketPhoneVerified(
+                          ticket.phone,
+                          currentUser,
+                        )}
+                        expanded={verifyingTicketId === ticket.id}
+                        onToggle={() =>
+                          setVerifyingTicketId((prev) =>
+                            prev === ticket.id ? null : ticket.id,
+                          )
+                        }
+                        hintText={`whatsapp OTP verification for +91 ${ticket.phone} is rolling out next — verify once and every ticket using this number stays verified automatically.`}
+                      />
                     </div>
 
                     <div className="bp-tear-row" aria-hidden="true">

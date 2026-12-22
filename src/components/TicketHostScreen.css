@@ -836,6 +836,44 @@
   grid-column: 1 / -1;
 }
 
+.bp-wa-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bp-val-inline {
+  margin: 0;
+}
+
+.bp-wa-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.bp-wa-badge.is-unverified {
+  border: 1px solid #fecdd3;
+  background-color: #fff5f6;
+  color: #ef233c;
+}
+
+.bp-wa-badge.is-verified {
+  border: 1px solid #bbf7d0;
+  background-color: #f0fdf4;
+  color: #15803d;
+}
+
+.boarding-pass-body .verify-seller-card {
+  margin-top: 14px;
+}
+
 .bp-val {
   min-width: 0;
   margin: 4px 0 0;
