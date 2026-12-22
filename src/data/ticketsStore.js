@@ -39,6 +39,8 @@ function mapRowToTicket(row) {
     isNegotiable: Boolean(row.is_negotiable),
     originalPriceOnly: row.original_price_only,
     phone: row.whatsapp_phone,
+    whatsappVerified:
+      typeof row.whatsapp_verified === 'boolean' ? row.whatsapp_verified : null,
     hostName: row.host_name,
     notes: row.notes || '',
     availability: row.availability,

@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 
 const WELCOME_SENT_PREFIX = 'cyt_welcome_sent_';
+const UNVERIFIED_ALERT_PREFIX = 'cyt_wa_alert_sent_';
 
 async function postTransactionalEmail(payload) {
   try {
@@ -56,9 +57,26 @@ export async function triggerWelcomeEmailOnce(hostRow, authUser) {
   }
 }
 
-export async function sendUnverifiedWhatsAppAlert(ticket) {
+export async function sendUnverifiedWhatsAppAlert(ticket, hostId = '') {
   if (!ticket) return;
-  await postTransactionalEmail({
+  const cleanPhone = String(ticket.phone || '').trim();
+  const scopeKey = String(hostId || 'host').trim();
+  const storageKey = cleanPhone
+    ? `${UNVERIFIED_ALERT_PREFIX}${scopeKey}_${cleanPhone}`
+    : '';
+
+  if (storageKey) {
+    try {
+      if (localStorage.getItem(storageKey) === '1') {
+        return;
+      }
+      localStorage.setItem(storageKey, '1');
+    } catch {
+      // Ignore storage restriction
+    }
+  }
+
+  const res = await postTransactionalEmail({
     type: 'unverified_whatsapp_alert',
     ticket: {
       mode: ticket.mode,
@@ -69,4 +87,12 @@ export async function sendUnverifiedWhatsAppAlert(ticket) {
       phone: ticket.phone,
     },
   });
+
+  if (storageKey && !res?.ok && !res?.skipped) {
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      // Ignore
+    }
+  }
 }

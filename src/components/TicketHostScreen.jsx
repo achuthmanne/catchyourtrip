@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import SharpArrow from './SharpArrow';
+import VerifiedSellerBadge from './VerifiedSellerBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import {
   fetchTrainRouteStops,
@@ -239,13 +240,17 @@ function HostFareSummary({ ticket }) {
   );
 }
 
-function TicketTopBadges({ ticket }) {
+function TicketTopBadges({ ticket, currentUser }) {
   const { hasDiscount, savings, discountPercent } = getTicketPricing(ticket);
   const seatPref = formatSeatPrefBadge(ticket.seatPreference);
+  const isVerified =
+    ticket.whatsappVerified === true ||
+    isTicketPhoneVerified(ticket.phone, currentUser);
 
   return (
     <div className="my-ticket-badges">
       <span className="bp-mode-pill">{ticket.mode}</span>
+      {isVerified ? <VerifiedSellerBadge variant="stamp" /> : null}
       {hasDiscount ? (
         <span className="bp-discount-pill">
           save ₹{savings} ({discountPercent}% off)
@@ -397,11 +402,11 @@ function TicketWhatsAppStatus({ ticket, currentUser, fullWidth = false }) {
       <span className="bp-label">whatsapp</span>
       <div className="bp-wa-status-row">
         <span className="bp-val bp-val-inline">+91 {ticket.phone}</span>
-        <span
-          className={`bp-wa-badge ${verified ? 'is-verified' : 'is-unverified'}`}
-        >
-          {verified ? 'verified' : 'not verified'}
-        </span>
+        {verified ? (
+          <VerifiedSellerBadge variant="inline" label="verified" />
+        ) : (
+          <span className="bp-wa-badge is-unverified">not verified</span>
+        )}
       </div>
     </div>
   );
@@ -738,11 +743,18 @@ function TicketHostScreen({
         return;
       }
 
+      const cleanPublishedPhone = String(result.ticket.phone || '').trim();
+      const alreadyListedSamePhone = tickets.some(
+        (existing) => String(existing.phone || '').trim() === cleanPublishedPhone,
+      );
       setTickets((prev) => [result.ticket, ...prev]);
       setPublishedTicket(result.ticket);
       setViewStep('published');
-      if (!isTicketPhoneVerified(result.ticket.phone, activeUser)) {
-        sendUnverifiedWhatsAppAlert(result.ticket);
+      if (
+        !alreadyListedSamePhone &&
+        !isTicketPhoneVerified(cleanPublishedPhone, activeUser)
+      ) {
+        sendUnverifiedWhatsAppAlert(result.ticket, activeUser?.id);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
@@ -1454,7 +1466,7 @@ function TicketHostScreen({
             <div className="boarding-pass-card">
               <div className="boarding-pass-body">
                 <div className="bp-top-row">
-                  <TicketTopBadges ticket={previewData} />
+                  <TicketTopBadges ticket={previewData} currentUser={currentUser} />
                 </div>
 
                 <h2 className="bp-service-name">{previewData.serviceName}</h2>
@@ -1591,7 +1603,7 @@ function TicketHostScreen({
             <div className="boarding-pass-card">
               <div className="boarding-pass-body">
                 <div className="bp-top-row">
-                  <TicketTopBadges ticket={publishedTicket} />
+                  <TicketTopBadges ticket={publishedTicket} currentUser={currentUser} />
                   <span className="availability-pill status-available">available</span>
                 </div>
                 <h2 className="bp-service-name">{publishedTicket.serviceName}</h2>
@@ -1751,7 +1763,7 @@ function TicketHostScreen({
                   <div key={ticket.id} className="boarding-pass-card">
                     <div className="boarding-pass-body">
                       <div className="bp-top-row">
-                        <TicketTopBadges ticket={ticket} />
+                        <TicketTopBadges ticket={ticket} currentUser={currentUser} />
                         <span
                           className={`availability-pill status-${ticket.availability.replace(/\s+/g, '-')}`}
                         >

@@ -712,9 +712,18 @@
   flex-wrap: wrap;
 }
 
+.st-host-meta {
+  min-width: 0;
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .st-phone-text {
   min-width: 0;
-  flex: 1 1 140px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1062,9 +1071,13 @@
     gap: 10px;
   }
 
+  .st-host-meta {
+    flex: 1 1 140px;
+    gap: 6px;
+  }
+
   .st-phone-text {
     font-size: 0.8rem;
-    flex: 1 1 110px;
   }
 
   .st-wa-cta {
@@ -1094,6 +1107,10 @@
   .st-stub {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .st-host-meta {
+    flex: none;
   }
 
   .st-phone-text {

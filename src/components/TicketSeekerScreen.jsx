@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import AppNavbar from './AppNavbar';
 import SharpArrow from './SharpArrow';
+import VerifiedSellerBadge from './VerifiedSellerBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import { loadActivePublicTickets } from '../data/ticketsStore';
 import { evaluateTicketMatch } from '../utils/routeMatcher';
@@ -591,12 +592,17 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                       </div>
 
                       <div className="st-stub">
-                        <span
-                          className="st-phone-text"
-                          title={`hosted by ${ticket.hostName || 'Verified Traveler'}`}
-                        >
-                          hosted by {ticket.hostName || 'Verified Traveler'}
-                        </span>
+                        <div className="st-host-meta">
+                          <span
+                            className="st-phone-text"
+                            title={`hosted by ${ticket.hostName || 'Verified Traveler'}`}
+                          >
+                            hosted by {ticket.hostName || 'Verified Traveler'}
+                          </span>
+                          {ticket.whatsappVerified === true ? (
+                            <VerifiedSellerBadge variant="stamp" />
+                          ) : null}
+                        </div>
                         <a
                           href={buildWhatsAppHref(ticket)}
                           target="_blank"
