@@ -111,7 +111,13 @@ function App() {
           onSelectRole={handleSelectRole}
         />
       ) : (
-        <SplashScreen onGetStarted={() => setScreen('role')} />
+        <SplashScreen
+          onGetStarted={() => setScreen('role')}
+          onOpenPrivacy={() => {
+            window.history.pushState({}, '', '/privacy');
+            setScreen('privacy');
+          }}
+        />
       )}
 
       <HostAuthModal

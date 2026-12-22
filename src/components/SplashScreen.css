@@ -1,15 +1,18 @@
 .splash-screen {
+  position: relative;
   width: 100%;
   min-height: 100svh;
   background-color: #ffffff;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 32px;
+  justify-content: space-between;
+  padding: 32px 24px 28px;
   user-select: none;
 }
 
 .splash-stage {
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -272,4 +275,43 @@
   .splash-wordmark {
     font-size: clamp(1.95rem, 8.6vw, 2.5rem);
   }
+}
+
+.splash-footer {
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 24px;
+}
+
+.splash-purpose {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #52525b;
+}
+
+.splash-footer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  color: #71717a;
+}
+
+.splash-privacy-link {
+  color: #0a0a0a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.splash-privacy-link:hover {
+  color: #ef233c;
 }

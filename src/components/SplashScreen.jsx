@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import SharpArrow from './SharpArrow';
 import './SplashScreen.css';
 
-function SplashScreen({ onGetStarted }) {
+function SplashScreen({ onGetStarted, onOpenPrivacy }) {
   const [replayKey, setReplayKey] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
@@ -40,6 +40,14 @@ function SplashScreen({ onGetStarted }) {
     event.stopPropagation();
     if (onGetStarted) {
       onGetStarted();
+    }
+  };
+
+  const handlePrivacyClick = (event) => {
+    event.stopPropagation();
+    if (onOpenPrivacy) {
+      event.preventDefault();
+      onOpenPrivacy();
     }
   };
 
@@ -92,6 +100,28 @@ function SplashScreen({ onGetStarted }) {
           </button>
         </div>
       </div>
+
+      <footer
+        className="splash-footer"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="splash-purpose">
+          Discover and transfer spare train, bus, cab, movie, event, and hotel
+          tickets directly with verified travelers on WhatsApp — no login
+          needed to browse live listings.
+        </p>
+        <div className="splash-footer-meta">
+          <span>catchyourticket.in</span>
+          <span aria-hidden="true">·</span>
+          <a
+            href="/privacy"
+            className="splash-privacy-link"
+            onClick={handlePrivacyClick}
+          >
+            Privacy Policy
+          </a>
+        </div>
+      </footer>
     </main>
   );
 }
