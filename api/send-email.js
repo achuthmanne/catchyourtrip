@@ -9,63 +9,55 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function buildEmailShell({
-  bannerBadge,
-  bannerTitle,
-  bannerSubtitle,
-  accentColor = '#ef233c',
-  bodyHtml,
-  ctaLabel,
-  ctaHref,
-}) {
+function buildBrandLogoHtml() {
+  return `<img src="${EMAIL_BRAND_URL}/email-brand-logo.png" alt="catch your ticket" width="210" height="39" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;height:auto;" />`;
+}
+
+function buildEmailShell({ heading, bodyHtml, ctaLabel, ctaHref, footerNote }) {
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(bannerTitle)}</title>
+    <title>${escapeHtml(heading)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0a0a0a;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 14px;background-color:#f4f4f5;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 16px;background-color:#f4f4f5;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:20px;overflow:hidden;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background-color:#ffffff;border:1.5px solid #e4e4e7;border-radius:20px;overflow:hidden;">
             <tr>
-              <td style="background-color:#0a0a0a;background-image:linear-gradient(135deg,#0a0a0a 0%,#18181b 70%,#2a0b12 100%);padding:30px 32px 28px;">
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td>
-                      <span style="font-size:22px;font-weight:700;letter-spacing:-0.03em;color:#ffffff;">
-                        catch <span style="color:#ef233c;font-style:italic;font-family:Georgia,serif;">your</span> ticket
-                      </span>
-                    </td>
-                    <td align="right">
-                      <span style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:${escapeHtml(accentColor)};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
-                        ${escapeHtml(bannerBadge)}
-                      </span>
-                    </td>
-                  </tr>
-                </table>
-                <h1 style="margin:22px 0 8px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">
-                  ${escapeHtml(bannerTitle)}
-                </h1>
-                <p style="margin:0;font-size:14px;line-height:1.55;color:#d4d4d8;">
-                  ${escapeHtml(bannerSubtitle)}
-                </p>
+              <td align="center" style="padding:26px 32px 20px;border-bottom:1px solid #f4f4f5;background-color:#ffffff;text-align:center;">
+                <a href="${EMAIL_BRAND_URL}" style="display:inline-block;text-decoration:none;color:#0a0a0a;">
+                  ${buildBrandLogoHtml()}
+                </a>
               </td>
             </tr>
             <tr>
-              <td style="padding:28px 32px 30px;">
-                <div style="font-size:15px;line-height:1.65;color:#27272a;">
+              <td style="padding:28px 32px 32px;background-color:#ffffff;">
+                <h1 style="margin:0 0 16px;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-0.025em;color:#0a0a0a;">
+                  ${escapeHtml(heading)}
+                </h1>
+                <div style="font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.7;color:#27272a;">
                   ${bodyHtml}
                 </div>
                 ${
                   ctaLabel && ctaHref
-                    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:24px;">
+                    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:26px;">
                         <tr>
-                          <td style="border-radius:999px;background-color:#ef233c;">
-                            <a href="${escapeHtml(ctaHref)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background-color:#ef233c;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;letter-spacing:0.01em;">
-                              ${escapeHtml(ctaLabel)} &rarr;
+                          <td style="border-radius:999px;border:1.5px solid #e4e4e7;background-color:#ffffff;">
+                            <a href="${escapeHtml(ctaHref)}" style="display:inline-block;text-decoration:none;color:#0a0a0a;">
+                              <table role="presentation" cellspacing="0" cellpadding="0">
+                                <tr>
+                                  <td style="padding:0 12px 0 20px;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:#0a0a0a;white-space:nowrap;">
+                                    ${escapeHtml(ctaLabel)}
+                                  </td>
+                                  <td style="padding:6px 6px 6px 0;">
+                                    <img src="${EMAIL_BRAND_URL}/email-arrow-circle.png" alt="" width="32" height="32" style="display:block;border:0;border-radius:999px;" />
+                                  </td>
+                                </tr>
+                              </table>
                             </a>
                           </td>
                         </tr>
@@ -75,15 +67,8 @@ function buildEmailShell({
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 32px;background-color:#fafafa;border-top:1px solid #e4e4e7;font-size:12px;line-height:1.6;color:#71717a;">
-                Need help or want to report suspicious activity? Write to
-                <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>
-                <br />
-                <a href="${EMAIL_BRAND_URL}" style="color:#0a0a0a;text-decoration:underline;">catchyourticket.in</a>
-                &nbsp;&middot;&nbsp;
-                <a href="${EMAIL_BRAND_URL}/privacy" style="color:#0a0a0a;text-decoration:underline;">Privacy Policy</a>
-                &nbsp;&middot;&nbsp;
-                <a href="mailto:privacy@catchyourticket.in" style="color:#0a0a0a;text-decoration:underline;">privacy@catchyourticket.in</a>
+              <td style="padding:20px 32px 24px;background-color:#fafafa;border-top:1px solid #f4f4f5;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12.5px;line-height:1.65;color:#71717a;">
+                ${footerNote}
               </td>
             </tr>
           </table>
@@ -103,42 +88,28 @@ function buildWelcomePayload(user) {
     from: 'catch your ticket <noreply@catchyourticket.in>',
     reply_to: 'support@catchyourticket.in',
     to: [user.email],
-    subject: 'Welcome to catch your ticket — your host pass is ready',
+    subject: 'Welcome to catch your ticket',
     html: buildEmailShell({
-      bannerBadge: 'Host Pass Active',
-      bannerTitle: `Welcome aboard, ${firstName}!`,
-      bannerSubtitle:
-        'Your account is verified and ready to list & manage spare tickets with zero middlemen.',
-      accentColor: '#ef233c',
+      heading: 'Welcome to catch your ticket',
       bodyHtml: `
-        <p style="margin:0 0 18px;">
-          Thanks for joining <strong>catch your ticket</strong> — India's direct peer-to-peer platform for transferring spare <strong>Trains, Buses, Cabs, Movies, Events &amp; Hotels</strong> directly via WhatsApp.
+        <p style="margin:0 0 14px;">Hi ${firstName},</p>
+        <p style="margin:0 0 14px;">
+          Thank you for creating your account with <strong>catch your ticket</strong>. Your profile is now active and ready whenever you need to find an available ticket or transfer a spare booking directly with fellow travelers.
         </p>
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;">
-          <tr>
-            <td style="padding:14px 16px;border:1px solid #e4e4e7;border-radius:14px;background-color:#fafafa;">
-              <p style="margin:0 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#ef233c;">01 &middot; Instant Control</p>
-              <p style="margin:0;font-size:14px;color:#27272a;">Switch any ticket to <strong>On Hold</strong>, <strong>Sold</strong>, or <strong>Delete</strong> anytime from <em>My Tickets</em>.</p>
-            </td>
-          </tr>
-          <tr><td style="height:10px;"></td></tr>
-          <tr>
-            <td style="padding:14px 16px;border:1px solid #e4e4e7;border-radius:14px;background-color:#fafafa;">
-              <p style="margin:0 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#ef233c;">02 &middot; Fair &amp; Legal Transfers</p>
-              <p style="margin:0;font-size:14px;color:#27272a;">Train listings are capped at max 3 tickets with fair-price limits, and past travel dates expire automatically.</p>
-            </td>
-          </tr>
-          <tr><td style="height:10px;"></td></tr>
-          <tr>
-            <td style="padding:14px 16px;border:1px solid #e4e4e7;border-radius:14px;background-color:#fafafa;">
-              <p style="margin:0 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#ef233c;">03 &middot; Verified Seller Trust</p>
-              <p style="margin:0;font-size:14px;color:#27272a;">Verify your WhatsApp number once OTP verification goes live to display the <strong>Verified Seller</strong> badge on your cards.</p>
-            </td>
-          </tr>
-        </table>
+        <p style="margin:0;">
+          We built this platform to keep every exchange simple, fair, and direct — across Trains, Buses, Cabs, Movies, Events, and Hotels, with transparent pricing and automatic expiry after travel dates.
+        </p>
       `,
-      ctaLabel: 'Host or Manage Tickets',
+      ctaLabel: 'Explore catch your ticket',
       ctaHref: EMAIL_BRAND_URL,
+      footerNote: `
+        Need help or want to report a listing? Write to
+        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
+        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
+        &nbsp;&middot;&nbsp;
+        Data &amp; privacy requests:
+        <a href="mailto:privacy@catchyourticket.in" style="color:#52525b;text-decoration:none;">privacy@catchyourticket.in</a>
+      `,
     }),
   };
 }
@@ -147,7 +118,7 @@ function buildUnverifiedAlertPayload(user, ticket) {
   const meta = user?.user_metadata || {};
   const rawName = meta.full_name || meta.name || user.email.split('@')[0];
   const firstName = escapeHtml(String(rawName).trim().split(/\s+/)[0] || 'there');
-  const mode = escapeHtml(String(ticket?.mode || 'ticket').toUpperCase());
+  const mode = escapeHtml(String(ticket?.mode || 'ticket').toLowerCase());
   const serviceName = escapeHtml(ticket?.serviceName || 'Your listing');
   const fromCity = escapeHtml(ticket?.from || '—');
   const toCity = escapeHtml(ticket?.to || '—');
@@ -157,33 +128,32 @@ function buildUnverifiedAlertPayload(user, ticket) {
   );
 
   return {
-    from: 'catch your ticket alerts <alerts@catchyourticket.in>',
+    from: 'catch your ticket <alerts@catchyourticket.in>',
     reply_to: 'support@catchyourticket.in',
     to: [user.email],
-    subject: 'Seller Alert: verify your WhatsApp number for Verified Seller badge',
+    subject: 'Verify your WhatsApp number for your live listing',
     html: buildEmailShell({
-      bannerBadge: 'Trust Alert',
-      bannerTitle: `Your ${mode} listing is live — verify your number soon`,
-      bannerSubtitle: `Published with unverified WhatsApp contact ${phone}.`,
-      accentColor: '#ef233c',
+      heading: 'Verify your WhatsApp number',
       bodyHtml: `
-        <p style="margin:0 0 14px;">
-          Hi <strong>${firstName}</strong>, your ticket is now visible to seekers on <strong>catch your ticket</strong>:
+        <p style="margin:0 0 14px;">Hi ${firstName},</p>
+        <p style="margin:0 0 16px;">
+          Your ${mode} listing is now live with <strong>${phone}</strong>, which is not verified yet:
         </p>
-        <div style="padding:16px 18px;border-radius:14px;border:1.5px solid #e4e4e7;background-color:#fafafa;margin:0 0 16px;">
-          <p style="margin:0 0 6px;font-size:16px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
-          <p style="margin:0 0 4px;font-size:14px;color:#27272a;">${fromCity} &rarr; ${toCity}</p>
-          <p style="margin:0;font-size:13px;color:#71717a;">Date: ${date} &middot; WhatsApp: ${phone}</p>
+        <div style="padding:14px 16px;border-radius:12px;border:1px solid #e4e4e7;background-color:#fafafa;margin:0 0 16px;">
+          <p style="margin:0 0 4px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
+          <p style="margin:0;font-size:13.5px;color:#52525b;">${fromCity} &rarr; ${toCity} &middot; ${date}</p>
         </div>
-        <p style="margin:0 0 12px;">
-          Seekers respond much faster to listings carrying a <strong>Verified Seller</strong> badge. Once WhatsApp OTP verification rolls out, verifying <strong>${phone}</strong> will automatically upgrade your profile trust badge.
-        </p>
-        <p style="margin:0;font-size:13px;color:#52525b;">
-          Once your ticket is transferred, please mark it <strong>On Hold</strong> or <strong>Sold</strong> in <em>My Tickets</em> so you stop receiving calls.
+        <p style="margin:0;">
+          Once WhatsApp OTP verification rolls out, verifying your number will display a <strong>Verified Seller</strong> badge so travelers can trust your listing right away. Remember to mark your ticket as <strong>On Hold</strong> or <strong>Sold</strong> once taken.
         </p>
       `,
-      ctaLabel: 'Open My Tickets',
+      ctaLabel: 'Manage your listing',
       ctaHref: EMAIL_BRAND_URL,
+      footerNote: `
+        Questions or spam reports? Contact
+        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
+        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
+      `,
     }),
   };
 }
