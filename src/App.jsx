@@ -1,104 +1,126 @@
 import { useEffect, useState } from 'react';
 import SplashScreen from './components/SplashScreen';
 import RoleSelectScreen from './components/RoleSelectScreen';
-import HostAuthScreen from './components/HostAuthScreen';
 import TicketHostScreen from './components/TicketHostScreen';
 import TicketSeekerScreen from './components/TicketSeekerScreen';
-import { clearLegacyLocalStorage } from './data/authStore';
+import PrivacyPolicyScreen from './components/PrivacyPolicyScreen';
+import HostAuthModal from './components/HostAuthModal';
+import { supabase } from './lib/supabaseClient';
+import {
+  clearLegacyLocalStorage,
+  consumePendingOAuthScreen,
+  signOutAccount,
+  syncHostFromAuthUser,
+} from './data/authStore';
 
 function App() {
-  const [screen, setScreen] = useState('splash');
+  const [screen, setScreen] = useState(() =>
+    window.location.pathname.replace(/\/+$/, '') === '/privacy'
+      ? 'privacy'
+      : 'splash',
+  );
   const [currentUser, setCurrentUser] = useState(null);
-  const [authTarget, setAuthTarget] = useState('host');
-  const [seekerInitialTab, setSeekerInitialTab] = useState('browse');
-  const [urgentDraft, setUrgentDraft] = useState(null);
+  const [passwordRecoveryOpen, setPasswordRecoveryOpen] = useState(false);
 
   useEffect(() => {
     clearLegacyLocalStorage();
+
+    let mounted = true;
+
+    const hydrateAuthUser = async (authUser) => {
+      if (!authUser) return;
+      const hostProfile = await syncHostFromAuthUser(authUser);
+      if (!mounted || !hostProfile) return;
+      setCurrentUser(hostProfile);
+      const pendingScreen = consumePendingOAuthScreen();
+      if (pendingScreen === 'host') {
+        setScreen('host');
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) {
+        hydrateAuthUser(data.session.user);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecoveryOpen(true);
+      }
+      if (event === 'SIGNED_OUT') {
+        setCurrentUser(null);
+        return;
+      }
+      if (session?.user) {
+        hydrateAuthUser(session.user);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSelectRole = (role) => {
     if (role === 'host') {
-      setUrgentDraft(null);
-      setAuthTarget('host');
-      setScreen(currentUser ? 'host' : 'host-auth');
+      setScreen('host');
       return;
     }
     if (role === 'seeker') {
-      setUrgentDraft(null);
-      setSeekerInitialTab('browse');
       setScreen('seeker');
     }
   };
 
-  const handleAuthenticated = (user) => {
-    setCurrentUser(user);
-    if (authTarget === 'seeker') {
-      setSeekerInitialTab('requests');
-      setScreen('seeker');
-      return;
-    }
-    setScreen('host');
-  };
-
-  const handleRequestSeekerSignIn = (draft = null) => {
-    if (draft) setUrgentDraft(draft);
-    setAuthTarget('seeker');
-    setSeekerInitialTab('requests');
-    setScreen('host-auth');
-  };
-
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    await signOutAccount();
     setCurrentUser(null);
-    setScreen((prev) => (prev === 'host' ? 'host-auth' : prev));
   };
 
-  if (screen === 'seeker') {
-    return (
-      <TicketSeekerScreen
-        currentUser={currentUser}
-        initialTab={seekerInitialTab}
-        urgentDraft={urgentDraft}
-        onRequestSignIn={handleRequestSeekerSignIn}
-        onSignOut={handleSignOut}
-        onSwitchPath={() => setScreen('role')}
-        onBackHome={() => setScreen('splash')}
-      />
-    );
-  }
+  return (
+    <>
+      {screen === 'privacy' ? (
+        <PrivacyPolicyScreen
+          onBackHome={() => {
+            window.history.replaceState({}, '', '/');
+            setScreen('splash');
+          }}
+        />
+      ) : screen === 'seeker' ? (
+        <TicketSeekerScreen
+          currentUser={currentUser}
+          onSignOut={handleSignOut}
+          onSwitchPath={() => setScreen('role')}
+          onBackHome={() => setScreen('splash')}
+        />
+      ) : screen === 'host' ? (
+        <TicketHostScreen
+          currentUser={currentUser}
+          onAuthenticated={setCurrentUser}
+          onSignOut={handleSignOut}
+          onSwitchPath={() => setScreen('role')}
+          onBackHome={() => setScreen('splash')}
+        />
+      ) : screen === 'role' ? (
+        <RoleSelectScreen
+          onBack={() => setScreen('splash')}
+          onSelectRole={handleSelectRole}
+        />
+      ) : (
+        <SplashScreen onGetStarted={() => setScreen('role')} />
+      )}
 
-  if (screen === 'host-auth') {
-    return (
-      <HostAuthScreen
-        purpose={authTarget}
-        onBackHome={() => setScreen('splash')}
-        onSwitchPath={() => setScreen('role')}
-        onAuthenticated={handleAuthenticated}
+      <HostAuthModal
+        open={passwordRecoveryOpen}
+        intent="recovery"
+        onClose={() => setPasswordRecoveryOpen(false)}
       />
-    );
-  }
-
-  if (screen === 'host') {
-    return (
-      <TicketHostScreen
-        currentUser={currentUser}
-        onSignOut={handleSignOut}
-        onSwitchPath={() => setScreen('role')}
-        onBackHome={() => setScreen('splash')}
-      />
-    );
-  }
-
-  if (screen === 'role') {
-    return (
-      <RoleSelectScreen
-        onBack={() => setScreen('splash')}
-        onSelectRole={handleSelectRole}
-      />
-    );
-  }
-
-  return <SplashScreen onGetStarted={() => setScreen('role')} />;
+    </>
+  );
 }
 
 export default App;

@@ -27,9 +27,6 @@ const MONTHS = {
 
 function detectMode(text) {
   const lower = text.toLowerCase();
-  if (/\b(flight|indigo|air india|vistara|spicejet|akasa|pnr|airport)\b/.test(lower)) {
-    return 'flight';
-  }
   if (/\b(bus|volvo|sleeper coach|redbus|zingbus|intr ?city|travels)\b/.test(lower)) {
     return 'bus';
   }
@@ -87,7 +84,7 @@ function extractRoute(text) {
 
 function extractServiceName(text, mode) {
   const trainLine = text.match(
-    /(?:train(?:\s*no)?|flight|bus)\s*[:\-–]\s*([^\n\r]+)/i,
+    /(?:train(?:\s*no)?|bus)\s*[:\-–]\s*([^\n\r]+)/i,
   );
   if (trainLine) {
     return trainLine[1].trim();

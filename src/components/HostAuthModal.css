@@ -1,0 +1,353 @@
+.ham-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  animation: hamFadeIn 0.2s ease forwards;
+}
+
+.ham-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 24px;
+  padding: 28px 26px 26px;
+  box-shadow: 0 24px 60px rgba(10, 10, 10, 0.16);
+  animation: hamSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ham-head {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.ham-title {
+  margin: 0 0 6px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: #0a0a0a;
+}
+
+.ham-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.16em;
+  color: #ef233c;
+  padding: 0 3px;
+}
+
+.ham-subtitle {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+.ham-google-btn {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1.5px solid #d4d4d8;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+}
+
+.ham-google-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+  background-color: #fafafa;
+}
+
+.ham-google-btn:active:not(:disabled) {
+  transform: scale(0.988);
+}
+
+.ham-google-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ham-google-icon {
+  flex-shrink: 0;
+}
+
+.ham-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 16px;
+}
+
+.ham-divider::before,
+.ham-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #e4e4e7;
+}
+
+.ham-divider span {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #71717a;
+}
+
+.ham-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.ham-tab {
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ham-tab.is-active {
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.ham-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ham-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ham-label {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #0a0a0a;
+}
+
+.ham-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ham-forgot-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ef233c;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ham-forgot-link:hover {
+  text-decoration: underline;
+}
+
+.ham-success {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.ham-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.ham-input:focus {
+  border-color: #0a0a0a;
+}
+
+.ham-error {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #ef233c;
+}
+
+.ham-submit-btn {
+  margin-top: 4px;
+  width: 100%;
+  height: 46px;
+  padding: 0 7px 0 20px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.16s ease;
+}
+
+.ham-submit-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+}
+
+.ham-submit-btn:active:not(:disabled) {
+  transform: scale(0.988);
+}
+
+.ham-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ham-arrow-circle {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background-color 0.24s ease;
+}
+
+.ham-submit-btn:hover:not(:disabled) .ham-arrow-circle {
+  background-color: #ef233c;
+}
+
+.ham-arrow {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+
+.ham-arrow-primary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.ham-arrow-secondary {
+  transform: translateX(-16px);
+  opacity: 0;
+}
+
+.ham-submit-btn:hover:not(:disabled) .ham-arrow-primary {
+  transform: translateX(16px);
+  opacity: 0;
+}
+
+.ham-submit-btn:hover:not(:disabled) .ham-arrow-secondary {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.ham-cancel-btn {
+  margin-top: 12px;
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #52525b;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ham-cancel-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.ham-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@keyframes hamFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hamSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 520px) {
+  .ham-card {
+    padding: 24px 18px 22px;
+    border-radius: 20px;
+  }
+
+  .ham-title {
+    font-size: 1.4rem;
+  }
+}

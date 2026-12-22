@@ -26,7 +26,7 @@
 
 .seeker-title {
   margin: 0 0 8px;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.8rem, 3.2vw, 2.4rem);
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -43,7 +43,7 @@
 
 .seeker-subtitle {
   margin: 0;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.96rem;
   color: #0a0a0a;
 }
@@ -59,7 +59,7 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 600px;
+  max-width: 760px;
   margin: 0 auto -32px;
   border: 1.5px solid #e4e4e7;
   border-radius: 18px;
@@ -67,18 +67,18 @@
   padding: 12px 14px 0;
 }
 
-.search-mode-dock.is-three-modes {
-  max-width: 480px;
+.search-mode-dock.is-seven-modes {
+  max-width: 760px;
+}
+
+.search-mode-dock.is-six-modes {
+  max-width: 680px;
 }
 
 .search-mode-bar {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.search-mode-bar.is-three-modes {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--mode-count, 7), minmax(0, 1fr));
 }
 
 .search-mode-btn {
@@ -91,7 +91,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-family: 'DM Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -120,16 +120,12 @@
   position: absolute;
   left: 0;
   bottom: -1.5px;
-  width: 25%;
+  width: calc(100% / var(--mode-count, 7));
   display: flex;
   justify-content: center;
   transform: translateX(calc(var(--mode-index, 0) * 100%));
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
-}
-
-.search-mode-bar.is-three-modes .search-mode-active-slot {
-  width: 33.3333%;
 }
 
 .search-mode-active-bar {
@@ -181,7 +177,7 @@
 }
 
 .search-cell-label {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.8rem;
   font-weight: 500;
   color: #0a0a0a;
@@ -193,14 +189,14 @@
   padding: 0;
   background: transparent;
   color: #0a0a0a;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.06rem;
   font-weight: 600;
   outline: none;
 }
 
 .search-cell-input::placeholder {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 400;
   font-size: 0.88rem;
   color: #a1a1aa;
@@ -263,7 +259,7 @@
   justify-content: space-between;
   gap: 10px;
   cursor: pointer;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .search-ac-item:hover {
@@ -300,7 +296,7 @@
 }
 
 .search-count-text {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.88rem;
   font-weight: 500;
   color: #0a0a0a;
@@ -312,7 +308,7 @@
   border: 1px solid #e4e4e7;
   background-color: #ffffff;
   color: #0a0a0a;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
@@ -335,7 +331,7 @@
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   color: #0a0a0a;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.92rem;
   font-weight: 500;
   cursor: pointer;
@@ -435,15 +431,22 @@
 
 .st-mode-pill,
 .st-pref-pill,
+.st-discount-pill,
 .st-status-pill,
 .st-avail-pill,
 .st-hold-pill,
 .st-match-pill {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.76rem;
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 999px;
+}
+
+.st-discount-pill {
+  background-color: #ef233c;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .st-match-pill.is-direct {
@@ -490,7 +493,7 @@
 
 .st-service-name {
   margin: 0 0 16px;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.15rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -526,13 +529,13 @@
 
 .st-label {
   display: block;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.74rem;
   color: #0a0a0a;
 }
 
 .st-city-name {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.96rem;
   font-weight: 600;
   color: #0a0a0a;
@@ -540,14 +543,14 @@
 }
 
 .st-city-time {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   color: #ef233c;
 }
 
 .st-city-point {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.76rem;
   font-weight: 500;
   color: #0a0a0a;
@@ -580,7 +583,7 @@
 .st-val {
   min-width: 0;
   margin: 4px 0 0;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.9rem;
   font-weight: 500;
   color: #0a0a0a;
@@ -591,9 +594,55 @@
   overflow-wrap: anywhere;
 }
 
+.st-fare-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.st-fare-block .st-val {
+  margin-top: 0;
+}
+
 .st-fare {
-  font-weight: 600;
-  font-size: 0.98rem;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.st-selling-price {
+  color: #0a0a0a;
+}
+
+.st-original-strike {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: rgba(10, 10, 10, 0.48);
+  text-decoration: line-through;
+}
+
+.st-per-ticket {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #0a0a0a;
+}
+
+.st-fare-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.st-discount-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #ef233c;
+  color: #ffffff;
 }
 
 .st-fare-tag {
@@ -614,7 +663,7 @@
 
 .st-notes {
   margin: 14px 0 0;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.84rem;
   line-height: 1.5;
   color: #0a0a0a;
@@ -669,7 +718,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.86rem;
   font-weight: 500;
   color: #0a0a0a;
@@ -688,7 +737,7 @@
   background: rgba(255, 255, 255, 0.85);
   color: #0a0a0a;
   text-decoration: none;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.86rem;
   font-weight: 500;
 }
@@ -707,7 +756,7 @@
 
 .seeker-empty-title {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.18rem;
   font-weight: 600;
   color: #0a0a0a;
@@ -715,7 +764,7 @@
 
 .seeker-empty-text {
   margin: 0 0 8px;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.94rem;
   color: #0a0a0a;
   max-width: 460px;
@@ -733,7 +782,7 @@
   height: 40px;
   padding: 0 20px;
   border-radius: 999px;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
@@ -795,28 +844,41 @@
   }
 
   .search-mode-dock,
-  .search-mode-dock.is-three-modes {
+  .search-mode-dock.is-seven-modes,
+  .search-mode-dock.is-six-modes {
     margin: 0;
     max-width: none;
     border: none;
     border-bottom: 1.5px solid #e4e4e7;
     border-radius: 20px 20px 0 0;
-    padding: 12px 6px 0;
+    padding: 12px 10px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .search-mode-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .search-mode-bar {
+    min-width: max-content;
+    grid-template-columns: repeat(var(--mode-count, 7), minmax(74px, 1fr));
   }
 
   .search-mode-btn {
-    padding: 2px 2px 10px;
-    font-size: 0.74rem;
-    gap: 4px;
+    padding: 2px 6px 10px;
+    font-size: 0.76rem;
+    gap: 5px;
   }
 
   .search-mode-icon-wrap svg {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
 
   .search-mode-active-bar {
-    width: 40px;
+    width: 42px;
   }
 
   .seeker-search-widget {
@@ -1068,7 +1130,7 @@
 
 .urgent-feedback {
   margin: 0;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.86rem;
   font-weight: 500;
 }
@@ -1090,7 +1152,7 @@
 }
 
 .urgent-expiry-hint {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.82rem;
   color: #52525b;
 }
@@ -1106,7 +1168,7 @@
 
 .urgent-feed-title {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.05rem;
   font-weight: 600;
   color: #0a0a0a;
@@ -1123,7 +1185,7 @@
   padding: 0 14px;
   border: 1.5px solid #e4e4e7;
   border-radius: 999px;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.88rem;
   color: #0a0a0a;
   background-color: #ffffff;
@@ -1155,7 +1217,7 @@
   border-radius: 999px;
   background-color: #ef233c;
   color: #ffffff;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
 }
@@ -1182,7 +1244,7 @@
 
 .urgent-auth-title {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.12rem;
   font-weight: 600;
   color: #0a0a0a;
@@ -1190,7 +1252,7 @@
 
 .urgent-auth-sub {
   margin: 0;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.9rem;
   line-height: 1.45;
   color: #52525b;
@@ -1211,7 +1273,7 @@
   border: none;
   background: transparent;
   color: #52525b;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.96rem;
   font-weight: 500;
   white-space: nowrap;
@@ -1258,7 +1320,7 @@
   border-radius: 999px;
   background-color: #f4f4f5;
   color: #52525b;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -1278,7 +1340,7 @@
   border: 1px solid #fecdd3;
   background-color: #fff5f6;
   color: #ef233c;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -1290,7 +1352,7 @@
   border-radius: 999px;
   height: 36px;
   padding: 0 16px;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
@@ -1303,9 +1365,193 @@
   color: #ffffff;
 }
 
+.urgent-match-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #fecdd3;
+  background-color: #fff5f6;
+  color: #ef233c;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
 
+.urgent-match-jump-btn:hover {
+  background-color: #ef233c;
+  border-color: #ef233c;
+  color: #ffffff;
+}
+
+.urgent-match-jump-arrow {
+  width: 12px;
+  height: 12px;
+}
+
+/* Seeker Matched Hosted Ticket Suggestions */
+.ticket-match-box {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid #fecdd3;
+  background-color: #fff5f6;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.seeker-ticket-card > .ticket-match-box {
+  margin: 0 22px 20px;
+}
+
+.ticket-match-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ticket-match-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background-color: #ef233c;
+  color: #ffffff;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ticket-match-sub {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  color: #0a0a0a;
+}
+
+.ticket-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ticket-match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  flex-wrap: wrap;
+}
+
+.ticket-match-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.ticket-match-service {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0a0a0a;
+}
+
+.ticket-match-avail {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.ticket-match-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #0a0a0a;
+}
+
+.ticket-match-arrow {
+  width: 13px;
+  height: 13px;
+  color: #ef233c;
+  flex-shrink: 0;
+}
+
+.ticket-match-meta {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  color: #0a0a0a;
+}
+
+.ticket-match-strike {
+  color: rgba(10, 10, 10, 0.48);
+}
+
+.ticket-match-off {
+  color: #ef233c;
+  font-weight: 700;
+}
+
+.ticket-match-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.ticket-match-wa:hover {
+  background-color: #ef233c;
+}
+
+.ticket-match-cta-arrow {
+  width: 13px;
+  height: 13px;
+}
 
 @media (max-width: 680px) {
+  .seeker-ticket-card > .ticket-match-box {
+    margin: 0 14px 16px;
+    padding: 12px 14px;
+  }
+
+  .ticket-match-wa {
+    width: 100%;
+    justify-content: space-between;
+  }
   .urgent-auth-gate {
     padding: 18px 16px;
     border-radius: 18px;

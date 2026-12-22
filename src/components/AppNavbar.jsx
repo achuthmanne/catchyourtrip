@@ -8,14 +8,9 @@ function getInitial(name) {
 const HOST_TABS = [
   { id: 'host', label: 'host a ticket' },
   { id: 'my-tickets', label: 'my tickets', showCount: true },
-  { id: 'plan-trip', label: 'plan a trip' },
 ];
 
-const SEEKER_TABS = [
-  { id: 'browse', label: 'find tickets' },
-  { id: 'requests', label: 'urgent requests' },
-  { id: 'plan-trip', label: 'plan a trip' },
-];
+const SEEKER_TABS = [];
 
 function AppNavbar({
   variant = 'host',
@@ -32,7 +27,9 @@ function AppNavbar({
 
   return (
     <header className="app-navbar">
-      <div className="app-navbar-inner">
+      <div
+        className={`app-navbar-inner ${tabs.length === 0 ? 'no-center-tabs' : ''}`}
+      >
         <div className="app-navbar-left">
           <button
             type="button"
@@ -58,30 +55,32 @@ function AppNavbar({
                   />
                 </svg>
               </span>{' '}
-              trip
+              ticket
             </span>
           </button>
         </div>
 
-        <nav className="app-navbar-center" aria-label="Primary navigation">
-          <div className="nav-tabs-pill" role="tablist">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                className={`nav-tab-btn ${activeTab === tab.id ? 'is-active' : ''}`}
-                onClick={() => onTabChange?.(tab.id)}
-              >
-                <span>{tab.label}</span>
-                {tab.showCount && ticketCount > 0 ? (
-                  <span className="nav-tab-count">{ticketCount}</span>
-                ) : null}
-              </button>
-            ))}
-          </div>
-        </nav>
+        {tabs.length > 0 ? (
+          <nav className="app-navbar-center" aria-label="Primary navigation">
+            <div className="nav-tabs-pill" role="tablist">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  className={`nav-tab-btn ${activeTab === tab.id ? 'is-active' : ''}`}
+                  onClick={() => onTabChange?.(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {tab.showCount && ticketCount > 0 ? (
+                    <span className="nav-tab-count">{ticketCount}</span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </nav>
+        ) : null}
 
         <div className="app-navbar-right">
           <button
@@ -94,9 +93,18 @@ function AppNavbar({
 
           {currentUser ? (
             <>
-              <div className="nav-user-pill" title={currentUser.name}>
+              <div className="nav-user-pill" title={currentUser.email || currentUser.name}>
                 <span className="nav-user-avatar" aria-hidden="true">
-                  {getInitial(currentUser.name)}
+                  {currentUser.avatarUrl ? (
+                    <img
+                      src={currentUser.avatarUrl}
+                      alt=""
+                      className="nav-user-avatar-img"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    getInitial(currentUser.name)
+                  )}
                 </span>
                 <span className="nav-user-name">{currentUser.name}</span>
               </div>

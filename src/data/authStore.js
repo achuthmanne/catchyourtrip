@@ -6,6 +6,8 @@ const LEGACY_KEYS = [
   'catchyourtrip_session_v1',
 ];
 
+const OAUTH_RETURN_KEY = 'cyt_oauth_return_screen';
+
 export function clearLegacyLocalStorage() {
   try {
     LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
@@ -14,69 +16,249 @@ export function clearLegacyLocalStorage() {
   }
 }
 
-export async function createHostAccount({ name, phone }) {
-  const cleanName = name.trim();
-  const cleanPhone = phone.trim();
-
-  const { data: existing, error: lookupError } = await supabase
-    .from('hosts')
-    .select('id, name, phone, created_at')
-    .eq('phone', cleanPhone)
-    .maybeSingle();
-
-  if (lookupError) {
-    return {
-      ok: false,
-      error: 'could not connect to server — please try again.',
-    };
+export function consumePendingOAuthScreen() {
+  try {
+    const target = sessionStorage.getItem(OAUTH_RETURN_KEY);
+    if (target) {
+      sessionStorage.removeItem(OAUTH_RETURN_KEY);
+    }
+    return target || '';
+  } catch {
+    return '';
   }
-
-  if (existing) {
-    return {
-      ok: false,
-      error: 'this whatsapp number already has an account — sign in instead.',
-    };
-  }
-
-  const { data: created, error: insertError } = await supabase
-    .from('hosts')
-    .insert({ name: cleanName, phone: cleanPhone })
-    .select('id, name, phone, created_at')
-    .single();
-
-  if (insertError || !created) {
-    return {
-      ok: false,
-      error: 'could not create account — check your details and try again.',
-    };
-  }
-
-  return { ok: true, user: created };
 }
 
-export async function signInHost({ phone }) {
-  const cleanPhone = phone.trim();
+function mapHostRowToUser(row, authUser = null) {
+  const meta = authUser?.user_metadata || {};
+  return {
+    id: row?.id || authUser?.id,
+    authUserId: row?.auth_user_id || authUser?.id || null,
+    name:
+      row?.name ||
+      meta.full_name ||
+      meta.name ||
+      authUser?.email?.split('@')[0] ||
+      'Verified Traveler',
+    email: row?.email || authUser?.email || '',
+    avatarUrl: row?.avatar_url || meta.avatar_url || meta.picture || '',
+    phone: row?.phone || '',
+    whatsappVerified: Boolean(row?.whatsapp_verified),
+    createdAt: row?.created_at || authUser?.created_at || '',
+  };
+}
 
-  const { data: found, error } = await supabase
+export async function signInWithGoogle(returnScreen = 'host') {
+  try {
+    sessionStorage.setItem(OAUTH_RETURN_KEY, returnScreen);
+  } catch {
+    // Ignore storage errors
+  }
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin,
+      queryParams: {
+        prompt: 'select_account',
+      },
+    },
+  });
+
+  if (error) {
+    try {
+      sessionStorage.removeItem(OAUTH_RETURN_KEY);
+    } catch {
+      // Ignore
+    }
+    return {
+      ok: false,
+      error:
+        error.message ||
+        'could not start google sign-in — check supabase google provider settings.',
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function syncHostFromAuthUser(authUser, fallbackName = '') {
+  if (!authUser) return null;
+
+  const meta = authUser.user_metadata || {};
+  const cleanName = (
+    fallbackName ||
+    meta.full_name ||
+    meta.name ||
+    authUser.email?.split('@')[0] ||
+    'Host'
+  ).trim();
+  const cleanEmail = (authUser.email || '').trim().toLowerCase();
+  const avatarUrl = meta.avatar_url || meta.picture || '';
+
+  const { data: existingByAuth, error: authLookupErr } = await supabase
     .from('hosts')
-    .select('id, name, phone, created_at')
-    .eq('phone', cleanPhone)
+    .select(
+      'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
+    )
+    .eq('auth_user_id', authUser.id)
     .maybeSingle();
+
+  if (!authLookupErr && existingByAuth) {
+    return mapHostRowToUser(existingByAuth, authUser);
+  }
+
+  if (authLookupErr && authLookupErr.code === '42703') {
+    return mapHostRowToUser(null, authUser);
+  }
+
+  if (cleanEmail) {
+    const { data: existingByEmail } = await supabase
+      .from('hosts')
+      .select(
+        'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
+      )
+      .eq('email', cleanEmail)
+      .maybeSingle();
+
+    if (existingByEmail) {
+      const { data: updated } = await supabase
+        .from('hosts')
+        .update({
+          auth_user_id: authUser.id,
+          name: existingByEmail.name || cleanName,
+          avatar_url: avatarUrl || existingByEmail.avatar_url || '',
+        })
+        .eq('id', existingByEmail.id)
+        .select(
+          'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
+        )
+        .single();
+
+      return mapHostRowToUser(updated || existingByEmail, authUser);
+    }
+  }
+
+  const { data: created, error: insertErr } = await supabase
+    .from('hosts')
+    .insert({
+      auth_user_id: authUser.id,
+      name: cleanName,
+      email: cleanEmail || null,
+      avatar_url: avatarUrl || null,
+      phone: null,
+      whatsapp_verified: false,
+    })
+    .select(
+      'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, created_at',
+    )
+    .single();
+
+  if (insertErr || !created) {
+    return mapHostRowToUser(null, authUser);
+  }
+
+  return mapHostRowToUser(created, authUser);
+}
+
+export async function signUpWithEmailPassword({ name, email, password }) {
+  const cleanName = name.trim();
+  const cleanEmail = email.trim().toLowerCase();
+
+  const { data, error } = await supabase.auth.signUp({
+    email: cleanEmail,
+    password,
+    options: {
+      data: {
+        full_name: cleanName,
+      },
+      emailRedirectTo: window.location.origin,
+    },
+  });
 
   if (error) {
     return {
       ok: false,
-      error: 'could not connect to server — please try again.',
+      error: error.message || 'could not create account — please try again.',
     };
   }
 
-  if (!found) {
+  if (data?.user && !data?.session) {
     return {
       ok: false,
-      notFound: true,
-      error: 'no account found with this number — create one in 5 seconds.',
+      needsEmailConfirm: true,
+      error:
+        'verification link sent to your email — confirm it to sign in, or continue with google for instant access.',
     };
   }
 
-  return { ok: true, user: found };
+  if (!data?.session?.user) {
+    return {
+      ok: false,
+      error: 'could not complete sign up — please try again.',
+    };
+  }
+
+  const user = await syncHostFromAuthUser(data.session.user, cleanName);
+  return { ok: true, user };
+}
+
+export async function signInWithEmailPassword({ email, password }) {
+  const cleanEmail = email.trim().toLowerCase();
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: cleanEmail,
+    password,
+  });
+
+  if (error || !data?.user) {
+    return {
+      ok: false,
+      error:
+        error?.message || 'invalid email or password — please check and try again.',
+    };
+  }
+
+  const user = await syncHostFromAuthUser(data.user);
+  return { ok: true, user };
+}
+
+export async function sendPasswordResetEmail(email) {
+  const cleanEmail = email.trim().toLowerCase();
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+    redirectTo: window.location.origin,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      error: error.message || 'could not send reset email — please try again.',
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function updateAccountPassword(newPassword) {
+  const { error } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      error:
+        error.message || 'could not update password — please try again.',
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function signOutAccount() {
+  try {
+    sessionStorage.removeItem(OAUTH_RETURN_KEY);
+  } catch {
+    // Ignore
+  }
+  await supabase.auth.signOut();
 }

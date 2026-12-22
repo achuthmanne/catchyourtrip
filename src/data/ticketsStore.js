@@ -18,8 +18,6 @@ function mapRowToTicket(row) {
     boardingPoint: row.boarding_point || '',
     droppingPoint: row.dropping_point || '',
     seatPreference: row.seat_preference || 'any',
-    flightStops: row.flight_stops || 'non-stop',
-    baggage: row.baggage || '15kg + 7kg',
     serviceName: row.service_name,
     from: row.origin,
     to: row.destination,
@@ -30,6 +28,14 @@ function mapRowToTicket(row) {
     seatClass: row.seat_class,
     status: row.ticket_status,
     price: row.price !== null && row.price !== undefined ? String(row.price) : '',
+    originalPrice:
+      row.original_price !== null && row.original_price !== undefined
+        ? String(row.original_price)
+        : '',
+    ticketCount:
+      row.ticket_count !== null && row.ticket_count !== undefined
+        ? Number(row.ticket_count)
+        : 1,
     isNegotiable: Boolean(row.is_negotiable),
     originalPriceOnly: row.original_price_only,
     phone: row.whatsapp_phone,
@@ -89,8 +95,6 @@ export async function addTicket(ticket) {
     boarding_point: ticket.boardingPoint || '',
     dropping_point: ticket.droppingPoint || '',
     seat_preference: ticket.seatPreference || 'any',
-    flight_stops: ticket.flightStops || 'non-stop',
-    baggage: ticket.baggage || '15kg + 7kg',
     service_name: ticket.serviceName,
     origin: ticket.from,
     destination: ticket.to,
@@ -101,6 +105,8 @@ export async function addTicket(ticket) {
     seat_class: ticket.seatClass || 'Standard',
     ticket_status: ticket.status || 'Confirmed',
     price: ticket.price ? Number(ticket.price) : null,
+    original_price: ticket.originalPrice ? Number(ticket.originalPrice) : null,
+    ticket_count: Math.max(1, Math.min(20, Number(ticket.ticketCount) || 1)),
     is_negotiable: Boolean(ticket.isNegotiable),
     original_price_only: Boolean(ticket.originalPriceOnly),
     whatsapp_phone: ticket.phone,

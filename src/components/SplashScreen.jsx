@@ -46,7 +46,7 @@ function SplashScreen({ onGetStarted }) {
   return (
     <main
       className="splash-screen"
-      aria-label="catch your trip"
+      aria-label="catch your ticket"
       onClick={handleReplay}
     >
       <div
@@ -75,7 +75,7 @@ function SplashScreen({ onGetStarted }) {
             </svg>
           </span>
 
-          <span className="word-item word-trip">trip</span>
+          <span className="word-item word-ticket">ticket</span>
         </h1>
 
         <div className="splash-cta-wrap">
@@ -84,7 +84,7 @@ function SplashScreen({ onGetStarted }) {
             className="journey-cta"
             onClick={handleButtonClick}
           >
-            <span className="journey-cta-label">start your journey</span>
+            <span className="journey-cta-label">get started</span>
             <span className="journey-cta-circle" aria-hidden="true">
               <SharpArrow className="journey-arrow journey-arrow-primary" />
               <SharpArrow className="journey-arrow journey-arrow-secondary" />

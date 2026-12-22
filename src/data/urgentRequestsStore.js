@@ -93,6 +93,8 @@ export async function loadActiveUrgentRequests() {
   return data.map(mapRowToRequest);
 }
 
+const ALLOWED_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
+
 export async function addUrgentRequest({
   hostId,
   mode = 'train',
@@ -111,7 +113,7 @@ export async function addUrgentRequest({
 
   const today = getTodayIsoDate();
   const ownerToken = generateOwnerToken();
-  const cleanMode = ['train', 'bus', 'flight'].includes(mode) ? mode : 'train';
+  const cleanMode = ALLOWED_MODES.includes(mode) ? mode : 'train';
 
   // Keep DB clean by removing expired rows before inserting
   await supabase

@@ -17,6 +17,11 @@
   gap: 24px;
 }
 
+.app-navbar-inner.no-center-tabs {
+  display: flex;
+  justify-content: space-between;
+}
+
 .app-navbar-left {
   display: flex;
   align-items: center;
@@ -87,7 +92,7 @@
   border-radius: 999px;
   background: transparent;
   color: #0a0a0a;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.88rem;
   font-weight: 500;
   display: inline-flex;
@@ -142,7 +147,7 @@
   border: 1px solid #e4e4e7;
   background-color: #ffffff;
   color: #0a0a0a;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.84rem;
   font-weight: 500;
   white-space: nowrap;
@@ -174,12 +179,20 @@
   border-radius: 999px;
   background-color: #0a0a0a;
   color: #ffffff;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.nav-user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .nav-user-name {
@@ -187,7 +200,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.84rem;
   font-weight: 500;
   color: #0a0a0a;
@@ -200,7 +213,7 @@
   border: 1px solid #e4e4e7;
   background-color: #ffffff;
   color: #0a0a0a;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.84rem;
   font-weight: 500;
   white-space: nowrap;

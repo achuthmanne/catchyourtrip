@@ -4,13 +4,13 @@ import './RoleSelectScreen.css';
 
 const HEADLINE_PHRASES = [
   {
-    prefix: 'how are you ',
-    highlight: 'traveling',
-    suffix: ' today?',
+    prefix: 'need a ticket ',
+    highlight: 'right now',
+    suffix: '?',
   },
   {
-    prefix: "don't miss your ",
-    highlight: 'flight, bus, or train',
+    prefix: 'catch your ',
+    highlight: 'train, bus, cab or movie',
     suffix: '.',
   },
   {
@@ -112,7 +112,7 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
                 />
               </svg>
             </span>{' '}
-            trip
+            ticket
           </span>
         </button>
       </header>
@@ -169,13 +169,13 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
               <div className="role-card-body">
                 <h2 className="role-card-title">ticket seeker</h2>
                 <p className="role-card-desc">
-                  need an urgent train, bus, or flight seat? browse verified
-                  listings and connect directly on whatsapp.
+                  need an urgent ticket? browse verified spare listings and
+                  connect directly on whatsapp.
                 </p>
               </div>
 
               <div className="role-card-meta">
-                <span className="role-chip">train · bus · flight</span>
+                <span className="role-chip">train · bus · cabs · movies</span>
                 <span className="role-chip">instant whatsapp dm</span>
               </div>
             </div>
@@ -239,13 +239,13 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
               <div className="role-card-body">
                 <h2 className="role-card-title">ticket host</h2>
                 <p className="role-card-desc">
-                  plans changed or holding an extra seat? share your spare
-                  ticket cleanly so no journey goes missed.
+                  plans changed or holding an extra ticket? share it cleanly so
+                  your money never goes to waste.
                 </p>
               </div>
 
               <div className="role-card-meta">
-                <span className="role-chip">train · bus · flight</span>
+                <span className="role-chip">train · bus · cabs · movies</span>
                 <span className="role-chip">direct whatsapp connect</span>
               </div>
             </div>
