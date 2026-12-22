@@ -46,7 +46,6 @@ function PrivacyPolicyScreen({ onBackHome }) {
       <main className="privacy-main">
         <article className="privacy-card">
           <div className="privacy-doc-head">
-            <span className="privacy-eyebrow">Legal &amp; Compliance</span>
             <h1 className="privacy-title">
               Privacy <span className="privacy-title-accent">Policy</span>
             </h1>
