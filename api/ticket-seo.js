@@ -20,7 +20,7 @@ function formatHumanDate(dateStr) {
 
 function getUnit(mode) {
   if (mode === 'cab') return 'seat';
-  if (mode === 'hotel') return 'room';
+  if (mode === 'hotel') return 'booking';
   return 'ticket';
 }
 
@@ -57,11 +57,14 @@ export default async function handler(req, res) {
   }
 
   const unit = getUnit(ticket.mode);
+  const showCount = ticket.mode !== 'hotel';
   const qty = Math.max(1, Number(ticket.ticket_count) || 1);
   const qtyText = qty === 1 ? `1 ${unit}` : `${qty} ${unit}s`;
   const humanDate = formatHumanDate(ticket.journey_date);
   const canonicalUrl = `${SITE_ORIGIN}${buildTicketPath(ticket)}`;
-  const priceText = ticket.price ? `₹${ticket.price}/${unit}` : '';
+  const priceText = ticket.price
+    ? `₹${ticket.price}${showCount ? `/${unit}` : ''}`
+    : '';
   const modeLabel = ticket.mode ? ticket.mode.toUpperCase() : 'TICKET';
 
   const isRouteMode =
@@ -77,7 +80,9 @@ export default async function handler(req, res) {
     ticket.mode !== 'cab' && ticket.mode !== 'movie';
   const seatDescLabel = getSeatDescLabel(ticket.mode);
   const title = `${ticket.service_name} · ${titlePlace} (${humanDate}) ${priceText ? `— ${priceText} ` : ''}| catch your ticket`;
-  const description = `${qtyText} available (${modeLabel}) ${descPlace} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}.${showSeatClass ? ` ${seatDescLabel}: ${ticket.seat_class || 'Standard'}.` : ''} Connect directly on WhatsApp via catch your ticket.`;
+  const description = `${
+    showCount ? `${qtyText} available` : 'Available'
+  } (${modeLabel}) ${descPlace} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}.${showSeatClass ? ` ${seatDescLabel}: ${ticket.seat_class || 'Standard'}.` : ''} Connect directly on WhatsApp via catch your ticket.`;
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -131,7 +136,7 @@ export default async function handler(req, res) {
         <li>Category: ${escapeXml(ticket.mode)}</li>
         <li>Date: ${escapeXml(humanDate)}</li>
         ${ticket.departure_time ? `<li>Time: ${escapeXml(ticket.departure_time)}</li>` : ''}
-        <li>Available: ${escapeXml(qtyText)}</li>
+        ${showCount ? `<li>Available: ${escapeXml(qtyText)}</li>` : ''}
         ${showSeatClass ? `<li>${seatDescLabel}: ${escapeXml(ticket.seat_class || 'Standard')}</li>` : ''}
         ${priceText ? `<li>Fare: ${escapeXml(priceText)}</li>` : ''}
         ${ticket.whatsapp_verified ? '<li>Seller WhatsApp Verified</li>' : ''}

@@ -22,11 +22,14 @@ import {
 import { searchStations } from '../utils/railwayLookup';
 import {
   formatTicketCount,
+  getFareLabel,
+  getFarePerSuffix,
   getScheduleLabels,
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
   showsSeatClass,
+  showsTicketCount,
 } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
 import {
@@ -110,6 +113,8 @@ function SeekerFareSummary({ ticket }) {
     return <p className="st-val st-fare">—</p>;
   }
 
+  const fareSuffix = getFarePerSuffix(ticket?.mode);
+
   return (
     <div className="st-fare-block">
       <p className="st-val st-fare">
@@ -117,7 +122,7 @@ function SeekerFareSummary({ ticket }) {
         {hasDiscount ? (
           <span className="st-original-strike">₹{originalPrice}</span>
         ) : null}
-        <span className="st-per-ticket">/ {getUnitLabel(ticket?.mode)}</span>
+        {fareSuffix ? <span className="st-per-ticket">{fareSuffix}</span> : null}
       </p>
     </div>
   );
@@ -661,6 +666,8 @@ function TicketSeekerScreen({
                     const unitLabel = getUnitLabel(ticket.mode);
                     const routeLabels = getRouteCardLabels(ticket.mode);
                     const showSeatClass = showsSeatClass(ticket.mode);
+                    const showCount = showsTicketCount(ticket.mode);
+                    const fareLabel = getFareLabel(ticket.mode);
                     const seatPref = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
                     const seatPrefLabel = getSeatPrefFieldLabel(ticket.mode);
                     return (
@@ -766,16 +773,18 @@ function TicketSeekerScreen({
                               <p className="st-val">{ticket.status}</p>
                             </div>
                           ) : null}
-                          <div>
-                            <span className="st-label">{unitLabel}s available</span>
-                            <p className="st-val">
-                              {formatTicketCount(ticketPricing.ticketCount, ticket.mode)}
-                            </p>
-                          </div>
+                          {showCount ? (
+                            <div>
+                              <span className="st-label">{unitLabel}s available</span>
+                              <p className="st-val">
+                                {formatTicketCount(ticketPricing.ticketCount, ticket.mode)}
+                              </p>
+                            </div>
+                          ) : null}
                           {!showSeatClass ? (
                             <>
                               <div>
-                                <span className="st-label">fare (per {unitLabel})</span>
+                                <span className="st-label">{fareLabel}</span>
                                 <SeekerFareSummary ticket={ticket} />
                               </div>
                               {seatPref ? (
@@ -799,12 +808,12 @@ function TicketSeekerScreen({
                               ) : null}
                               <div
                                 className={
-                                  ticket.mode === 'train' || seatPref
+                                  ticket.mode === 'train' || seatPref || !showCount
                                     ? undefined
                                     : 'st-detail-full'
                                 }
                               >
-                                <span className="st-label">fare (per {unitLabel})</span>
+                                <span className="st-label">{fareLabel}</span>
                                 <SeekerFareSummary ticket={ticket} />
                               </div>
                             </>

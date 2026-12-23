@@ -1,9 +1,11 @@
 import {
   formatTicketCount,
+  getFarePerSuffix,
   getTicketPricing,
   getUnitLabel,
   getWhatsAppSeatLabel,
   showsSeatClass,
+  showsTicketCount,
 } from './pricing';
 import { getRouteCardLabels, isSwappableRouteMode } from './routeMatcher';
 import { formatDisplayTime } from './timeFormat';
@@ -38,6 +40,8 @@ export function buildSeekerWhatsAppHref(ticket) {
   const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
+  const hasQty = showsTicketCount(ticket.mode);
+  const fareSuffix = getFarePerSuffix(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
   const fromCap = routeLabels.waFrom;
   const toCap = routeLabels.waTo;
@@ -47,8 +51,12 @@ export function buildSeekerWhatsAppHref(ticket) {
   const qtyText = formatTicketCount(pricing.ticketCount, ticket.mode);
   const seatPart =
     showsSeatClass(ticket.mode) && ticket.seatClass
-      ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass} · ${qtyText}`
-      : `Available: ${qtyText}`;
+      ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass}${
+          hasQty ? ` · ${qtyText}` : ''
+        }`
+      : hasQty
+        ? `Available: ${qtyText}`
+        : null;
   const text = [
     `Hi ${ticket.hostName || 'there'},`,
     '',
@@ -65,7 +73,7 @@ export function buildSeekerWhatsAppHref(ticket) {
     ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
     seatPrefBadge ? `Preference: ${seatPrefBadge}` : null,
     pricing.sellingPrice
-      ? `Fare: *₹${pricing.sellingPrice} / ${unitLabel}*${
+      ? `Fare: *₹${pricing.sellingPrice}${fareSuffix ? ` ${fareSuffix}` : ''}*${
           pricing.hasDiscount
             ? ` (Original ₹${pricing.originalPrice}, ${pricing.discountPercent}% off)`
             : ''
@@ -86,6 +94,8 @@ export function buildPublicShareMessage(ticket) {
   if (!ticket) return '';
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
+  const hasQty = showsTicketCount(ticket.mode);
+  const fareSuffix = getFarePerSuffix(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
   const fromCap = routeLabels.waFrom;
   const toCap = routeLabels.waTo;
@@ -93,7 +103,9 @@ export function buildPublicShareMessage(ticket) {
 
   return [
     `Check out this *${ticket.mode} ${unitLabel}* on *catch your ticket*:`,
-    `*${ticket.serviceName}* (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
+    hasQty
+      ? `*${ticket.serviceName}* (${formatTicketCount(pricing.ticketCount, ticket.mode)})`
+      : `*${ticket.serviceName}*`,
     isSwappableRouteMode(ticket.mode)
       ? `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`
       : `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`,
@@ -104,7 +116,7 @@ export function buildPublicShareMessage(ticket) {
       ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass}`
       : null,
     pricing.sellingPrice
-      ? `Fare: *₹${pricing.sellingPrice} / ${unitLabel}*${
+      ? `Fare: *₹${pricing.sellingPrice}${fareSuffix ? ` ${fareSuffix}` : ''}*${
           pricing.hasDiscount ? ` (${pricing.discountPercent}% off)` : ''
         }`
       : null,
@@ -123,11 +135,16 @@ export function buildTelegramShareHref(ticket) {
   if (!ticket) return 'https://t.me';
   const url = buildTicketAbsoluteUrl(ticket);
   const pricing = getTicketPricing(ticket);
-  const unitLabel = getUnitLabel(ticket.mode);
+  const fareSuffix = showsTicketCount(ticket.mode)
+    ? `/${getUnitLabel(ticket.mode)}`
+    : '';
   const place = isSwappableRouteMode(ticket.mode)
     ? `${ticket.from} → ${ticket.to}`
     : `${ticket.to}, ${ticket.from}`;
-  const summary = `${ticket.serviceName} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) · ${place} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}/${unitLabel}` : ''}`;
+  const countPart = showsTicketCount(ticket.mode)
+    ? ` (${formatTicketCount(pricing.ticketCount, ticket.mode)})`
+    : '';
+  const summary = `${ticket.serviceName}${countPart} · ${place} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}${fareSuffix}` : ''}`;
   return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(summary)}`;
 }
 
@@ -144,12 +161,17 @@ export async function shareTicketListing(ticket) {
   if (!ticket) return { ok: false };
   const url = buildTicketAbsoluteUrl(ticket);
   const pricing = getTicketPricing(ticket);
-  const unitLabel = getUnitLabel(ticket.mode);
+  const fareSuffix = showsTicketCount(ticket.mode)
+    ? `/${getUnitLabel(ticket.mode)}`
+    : '';
   const title = `${ticket.serviceName} · ${ticket.from} to ${ticket.to}`;
   const pricePart = pricing.sellingPrice
-    ? ` — ₹${pricing.sellingPrice}/${unitLabel}`
+    ? ` — ₹${pricing.sellingPrice}${fareSuffix}`
     : '';
-  const text = `${formatTicketCount(pricing.ticketCount, ticket.mode)} (${ticket.mode}) from ${ticket.from} to ${ticket.to} on ${formatDisplayDate(ticket.date)}${pricePart}`;
+  const lead = showsTicketCount(ticket.mode)
+    ? `${formatTicketCount(pricing.ticketCount, ticket.mode)} (${ticket.mode})`
+    : `${ticket.mode} ${getUnitLabel(ticket.mode)}`;
+  const text = `${lead} from ${ticket.from} to ${ticket.to} on ${formatDisplayDate(ticket.date)}${pricePart}`;
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {

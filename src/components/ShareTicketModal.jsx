@@ -12,8 +12,9 @@ import {
 import SharpArrow from './SharpArrow';
 import {
   formatTicketCount,
+  getFarePerSuffix,
   getTicketPricing,
-  getUnitLabel,
+  showsTicketCount,
 } from '../utils/pricing';
 import { isSwappableRouteMode } from '../utils/routeMatcher';
 import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
@@ -46,7 +47,8 @@ function ShareTicketModal({ ticket, onClose }) {
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const pricing = getTicketPricing(ticket);
-  const unitLabel = getUnitLabel(ticket.mode);
+  const fareSuffix = getFarePerSuffix(ticket.mode);
+  const showCount = showsTicketCount(ticket.mode);
   const absoluteUrl = buildTicketAbsoluteUrl(ticket);
   const shortUrl = absoluteUrl.replace(/^https?:\/\//, '');
 
@@ -108,7 +110,8 @@ function ShareTicketModal({ ticket, onClose }) {
             <span className="stm-mode-pill">{ticket.mode}</span>
             {pricing.sellingPrice ? (
               <span className="stm-price-pill">
-                ₹{pricing.sellingPrice}/{unitLabel}
+                ₹{pricing.sellingPrice}
+                {fareSuffix ? `/${fareSuffix.slice(2)}` : ''}
               </span>
             ) : null}
             {pricing.hasDiscount ? (
@@ -134,8 +137,10 @@ function ShareTicketModal({ ticket, onClose }) {
           </div>
 
           <p className="stm-preview-meta">
-            {ticket.serviceName} · {formatDisplayDate(ticket.date)} ·{' '}
-            {formatTicketCount(pricing.ticketCount, ticket.mode)}
+            {ticket.serviceName} · {formatDisplayDate(ticket.date)}
+            {showCount
+              ? ` · ${formatTicketCount(pricing.ticketCount, ticket.mode)}`
+              : ''}
           </p>
         </div>
 

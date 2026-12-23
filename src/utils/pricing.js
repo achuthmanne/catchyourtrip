@@ -21,10 +21,22 @@ export function getTicketPricing(ticket) {
   };
 }
 
+export function showsTicketCount(mode) {
+  return mode !== 'hotel';
+}
+
 export function getUnitLabel(mode) {
   if (mode === 'cab') return 'seat';
-  if (mode === 'hotel') return 'room';
+  if (mode === 'hotel') return 'booking';
   return 'ticket';
+}
+
+export function getFareLabel(mode) {
+  return showsTicketCount(mode) ? `fare (per ${getUnitLabel(mode)})` : 'fare';
+}
+
+export function getFarePerSuffix(mode) {
+  return showsTicketCount(mode) ? `/ ${getUnitLabel(mode)}` : '';
 }
 
 export function getSeatClassLabel(mode) {

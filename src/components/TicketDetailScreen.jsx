@@ -8,11 +8,14 @@ import ShareTicketModal from './ShareTicketModal';
 import { loadPublicTicketById } from '../data/ticketsStore';
 import {
   formatTicketCount,
+  getFareLabel,
+  getFarePerSuffix,
   getScheduleLabels,
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
   showsSeatClass,
+  showsTicketCount,
 } from '../utils/pricing';
 import {
   getRouteCardLabels,
@@ -64,15 +67,21 @@ function TicketDetailScreen({
   useEffect(() => {
     if (!ticket) return;
     const unit = getUnitLabel(ticket.mode);
+    const hasQty = showsTicketCount(ticket.mode);
+    const fareSuffix = getFarePerSuffix(ticket.mode);
     const pricing = getTicketPricing(ticket);
     const dateStr = formatDisplayDate(ticket.date);
     const pricePart = pricing.sellingPrice
-      ? ` — ₹${pricing.sellingPrice}/${unit}`
+      ? ` — ₹${pricing.sellingPrice}${fareSuffix ? `/${unit}` : ''}`
       : '';
 
     applyDocumentSeo({
       title: `${ticket.serviceName} · ${ticket.from} to ${ticket.to} (${dateStr})${pricePart} | catch your ticket`,
-      description: `${formatTicketCount(pricing.ticketCount, ticket.mode)} available (${ticket.mode}) from ${ticket.from} to ${ticket.to} on ${dateStr}. Message seller directly on WhatsApp via catch your ticket.`,
+      description: `${
+        hasQty
+          ? `${formatTicketCount(pricing.ticketCount, ticket.mode)} available`
+          : 'Available'
+      } (${ticket.mode}) from ${ticket.from} to ${ticket.to} on ${dateStr}. Message seller directly on WhatsApp via catch your ticket.`,
       canonical: buildTicketAbsoluteUrl(ticket),
       robots: 'index, follow',
     });
@@ -81,6 +90,9 @@ function TicketDetailScreen({
   const pricing = ticket ? getTicketPricing(ticket) : null;
   const unitLabel = ticket ? getUnitLabel(ticket.mode) : 'ticket';
   const showSeatClass = ticket ? showsSeatClass(ticket.mode) : true;
+  const showCount = ticket ? showsTicketCount(ticket.mode) : true;
+  const fareLabel = ticket ? getFareLabel(ticket.mode) : 'fare (per ticket)';
+  const fareSuffix = ticket ? getFarePerSuffix(ticket.mode) : '/ ticket';
   const seatPref = ticket ? formatSeatPrefBadge(ticket.seatPreference, ticket.mode) : '';
   const seatPrefLabel = ticket ? getSeatPrefFieldLabel(ticket.mode) : 'seat allowed for';
   const routeLabels = ticket ? getRouteCardLabels(ticket.mode) : { from: 'from', to: 'to' };
@@ -230,16 +242,18 @@ function TicketDetailScreen({
                       <p className="st-val">{ticket.status}</p>
                     </div>
                   ) : null}
-                  <div>
-                    <span className="st-label">{unitLabel}s available</span>
-                    <p className="st-val">
-                      {formatTicketCount(pricing.ticketCount, ticket.mode)}
-                    </p>
-                  </div>
+                  {showCount ? (
+                    <div>
+                      <span className="st-label">{unitLabel}s available</span>
+                      <p className="st-val">
+                        {formatTicketCount(pricing.ticketCount, ticket.mode)}
+                      </p>
+                    </div>
+                  ) : null}
                   {!showSeatClass ? (
                     <>
                       <div>
-                        <span className="st-label">fare (per {unitLabel})</span>
+                        <span className="st-label">{fareLabel}</span>
                         {pricing.sellingPrice ? (
                           <div className="st-fare-block">
                             <p className="st-val st-fare">
@@ -251,7 +265,9 @@ function TicketDetailScreen({
                                   ₹{pricing.originalPrice}
                                 </span>
                               ) : null}
-                              <span className="st-per-ticket">/ {unitLabel}</span>
+                              {fareSuffix ? (
+                                <span className="st-per-ticket">{fareSuffix}</span>
+                              ) : null}
                             </p>
                           </div>
                         ) : (
@@ -281,12 +297,12 @@ function TicketDetailScreen({
                       ) : null}
                       <div
                         className={
-                          ticket.mode === 'train' || seatPref
+                          ticket.mode === 'train' || seatPref || !showCount
                             ? undefined
                             : 'st-detail-full'
                         }
                       >
-                        <span className="st-label">fare (per {unitLabel})</span>
+                        <span className="st-label">{fareLabel}</span>
                         {pricing.sellingPrice ? (
                           <div className="st-fare-block">
                             <p className="st-val st-fare">
@@ -298,7 +314,9 @@ function TicketDetailScreen({
                                   ₹{pricing.originalPrice}
                                 </span>
                               ) : null}
-                              <span className="st-per-ticket">/ {unitLabel}</span>
+                              {fareSuffix ? (
+                                <span className="st-per-ticket">{fareSuffix}</span>
+                              ) : null}
                             </p>
                           </div>
                         ) : (

@@ -39,12 +39,15 @@ import {
 import {
   formatTicketCount,
   getDefaultSeatClass,
+  getFareLabel,
+  getFarePerSuffix,
   getScheduleLabels,
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
   getWhatsAppSeatLabel,
   showsSeatClass,
+  showsTicketCount,
 } from '../utils/pricing';
 import {
   formatSeatPrefBadge,
@@ -174,11 +177,13 @@ function buildWhatsAppShareText(ticket) {
     : null;
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
+  const hasQty = showsTicketCount(ticket.mode);
+  const fareSuffix = hasQty ? ` / ${unitLabel}` : '';
   const routeLabels = getRouteCardLabels(ticket.mode);
   const fromCap = routeLabels.waFrom;
   const toCap = routeLabels.waTo;
   const priceLine = pricing.sellingPrice
-    ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
+    ? `Fare: ₹${pricing.sellingPrice}${fareSuffix}${
         pricing.hasDiscount
           ? ` (Original ₹${pricing.originalPrice}, ${pricing.discountPercent}% off)`
           : ''
@@ -188,7 +193,9 @@ function buildWhatsAppShareText(ticket) {
   const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
 
   return [
-    `${modeTitle} ${unitLabel.toUpperCase()} AVAILABLE (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
+    `${modeTitle} ${unitLabel.toUpperCase()} AVAILABLE${
+      hasQty ? ` (${formatTicketCount(pricing.ticketCount, ticket.mode)})` : ''
+    }`,
     ticket.serviceName ? `Service: ${ticket.serviceName}` : null,
     ticket.boardingPoint
       ? `${fromCap}: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
@@ -242,8 +249,9 @@ function buildHostToSeekerWhatsAppHref(req, ticket) {
   const servicePart = ticket?.serviceName ? ` (${ticket.serviceName})` : '';
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket?.mode);
+  const hasQty = showsTicketCount(ticket?.mode);
   const farePart = pricing.sellingPrice
-    ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
+    ? `Fare: ₹${pricing.sellingPrice}${hasQty ? ` / ${unitLabel}` : ''}${
         pricing.hasDiscount
           ? ` (Original ₹${pricing.originalPrice}, ${pricing.discountPercent}% off)`
           : ''
@@ -253,7 +261,11 @@ function buildHostToSeekerWhatsAppHref(req, ticket) {
     `Hi ${req.requesterName || ''}!`,
     `I saw your urgent ticket request on catch your ticket for ${req.from} → ${req.to} on ${formatDisplayDate(req.date)}.`,
     ticket?.from && ticket?.to
-      ? `I have ${formatTicketCount(pricing.ticketCount, ticket?.mode)} (${ticket.mode || ''}${servicePart}): ${ticket.from} → ${ticket.to}.`
+      ? `I have ${
+          hasQty
+            ? formatTicketCount(pricing.ticketCount, ticket?.mode)
+            : `a ${ticket.mode || ''} ${unitLabel}`
+        } (${ticket.mode || ''}${servicePart}): ${ticket.from} → ${ticket.to}.`
       : null,
     farePart || null,
     '',
@@ -274,6 +286,8 @@ function HostFareSummary({ ticket }) {
     return <p className="bp-val bp-fare">—</p>;
   }
 
+  const fareSuffix = getFarePerSuffix(ticket?.mode);
+
   return (
     <div className="bp-fare-block">
       <p className="bp-val bp-fare">
@@ -281,7 +295,9 @@ function HostFareSummary({ ticket }) {
         {hasDiscount ? (
           <span className="bp-original-strike">₹{originalPrice}</span>
         ) : null}
-        <span className="bp-per-ticket">/ {getUnitLabel(ticket?.mode)}</span>
+        {fareSuffix ? (
+          <span className="bp-per-ticket">{fareSuffix}</span>
+        ) : null}
       </p>
     </div>
   );
@@ -320,10 +336,12 @@ function HostRouteBox({ ticket }) {
 function HostDetailsGrid({ ticket, currentUser }) {
   const isRoute = isSwappableRouteMode(ticket.mode);
   const showSeatClass = showsSeatClass(ticket.mode);
+  const showCount = showsTicketCount(ticket.mode);
   const seatPref = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
   const seatPrefLabel = getSeatPrefFieldLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
   const scheduleLabels = getScheduleLabels(ticket.mode);
+  const fareLabel = getFareLabel(ticket.mode);
 
   return (
     <div className="bp-details-grid">
@@ -364,7 +382,19 @@ function HostDetailsGrid({ ticket, currentUser }) {
             <p className="bp-val">{ticket.seatClass}</p>
           </div>
           <div>
-            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <span className="bp-label">{fareLabel}</span>
+            <HostFareSummary ticket={ticket} />
+          </div>
+          <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
+        </>
+      ) : !showCount ? (
+        <>
+          <div>
+            <span className="bp-label">{getSeatClassLabel(ticket.mode)}</span>
+            <p className="bp-val">{ticket.seatClass}</p>
+          </div>
+          <div>
+            <span className="bp-label">{fareLabel}</span>
             <HostFareSummary ticket={ticket} />
           </div>
           <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
@@ -378,7 +408,7 @@ function HostDetailsGrid({ ticket, currentUser }) {
             </p>
           </div>
           <div>
-            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <span className="bp-label">{fareLabel}</span>
             <HostFareSummary ticket={ticket} />
           </div>
           {seatPref ? (
@@ -410,7 +440,7 @@ function HostDetailsGrid({ ticket, currentUser }) {
             <p className="bp-val">{seatPref}</p>
           </div>
           <div>
-            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <span className="bp-label">{fareLabel}</span>
             <HostFareSummary ticket={ticket} />
           </div>
           <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
@@ -429,7 +459,7 @@ function HostDetailsGrid({ ticket, currentUser }) {
             <p className="bp-val">{ticket.seatClass}</p>
           </div>
           <div>
-            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <span className="bp-label">{fareLabel}</span>
             <HostFareSummary ticket={ticket} />
           </div>
         </>
@@ -1032,7 +1062,11 @@ function TicketHostScreen({
       return;
     }
     if (!form.price.trim() || Number(form.price) <= 0) {
-      setFormError(`please enter selling price per ${getUnitLabel(form.mode)}`);
+      setFormError(
+        showsTicketCount(form.mode)
+          ? `please enter selling price per ${getUnitLabel(form.mode)}`
+          : 'please enter selling price',
+      );
       return;
     }
     if (form.originalPrice.trim() && Number(form.originalPrice) <= 0) {
@@ -1050,11 +1084,14 @@ function TicketHostScreen({
       return;
     }
     const maxTicketLimit = form.mode === 'train' ? MAX_TRAIN_TICKETS_PER_ACCOUNT : 20;
-    const cleanCount = Number(form.ticketCount);
+    const cleanCount = showsTicketCount(form.mode)
+      ? Number(form.ticketCount)
+      : 1;
     if (
-      !Number.isInteger(cleanCount) ||
-      cleanCount < 1 ||
-      cleanCount > maxTicketLimit
+      showsTicketCount(form.mode) &&
+      (!Number.isInteger(cleanCount) ||
+        cleanCount < 1 ||
+        cleanCount > maxTicketLimit)
     ) {
       setFormError(
         form.mode === 'train'
@@ -1160,10 +1197,12 @@ function TicketHostScreen({
         status: form.mode === 'train' ? form.status.trim() || 'Confirmed' : 'Confirmed',
         originalPrice: form.originalPrice.trim(),
         price: form.price.trim(),
-        ticketCount: Math.max(
-          1,
-          Math.min(form.mode === 'train' ? 3 : 20, Number(form.ticketCount) || 1),
-        ),
+        ticketCount: showsTicketCount(form.mode)
+          ? Math.max(
+              1,
+              Math.min(form.mode === 'train' ? 3 : 20, Number(form.ticketCount) || 1),
+            )
+          : 1,
         isNegotiable: false,
         originalPriceOnly: false,
         phone: form.phone.trim(),
@@ -1257,7 +1296,9 @@ function TicketHostScreen({
     status: form.mode === 'train' ? form.status.trim() || 'Confirmed' : 'Confirmed',
     originalPrice: form.originalPrice.trim(),
     price: form.price.trim(),
-    ticketCount: Math.max(1, Math.min(20, Number(form.ticketCount) || 1)),
+    ticketCount: showsTicketCount(form.mode)
+      ? Math.max(1, Math.min(20, Number(form.ticketCount) || 1))
+      : 1,
     phone: form.phone.trim(),
     notes: form.notes.trim(),
   };
@@ -1662,7 +1703,9 @@ function TicketHostScreen({
               <div className="two-col-grid">
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="originalPrice">
-                    original price (₹ / {getUnitLabel(form.mode)}, optional)
+                    {showsTicketCount(form.mode)
+                      ? `original price (₹ / ${getUnitLabel(form.mode)}, optional)`
+                      : 'original price (₹, optional)'}
                   </label>
                   <input
                     id="originalPrice"
@@ -1677,7 +1720,9 @@ function TicketHostScreen({
 
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="ticketFare">
-                    selling price (₹ / {getUnitLabel(form.mode)})
+                    {showsTicketCount(form.mode)
+                      ? `selling price (₹ / ${getUnitLabel(form.mode)})`
+                      : 'selling price (₹)'}
                   </label>
                   <input
                     id="ticketFare"
@@ -1704,142 +1749,147 @@ function TicketHostScreen({
                   <span className="fare-savings-text">
                     selling ₹{draftPricing.sellingPrice} vs original{' '}
                     <s>₹{draftPricing.originalPrice}</s> · seekers save ₹
-                    {draftPricing.savings} per {getUnitLabel(form.mode)}
+                    {draftPricing.savings}
+                    {showsTicketCount(form.mode)
+                      ? ` per ${getUnitLabel(form.mode)}`
+                      : ''}
                   </span>
                 </div>
               ) : null}
 
-              <div
-                className={
-                  form.mode === 'train' ||
-                  form.mode === 'bus' ||
-                  form.mode === 'cab'
-                    ? 'two-col-grid'
-                    : undefined
-                }
-              >
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="ticketCount">
-                    {form.mode === 'train'
-                      ? currentUser?.id && activeTrainTicketsUsed > 0
-                        ? `tickets available (${remainingTrainSlots} left of 3/account)`
-                        : 'tickets available (max 3 per account)'
-                      : `${getUnitLabel(form.mode)}s available`}
-                  </label>
-                  <div className="ticket-qty-row">
-                    <div className="quick-chips-row ticket-qty-chips">
-                      {(form.mode === 'train' ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(
-                        (qty) => {
-                          const isDisabled =
-                            form.mode === 'train' &&
-                            Boolean(currentUser?.id) &&
-                            qty > remainingTrainSlots;
-                          return (
-                            <button
-                              key={qty}
-                              type="button"
-                              disabled={isDisabled}
-                              className={`quick-chip ${
-                                Number(form.ticketCount) === qty ? 'is-selected' : ''
-                              }`}
-                              onClick={() => updateField('ticketCount', qty)}
-                            >
-                              {qty}
-                            </button>
-                          );
-                        },
-                      )}
+              {showsTicketCount(form.mode) ? (
+                <div
+                  className={
+                    form.mode === 'train' ||
+                    form.mode === 'bus' ||
+                    form.mode === 'cab'
+                      ? 'two-col-grid'
+                      : undefined
+                  }
+                >
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor="ticketCount">
+                      {form.mode === 'train'
+                        ? currentUser?.id && activeTrainTicketsUsed > 0
+                          ? `tickets available (${remainingTrainSlots} left of 3/account)`
+                          : 'tickets available (max 3 per account)'
+                        : `${getUnitLabel(form.mode)}s available`}
+                    </label>
+                    <div className="ticket-qty-row">
+                      <div className="quick-chips-row ticket-qty-chips">
+                        {(form.mode === 'train' ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(
+                          (qty) => {
+                            const isDisabled =
+                              form.mode === 'train' &&
+                              Boolean(currentUser?.id) &&
+                              qty > remainingTrainSlots;
+                            return (
+                              <button
+                                key={qty}
+                                type="button"
+                                disabled={isDisabled}
+                                className={`quick-chip ${
+                                  Number(form.ticketCount) === qty ? 'is-selected' : ''
+                                }`}
+                                onClick={() => updateField('ticketCount', qty)}
+                              >
+                                {qty}
+                              </button>
+                            );
+                          },
+                        )}
+                      </div>
+                      {form.mode !== 'train' ? (
+                        <input
+                          id="ticketCount"
+                          type="number"
+                          min="1"
+                          max="20"
+                          className="field-input ticket-qty-input"
+                          aria-label={`Custom number of ${getUnitLabel(form.mode)}s`}
+                          value={form.ticketCount}
+                          onChange={(e) =>
+                            updateField(
+                              'ticketCount',
+                              e.target.value.replace(/\D/g, '').slice(0, 2),
+                            )
+                          }
+                        />
+                      ) : null}
                     </div>
-                    {form.mode !== 'train' ? (
-                      <input
-                        id="ticketCount"
-                        type="number"
-                        min="1"
-                        max="20"
-                        className="field-input ticket-qty-input"
-                        aria-label={`Custom number of ${getUnitLabel(form.mode)}s`}
-                        value={form.ticketCount}
-                        onChange={(e) =>
-                          updateField(
-                            'ticketCount',
-                            e.target.value.replace(/\D/g, '').slice(0, 2),
-                          )
-                        }
-                      />
+                    {form.mode === 'train' &&
+                    currentUser?.id &&
+                    remainingTrainSlots === 0 ? (
+                      <p className="field-helper-limit">
+                        3/3 active train tickets used — mark a ticket sold or delete
+                        one in{' '}
+                        <button
+                          type="button"
+                          className="field-helper-link"
+                          onClick={() => onTabChange?.('my-tickets', form.mode)}
+                        >
+                          my tickets
+                        </button>{' '}
+                        to post more.
+                      </p>
                     ) : null}
                   </div>
-                  {form.mode === 'train' &&
-                  currentUser?.id &&
-                  remainingTrainSlots === 0 ? (
-                    <p className="field-helper-limit">
-                      3/3 active train tickets used — mark a ticket sold or delete
-                      one in{' '}
-                      <button
-                        type="button"
-                        className="field-helper-link"
-                        onClick={() => onTabChange?.('my-tickets', form.mode)}
+
+                  {form.mode === 'train' ? (
+                    <div className="field-wrap seat-pref-field">
+                      <span className="field-label">ticket status</span>
+                      <div
+                        className="radio-row"
+                        role="radiogroup"
+                        aria-label="Ticket status"
                       >
-                        my tickets
-                      </button>{' '}
-                      to post more.
-                    </p>
+                        {(['Confirmed', 'RAC', 'Waitlist']).map((statusOpt) => (
+                          <label key={statusOpt} className="radio-option">
+                            <input
+                              type="radio"
+                              name="ticketStatus"
+                              className="radio-native"
+                              value={statusOpt}
+                              checked={form.status === statusOpt}
+                              onChange={() => updateField('status', statusOpt)}
+                            />
+                            <span className="radio-circle" aria-hidden="true">
+                              <span className="radio-dot" />
+                            </span>
+                            <span>{statusOpt}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ) : form.mode === 'bus' || form.mode === 'cab' ? (
+                    <div className="field-wrap seat-pref-field">
+                      <span className="field-label">{getSeatPrefFieldLabel(form.mode)}</span>
+                      <div
+                        className="radio-row"
+                        role="radiogroup"
+                        aria-label={getSeatPrefFieldLabel(form.mode)}
+                      >
+                        {(['any', 'female', 'male']).map((prefKey) => (
+                          <label key={prefKey} className="radio-option">
+                            <input
+                              type="radio"
+                              name="seatPreference"
+                              className="radio-native"
+                              value={prefKey}
+                              checked={form.seatPreference === prefKey}
+                              onChange={() => updateField('seatPreference', prefKey)}
+                            />
+                            <span className="radio-circle" aria-hidden="true">
+                              <span className="radio-dot" />
+                            </span>
+                            <span>{SEAT_PREF_LABELS[prefKey]}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
                   ) : null}
                 </div>
-
-                {form.mode === 'train' ? (
-                  <div className="field-wrap seat-pref-field">
-                    <span className="field-label">ticket status</span>
-                    <div
-                      className="radio-row"
-                      role="radiogroup"
-                      aria-label="Ticket status"
-                    >
-                      {(['Confirmed', 'RAC', 'Waitlist']).map((statusOpt) => (
-                        <label key={statusOpt} className="radio-option">
-                          <input
-                            type="radio"
-                            name="ticketStatus"
-                            className="radio-native"
-                            value={statusOpt}
-                            checked={form.status === statusOpt}
-                            onChange={() => updateField('status', statusOpt)}
-                          />
-                          <span className="radio-circle" aria-hidden="true">
-                            <span className="radio-dot" />
-                          </span>
-                          <span>{statusOpt}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ) : form.mode === 'bus' || form.mode === 'cab' ? (
-                  <div className="field-wrap seat-pref-field">
-                    <span className="field-label">{getSeatPrefFieldLabel(form.mode)}</span>
-                    <div
-                      className="radio-row"
-                      role="radiogroup"
-                      aria-label={getSeatPrefFieldLabel(form.mode)}
-                    >
-                      {(['any', 'female', 'male']).map((prefKey) => (
-                        <label key={prefKey} className="radio-option">
-                          <input
-                            type="radio"
-                            name="seatPreference"
-                            className="radio-native"
-                            value={prefKey}
-                            checked={form.seatPreference === prefKey}
-                            onChange={() => updateField('seatPreference', prefKey)}
-                          />
-                          <span className="radio-circle" aria-hidden="true">
-                            <span className="radio-dot" />
-                          </span>
-                          <span>{SEAT_PREF_LABELS[prefKey]}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
+              ) : null}
 
               <div className={showsSeatClass(form.mode) ? 'two-col-grid' : undefined}>
                 <div className="field-wrap">
