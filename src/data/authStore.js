@@ -44,6 +44,11 @@ function mapHostRowToUser(row, authUser = null) {
     avatarUrl: row?.avatar_url || meta.avatar_url || meta.picture || '',
     phone: row?.phone || '',
     whatsappVerified: Boolean(row?.whatsapp_verified),
+    verifiedPhones: Array.isArray(row?.verified_phones)
+      ? row.verified_phones
+      : row?.whatsapp_verified && row?.phone
+        ? [row.phone]
+        : [],
     createdAt: row?.created_at || authUser?.created_at || '',
   };
 }
@@ -99,13 +104,25 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
   const avatarUrl = meta.avatar_url || meta.picture || '';
 
   const selectCols =
+    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, verified_phones, welcome_email_sent, created_at';
+  const legacySelectCols =
     'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, welcome_email_sent, created_at';
 
-  const { data: existingByAuth, error: authLookupErr } = await supabase
+  let { data: existingByAuth, error: authLookupErr } = await supabase
     .from('hosts')
     .select(selectCols)
     .eq('auth_user_id', authUser.id)
     .maybeSingle();
+
+  if (authLookupErr && authLookupErr.code === '42703') {
+    const legacyRes = await supabase
+      .from('hosts')
+      .select(legacySelectCols)
+      .eq('auth_user_id', authUser.id)
+      .maybeSingle();
+    existingByAuth = legacyRes.data;
+    authLookupErr = legacyRes.error;
+  }
 
   if (!authLookupErr && existingByAuth) {
     triggerWelcomeEmailOnce(existingByAuth, authUser);
@@ -120,7 +137,7 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
   if (cleanEmail) {
     const { data: existingByEmail } = await supabase
       .from('hosts')
-      .select(selectCols)
+      .select(legacySelectCols)
       .eq('email', cleanEmail)
       .maybeSingle();
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Check, Copy, RefreshCw, ShieldCheck } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import SharpArrow from './SharpArrow';
@@ -19,6 +19,10 @@ import {
 } from '../data/ticketsStore';
 import { loadActiveUrgentRequests } from '../data/urgentRequestsStore';
 import { sendUnverifiedWhatsAppAlert } from '../data/emailStore';
+import {
+  checkWhatsAppVerificationStatus,
+  startWhatsAppVerification,
+} from '../data/whatsappVerifyStore';
 import { doesTicketMatchUrgentRequest } from '../utils/routeMatcher';
 import { formatTicketCount, getTicketPricing } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
@@ -334,9 +338,16 @@ function saveHostDraft(draft) {
 
 function isTicketPhoneVerified(ticketPhone, user) {
   const cleanTicketPhone = String(ticketPhone || '').trim();
-  const cleanUserPhone = String(user?.phone || '').trim();
+  if (!cleanTicketPhone || !user) return false;
+  if (
+    Array.isArray(user.verifiedPhones) &&
+    user.verifiedPhones.includes(cleanTicketPhone)
+  ) {
+    return true;
+  }
+  const cleanUserPhone = String(user.phone || '').trim();
   return (
-    Boolean(user?.whatsappVerified) &&
+    Boolean(user.whatsappVerified) &&
     Boolean(cleanUserPhone) &&
     cleanTicketPhone === cleanUserPhone
   );
@@ -346,12 +357,111 @@ function VerifySellerCard({
   phone,
   isVerified,
   hasDifferentVerifiedNumber = false,
+  currentUser,
   expanded,
   onToggle,
-  hintText,
+  onRequireAuth,
+  onVerified,
 }) {
   const cleanPhone = String(phone || '').trim();
+  const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [errorState, setErrorState] = useState(null);
+  const [challengeState, setChallengeState] = useState(null);
+
+  const challenge =
+    challengeState?.phone === cleanPhone ? challengeState.data : null;
+  const errorMsg =
+    errorState?.phone === cleanPhone ? errorState.message : '';
+
+  useEffect(() => {
+    if (!expanded || isVerified || !challenge?.code || !currentUser?.id) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const intervalId = setInterval(async () => {
+      const status = await checkWhatsAppVerificationStatus(cleanPhone);
+      if (!cancelled && status?.verified) {
+        onVerified?.(cleanPhone, status);
+      }
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
+  }, [expanded, isVerified, challenge?.code, currentUser?.id, cleanPhone, onVerified]);
+
   if (!/^[6-9]\d{9}$/.test(cleanPhone)) return null;
+
+  const handleActionClick = async () => {
+    if (!currentUser?.id) {
+      onRequireAuth?.();
+      return;
+    }
+
+    if (expanded && challenge) {
+      onToggle();
+      return;
+    }
+
+    setErrorState(null);
+    setLoading(true);
+    const res = await startWhatsAppVerification(cleanPhone);
+    setLoading(false);
+
+    if (res?.needsAuth) {
+      onRequireAuth?.();
+      return;
+    }
+
+    if (res?.alreadyVerified) {
+      onVerified?.(cleanPhone, res);
+      return;
+    }
+
+    if (!res?.ok) {
+      setErrorState({
+        phone: cleanPhone,
+        message: res?.error || 'Could not start verification right now.',
+      });
+      if (!expanded) onToggle();
+      return;
+    }
+
+    setChallengeState({ phone: cleanPhone, data: res });
+    if (!expanded) onToggle();
+  };
+
+  const handleManualCheck = async () => {
+    setChecking(true);
+    const status = await checkWhatsAppVerificationStatus(cleanPhone);
+    setChecking(false);
+    if (status?.verified) {
+      onVerified?.(cleanPhone, status);
+    } else {
+      setErrorState({
+        phone: cleanPhone,
+        message:
+          'Not received yet — make sure you tapped Send in WhatsApp from +91 ' +
+          cleanPhone +
+          '.',
+      });
+    }
+  };
+
+  const handleCopyCode = async () => {
+    if (!challenge?.messageText) return;
+    try {
+      await navigator.clipboard.writeText(challenge.messageText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   return (
     <div className={`verify-seller-card ${isVerified ? 'is-verified' : ''}`}>
@@ -371,7 +481,7 @@ function VerifySellerCard({
             <p className="verify-seller-sub">
               {isVerified
                 ? `+91 ${cleanPhone} is verified — seekers will see your trusted badge.`
-                : `verify +91 ${cleanPhone} via quick OTP so seekers trust your ticket faster.`}
+                : `confirm +91 ${cleanPhone} via WhatsApp in 1 tap so seekers trust your ticket faster.`}
             </p>
           </div>
         </div>
@@ -380,22 +490,73 @@ function VerifySellerCard({
           <button
             type="button"
             className="verify-seller-btn"
-            onClick={onToggle}
+            onClick={handleActionClick}
+            disabled={loading}
           >
-            {expanded ? 'hide' : 'verify number'}
+            {loading
+              ? 'starting...'
+              : expanded && challenge
+                ? 'hide'
+                : 'verify number'}
           </button>
         ) : null}
       </div>
 
       {expanded && !isVerified ? (
-        <p className="verify-seller-hint">{hintText}</p>
+        <div className="verify-wa-panel">
+          {challenge?.waLink ? (
+            <>
+              <div className="verify-wa-actions">
+                <a
+                  href={challenge.waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="verify-wa-open-btn"
+                >
+                  <span>verify on whatsapp</span>
+                  <SharpArrow className="verify-wa-arrow" />
+                </a>
+
+                <button
+                  type="button"
+                  className="verify-wa-code-btn"
+                  onClick={handleCopyCode}
+                  title="Copy verification message"
+                >
+                  <code>{challenge.messageText}</code>
+                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                </button>
+              </div>
+
+              <div className="verify-wa-status-bar">
+                <span className="verify-wa-waiting">
+                  tap Send in WhatsApp from <strong>+91 {cleanPhone}</strong> —
+                  updates automatically once received.
+                </span>
+                <button
+                  type="button"
+                  className="verify-wa-check-btn"
+                  onClick={handleManualCheck}
+                  disabled={checking}
+                >
+                  <RefreshCw size={12} className={checking ? 'is-spinning' : ''} />
+                  <span>{checking ? 'checking...' : 'check now'}</span>
+                </button>
+              </div>
+            </>
+          ) : null}
+
+          {errorMsg ? <p className="verify-seller-hint">{errorMsg}</p> : null}
+        </div>
       ) : null}
     </div>
   );
 }
 
 function TicketWhatsAppStatus({ ticket, currentUser, fullWidth = false }) {
-  const verified = isTicketPhoneVerified(ticket.phone, currentUser);
+  const verified =
+    ticket.whatsappVerified === true ||
+    isTicketPhoneVerified(ticket.phone, currentUser);
 
   return (
     <div className={fullWidth ? 'bp-detail-full' : undefined}>
@@ -496,6 +657,31 @@ function TicketHostScreen({
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (formError) setFormError('');
+  };
+
+  const handlePhoneVerified = (verifiedPhone, status) => {
+    setShowVerifyHint(false);
+    setVerifyingTicketId(null);
+    if (currentUser) {
+      const nextPhones = Array.isArray(status?.verifiedPhones)
+        ? status.verifiedPhones
+        : Array.from(
+            new Set([...(currentUser.verifiedPhones || []), verifiedPhone]),
+          );
+      onAuthenticated?.({
+        ...currentUser,
+        phone: verifiedPhone,
+        whatsappVerified: true,
+        verifiedPhones: nextPhones,
+      });
+    }
+    setTickets((prev) =>
+      prev.map((item) =>
+        String(item.phone || '').trim() === verifiedPhone
+          ? { ...item, whatsappVerified: true }
+          : item,
+      ),
+    );
   };
 
   const applyTrainMatch = (train) => {
@@ -733,6 +919,7 @@ function TicketHostScreen({
         isNegotiable: false,
         originalPriceOnly: false,
         phone: form.phone.trim(),
+        whatsappVerified: isTicketPhoneVerified(form.phone.trim(), activeUser),
         hostName: activeUser.name || 'Verified Traveler',
         notes: form.notes.trim(),
       });
@@ -1426,9 +1613,14 @@ function TicketHostScreen({
                   phone={form.phone}
                   isVerified={isPhoneAlreadyVerified}
                   hasDifferentVerifiedNumber={hasDifferentVerifiedNumber}
+                  currentUser={currentUser}
                   expanded={showVerifyHint}
                   onToggle={() => setShowVerifyHint((prev) => !prev)}
-                  hintText={`whatsapp OTP verification is rolling out next — you can still preview & publish your ticket now, and verify +91 ${form.phone.trim()} once OTP is enabled.`}
+                  onRequireAuth={() => {
+                    setAuthIntent('signin');
+                    setShowAuthModal(true);
+                  }}
+                  onVerified={handlePhoneVerified}
                 />
               ) : null}
 
@@ -1854,17 +2046,22 @@ function TicketHostScreen({
 
                       <VerifySellerCard
                         phone={ticket.phone}
-                        isVerified={isTicketPhoneVerified(
-                          ticket.phone,
-                          currentUser,
-                        )}
+                        isVerified={
+                          ticket.whatsappVerified === true ||
+                          isTicketPhoneVerified(ticket.phone, currentUser)
+                        }
+                        currentUser={currentUser}
                         expanded={verifyingTicketId === ticket.id}
                         onToggle={() =>
                           setVerifyingTicketId((prev) =>
                             prev === ticket.id ? null : ticket.id,
                           )
                         }
-                        hintText={`whatsapp OTP verification for +91 ${ticket.phone} is rolling out next — verify once and every ticket using this number stays verified automatically.`}
+                        onRequireAuth={() => {
+                          setAuthIntent('signin');
+                          setShowAuthModal(true);
+                        }}
+                        onVerified={handlePhoneVerified}
                       />
                     </div>
 

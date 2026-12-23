@@ -112,6 +112,7 @@ export async function addTicket(ticket) {
     is_negotiable: Boolean(ticket.isNegotiable),
     original_price_only: Boolean(ticket.originalPriceOnly),
     whatsapp_phone: ticket.phone,
+    whatsapp_verified: Boolean(ticket.whatsappVerified),
     host_name: ticket.hostName || 'Verified Traveler',
     notes: ticket.notes || '',
     availability: 'available',
