@@ -142,8 +142,8 @@ const MODE_LABELS = {
       'transfer prepaid or non-refundable hotel rooms, resorts, villas, Airbnbs, or camp stay bookings.',
     fromPlaceholder: 'e.g. Manali, Goa, Shimla, Delhi',
     toPlaceholder: 'e.g. Old Manali / Baga Beach / Mall Road',
-    classPlaceholder: 'e.g. Deluxe Room · 2 Nights (2 Guests)',
-    notesPlaceholder: 'e.g. check-out date, nights included, guest name transfer ready',
+    classPlaceholder: 'e.g. Deluxe Room · 2 Adults, 1 Child (2 Nights)',
+    notesPlaceholder: 'e.g. check-out date, max guests (adults/kids), guest name transfer ready',
     originalPricePlaceholder: 'e.g. 2800',
     pricePlaceholder: 'e.g. 1800',
     quickClasses: ['Standard Room', 'Deluxe Room', 'Suite', 'Private Villa', 'Homestay / Camp'],
@@ -2066,7 +2066,7 @@ function TicketHostScreen({
                   <button
                     type="button"
                     className="pill-action-btn"
-                    onClick={() => setActiveTab('my-tickets')}
+                    onClick={() => onTabChange?.('my-tickets', form.mode)}
                   >
                     view my tickets
                   </button>
