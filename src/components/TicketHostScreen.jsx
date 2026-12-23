@@ -79,8 +79,8 @@ const MODE_LABELS = {
     toLabel: 'to',
     serviceLabel: 'train name',
     servicePlaceholder: 'auto-filled from train number',
-    fromPlaceholder: 'search station (e.g. PGW, Jalandhar)',
-    toPlaceholder: 'search station (e.g. TATA, Asansol)',
+    fromPlaceholder: 'search station (e.g. NDLS, PGW)',
+    toPlaceholder: 'search station (e.g. MMCT, HWH)',
     classPlaceholder: 'e.g. 3A · Side Lower',
     notesPlaceholder: 'e.g. any extra details (berth preference, swap/alert note)',
     quickClasses: ['1A', '2A', '3A', '3E', 'SL', 'CC', '2S'],
@@ -93,9 +93,9 @@ const MODE_LABELS = {
     fromLabel: 'from',
     toLabel: 'to',
     serviceLabel: 'bus operator & coach',
-    servicePlaceholder: 'e.g. ZingBus Volvo AC Sleeper',
-    fromPlaceholder: 'e.g. Jalandhar',
-    toPlaceholder: 'e.g. New Delhi',
+    servicePlaceholder: 'e.g. ZingBus / Volvo AC Sleeper',
+    fromPlaceholder: 'e.g. Hyderabad, Jalandhar',
+    toPlaceholder: 'e.g. Bengaluru, New Delhi',
     classPlaceholder: 'e.g. AC Sleeper · L12',
     notesPlaceholder: 'e.g. any extra details (pickup landmark, luggage, m-ticket)',
     quickClasses: ['AC Sleeper', 'Non-AC Sleeper', 'Volvo', 'AC Seater', 'Semi-Sleeper'],
@@ -108,7 +108,7 @@ const MODE_LABELS = {
     fromLabel: 'pickup',
     toLabel: 'drop',
     serviceLabel: 'cab, carpool or tempo traveller',
-    servicePlaceholder: 'e.g. Maruti Dzire AC, Innova Group Trip, Own Car Carpool',
+    servicePlaceholder: 'e.g. Maruti Dzire AC, Innova / Carpool',
     serviceHelper:
       'list shared cabs, personal carpool seats, airport drops, or spare seats in group trips (suv / tempo traveller) anywhere across india.',
     fromPlaceholder: 'e.g. Delhi / Connaught Place',
@@ -125,13 +125,13 @@ const MODE_LABELS = {
     fromLabel: 'city / area',
     toLabel: 'theatre / mall / screen',
     serviceLabel: 'movie, fan show, screening or theatre show',
-    servicePlaceholder: 'e.g. Pushpa 2 Hindi 2D, FDFS Fan Show, IPL Theatre Screening',
+    servicePlaceholder: 'e.g. Pushpa 2 2D, FDFS Fan Show',
     serviceHelper:
       'list regular shows, FDFS / fan club shows, re-releases, live match screenings, theatre plays, or special cinema passes.',
-    fromPlaceholder: 'e.g. Jalandhar, Phagwara',
-    toPlaceholder: 'e.g. PVR Curo, MBD Neopolis, Auditorium',
+    fromPlaceholder: 'e.g. Hyderabad, Delhi, Bengaluru',
+    toPlaceholder: 'e.g. PVR, INOX, Cinepolis, Auditorium',
     classPlaceholder: 'e.g. Recliner · G12, G13',
-    notesPlaceholder: 'e.g. seat numbers (G12, G13), QR / BookMyShow M-ticket transfer ready',
+    notesPlaceholder: 'e.g. seat numbers, QR / M-ticket transfer ready',
     originalPricePlaceholder: 'e.g. 450',
     pricePlaceholder: 'e.g. 320',
     quickClasses: ['Classic', 'Prime', 'Recliner', 'IMAX', '4DX'],
@@ -144,13 +144,13 @@ const MODE_LABELS = {
     fromLabel: 'city / area',
     toLabel: 'venue / arena / hall',
     serviceLabel: 'event, concert, match, workshop, summit or live pass',
-    servicePlaceholder: 'e.g. Concert, IPL Match, Seminar, Tech Fest, Community Meet, Rally',
+    servicePlaceholder: 'e.g. Concert, IPL Match, Tech Fest, Meet',
     serviceHelper:
       'post any valid ticketed pass — concerts, sports matches, educational workshops, community meets, fests, or public summits.',
-    fromPlaceholder: 'e.g. Chandigarh, Delhi NCR, Jalandhar',
-    toPlaceholder: 'e.g. Sector 34 Ground / Mohali Stadium / Auditorium',
-    classPlaceholder: 'e.g. VIP Pass / Fan Pit / Delegate / East Stand',
-    notesPlaceholder: 'e.g. QR / wristband pickup, educational or community pass transfer',
+    fromPlaceholder: 'e.g. Chandigarh, Delhi NCR, Mumbai',
+    toPlaceholder: 'e.g. Stadium, Arena, Expo Hall',
+    classPlaceholder: 'e.g. VIP Pass, Fan Pit, Delegate',
+    notesPlaceholder: 'e.g. QR / wristband pickup, pass transfer info',
     quickClasses: ['General', 'VIP Pass', 'Fan Pit', 'Delegate Pass', 'Student Pass'],
   },
   hotel: {
@@ -161,13 +161,13 @@ const MODE_LABELS = {
     fromLabel: 'city / location',
     toLabel: 'property / area',
     serviceLabel: 'hotel, resort, villa or airbnb booking',
-    servicePlaceholder: 'e.g. OYO / Treebo Room, Goa Villa, Manali Resort, Airbnb',
+    servicePlaceholder: 'e.g. Treebo Room, Goa Villa, Airbnb',
     serviceHelper:
       'transfer prepaid or non-refundable hotel rooms, resorts, villas, Airbnbs, or camp stay bookings.',
     fromPlaceholder: 'e.g. Manali, Goa, Shimla, Delhi',
-    toPlaceholder: 'e.g. Old Manali / Baga Beach / Mall Road',
-    classPlaceholder: 'e.g. Deluxe Room · 2 Adults, 1 Child (2 Nights)',
-    notesPlaceholder: 'e.g. check-out date, max guests (adults/kids), guest name transfer ready',
+    toPlaceholder: 'e.g. Old Manali, Baga Beach, Mall Road',
+    classPlaceholder: 'e.g. Deluxe Room · 2 Adults (2 Nights)',
+    notesPlaceholder: 'e.g. check-out date, max guests, ID transfer',
     originalPricePlaceholder: 'e.g. 2800',
     pricePlaceholder: 'e.g. 1800',
     quickClasses: ['Standard Room', 'Deluxe Room', 'Suite', 'Private Villa', 'Homestay / Camp'],
@@ -180,13 +180,13 @@ const MODE_LABELS = {
     fromLabel: 'brand / platform',
     toLabel: 'valid where / online',
     serviceLabel: 'voucher, gift card, coupon, game code or deal pass',
-    servicePlaceholder: 'e.g. BookMyShow ₹500 Voucher, Zomato Gold, Google Play Redeem Code',
+    servicePlaceholder: 'e.g. Amazon ₹500, BookMyShow, Play Code',
     serviceHelper:
-      'post any unused gift card, BOGO movie/dining coupon, travel/lounge pass, park/deal pass, or official game redeem code (Google Play, Steam, BGMI/Free Fire top-up codes — no account/ID selling).',
-    fromPlaceholder: 'e.g. BookMyShow, Amazon Pay, Google Play, Zomato',
-    toPlaceholder: 'e.g. Pan-India Online, PVR / INOX, Chandigarh',
-    classPlaceholder: 'e.g. Gift Card / BOGO / Official Top-Up Code',
-    notesPlaceholder: 'e.g. expiry terms, minimum order value, instant code on WhatsApp',
+      'post unused gift cards, movie/dining coupons, lounge/deal passes, or official game redeem codes (no account/ID selling).',
+    fromPlaceholder: 'e.g. BookMyShow, Amazon, Google Play',
+    toPlaceholder: 'e.g. Pan-India Online, PVR / INOX',
+    classPlaceholder: 'e.g. Gift Card, BOGO, Redeem Code',
+    notesPlaceholder: 'e.g. expiry terms, min order, instant WhatsApp code',
     originalPricePlaceholder: 'e.g. 500',
     pricePlaceholder: 'e.g. 380',
     quickClasses: [
@@ -1620,7 +1620,7 @@ function TicketHostScreen({
                         value={form.trainNumber}
                         onChange={(e) => handleTrainNumberChange(e.target.value)}
                         onBlur={() => setTimeout(() => setTrainSuggestions([]), 160)}
-                        placeholder="e.g. 13006 or Seemanchal"
+                        placeholder="e.g. 12952 or Rajdhani"
                         autoComplete="off"
                       />
                       {trainSuggestions.length > 0 ? (
@@ -1797,7 +1797,7 @@ function TicketHostScreen({
                       className="field-input"
                       value={form.boardingPoint}
                       onChange={(e) => updateField('boardingPoint', e.target.value)}
-                      placeholder="e.g. Kashmere Gate ISBT / Miyapur"
+                      placeholder="e.g. Miyapur / Silk Board / PAP Chowk"
                     />
                   </div>
 
@@ -1811,7 +1811,7 @@ function TicketHostScreen({
                       className="field-input"
                       value={form.droppingPoint}
                       onChange={(e) => updateField('droppingPoint', e.target.value)}
-                      placeholder="e.g. Kashmere Gate ISBT"
+                      placeholder="e.g. Kashmere Gate ISBT / Majestic"
                     />
                   </div>
                 </div>

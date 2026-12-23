@@ -212,6 +212,14 @@
   border-color: #0a0a0a;
 }
 
+.ham-input::placeholder {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  font-size: 0.86rem;
+  color: #a1a1aa;
+  opacity: 1;
+}
+
 .ham-error {
   margin: 0;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
