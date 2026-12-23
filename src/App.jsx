@@ -42,11 +42,11 @@ function App() {
       if (!mounted || !hostProfile) return;
       setCurrentUser(hostProfile);
       const pendingScreen = consumePendingOAuthScreen();
-      if (pendingScreen === 'host') {
+      if (pendingScreen === 'host' || pendingScreen === 'seeker') {
         if (window.location.search || window.location.hash) {
           window.history.replaceState({}, '', '/');
         }
-        setScreen('host');
+        setScreen(pendingScreen);
       }
     };
 
@@ -100,6 +100,7 @@ function App() {
       ) : screen === 'seeker' ? (
         <TicketSeekerScreen
           currentUser={currentUser}
+          onAuthenticated={setCurrentUser}
           onSignOut={handleSignOut}
           onSwitchPath={() => setScreen('role')}
           onBackHome={() => setScreen('splash')}

@@ -580,6 +580,10 @@
   min-width: 0;
 }
 
+.st-detail-full {
+  grid-column: 1 / -1;
+}
+
 .st-val {
   min-width: 0;
   margin: 4px 0 0;
@@ -706,9 +710,9 @@
 .st-stub {
   padding: 14px 26px 20px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -716,9 +720,10 @@
   min-width: 0;
   flex: 1 1 180px;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 2px;
 }
 
 .st-phone-text {
@@ -731,6 +736,179 @@
   font-size: 0.86rem;
   font-weight: 500;
   color: #0a0a0a;
+}
+
+.st-stub-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.st-vote-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-vote-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.st-vote-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+}
+
+.st-vote-btn.is-like.is-active {
+  background-color: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.st-vote-btn.is-dislike:hover:not(:disabled) {
+  border-color: #ef233c;
+  color: #ef233c;
+}
+
+.st-vote-btn.is-dislike.is-active {
+  background-color: #fff5f6;
+  border-color: #ef233c;
+  color: #ef233c;
+}
+
+.st-vote-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.st-dislike-drawer {
+  padding: 14px 26px 18px;
+  border-top: 1px dashed #e4e4e7;
+  background-color: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-dislike-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.st-dislike-title {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0a0a0a;
+}
+
+.st-dislike-cancel {
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #71717a;
+  cursor: pointer;
+}
+
+.st-dislike-cancel:hover {
+  color: #0a0a0a;
+}
+
+.st-reason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.st-reason-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d8;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.st-reason-chip.is-selected {
+  background-color: #ef233c;
+  border-color: #ef233c;
+  color: #ffffff;
+}
+
+.st-dislike-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-dislike-note {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d8;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+}
+
+.st-dislike-note:focus {
+  outline: none;
+  border-color: #0a0a0a;
+}
+
+.st-dislike-submit {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.st-dislike-submit:hover:not(:disabled) {
+  background-color: #ef233c;
+  border-color: #ef233c;
+}
+
+.st-dislike-error {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #ef233c;
 }
 
 .st-wa-cta {
@@ -1078,6 +1256,30 @@
 
   .st-phone-text {
     font-size: 0.8rem;
+  }
+
+  .st-stub-actions {
+    width: 100%;
+    align-items: flex-end;
+  }
+
+  .st-host-meta {
+    padding-top: 0;
+  }
+
+  .st-vote-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
+
+  .st-dislike-drawer {
+    padding: 12px 16px 16px;
+  }
+
+  .st-dislike-foot {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .st-wa-cta {

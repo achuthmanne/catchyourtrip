@@ -84,7 +84,7 @@ function HostAuthModal({
     setSuccessNote('');
     setGoogleLoading(true);
     onBeforeGoogleRedirect?.();
-    const result = await signInWithGoogle('host');
+    const result = await signInWithGoogle(intent === 'vote' ? 'seeker' : 'host');
     if (!result.ok) {
       setError(result.error);
       setGoogleLoading(false);
@@ -206,6 +206,10 @@ function HostAuthModal({
               <>
                 one step to <span className="ham-accent">publish</span>
               </>
+            ) : intent === 'vote' ? (
+              <>
+                sign in to <span className="ham-accent">rate tickets</span>
+              </>
             ) : (
               <>
                 sign in to <span className="ham-accent">your account</span>
@@ -219,7 +223,9 @@ function HostAuthModal({
                 ? 'enter your email and we will send you a secure reset link.'
                 : intent === 'publish'
                   ? 'create an account or continue with google so seekers can trust your listing.'
-                  : 'access and manage your posted tickets anytime.'}
+                  : intent === 'vote'
+                    ? 'sign in with 1 click so each account votes once and keeps listings genuine.'
+                    : 'access and manage your posted tickets anytime.'}
           </p>
         </div>
 

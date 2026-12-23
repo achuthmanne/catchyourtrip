@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import AppNavbar from './AppNavbar';
+import HostAuthModal from './HostAuthModal';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
+import DiscountBadge from './DiscountBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import { loadActivePublicTickets } from '../data/ticketsStore';
+import {
+  DISLIKE_REASONS,
+  loadMyTicketVotes,
+  removeTicketVote,
+  submitTicketVote,
+} from '../data/votesStore';
 import { evaluateTicketMatch } from '../utils/routeMatcher';
 import { searchStations } from '../utils/railwayLookup';
 import { formatTicketCount, getTicketPricing } from '../utils/pricing';
@@ -148,7 +157,13 @@ function SeekerFareSummary({ ticket }) {
   );
 }
 
-function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }) {
+function TicketSeekerScreen({
+  currentUser,
+  onAuthenticated,
+  onSignOut,
+  onSwitchPath,
+  onBackHome,
+}) {
   const [modeFilter, setModeFilter] = useState('train');
   const [fromQuery, setFromQuery] = useState('');
   const [toQuery, setToQuery] = useState('');
@@ -157,6 +172,21 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
   const [toSuggestions, setToSuggestions] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [userVotes, setUserVotes] = useState({});
+  const [loadedVoteUserId, setLoadedVoteUserId] = useState('');
+  const [dislikeTargetId, setDislikeTargetId] = useState('');
+  const [dislikeReason, setDislikeReason] = useState('');
+  const [dislikeNote, setDislikeNote] = useState('');
+  const [voteError, setVoteError] = useState('');
+  const [votingTicketId, setVotingTicketId] = useState('');
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [pendingVote, setPendingVote] = useState(null);
+
+  const authUserId = currentUser?.authUserId || '';
+  const effectiveUserVotes = useMemo(
+    () => (authUserId && loadedVoteUserId === authUserId ? userVotes : {}),
+    [authUserId, loadedVoteUserId, userVotes],
+  );
 
   const todayIso = getTodayIsoDate();
   const modeMeta = MODE_SEARCH_META[modeFilter];
@@ -179,6 +209,192 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!authUserId) return undefined;
+
+    loadMyTicketVotes(authUserId).then((voteMap) => {
+      if (!cancelled) {
+        setUserVotes(voteMap);
+        setLoadedVoteUserId(authUserId);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authUserId]);
+
+  const applyLikeToggle = async (ticketId, voterAuthId) => {
+    const prevVote = effectiveUserVotes[ticketId]?.voteType || null;
+    setVotingTicketId(ticketId);
+    setVoteError('');
+
+    if (prevVote === 'like') {
+      const res = await removeTicketVote({ ticketId, authUserId: voterAuthId });
+      setVotingTicketId('');
+      if (!res.ok) return;
+
+      setUserVotes((prev) => {
+        const next = { ...prev };
+        delete next[ticketId];
+        return next;
+      });
+      setTickets((prev) =>
+        prev.map((item) =>
+          item.id === ticketId
+            ? { ...item, likesCount: Math.max(0, (item.likesCount || 0) - 1) }
+            : item,
+        ),
+      );
+      return;
+    }
+
+    const res = await submitTicketVote({
+      ticketId,
+      authUserId: voterAuthId,
+      voteType: 'like',
+    });
+    setVotingTicketId('');
+    if (!res.ok) {
+      setVoteError(res.error || 'could not save your vote.');
+      return;
+    }
+
+    if (dislikeTargetId === ticketId) {
+      setDislikeTargetId('');
+      setDislikeReason('');
+      setDislikeNote('');
+    }
+
+    setUserVotes((prev) => ({
+      ...prev,
+      [ticketId]: { voteType: 'like', reason: '' },
+    }));
+    setTickets((prev) =>
+      prev.map((item) => {
+        if (item.id !== ticketId) return item;
+        return {
+          ...item,
+          likesCount: (item.likesCount || 0) + 1,
+          dislikesCount:
+            prevVote === 'dislike'
+              ? Math.max(0, (item.dislikesCount || 0) - 1)
+              : item.dislikesCount || 0,
+        };
+      }),
+    );
+  };
+
+  const handleLikeClick = (ticket) => {
+    if (!authUserId) {
+      setPendingVote({ ticketId: ticket.id, voteType: 'like' });
+      setShowAuthModal(true);
+      return;
+    }
+    applyLikeToggle(ticket.id, authUserId);
+  };
+
+  const handleDislikeClick = async (ticket) => {
+    if (!authUserId) {
+      setPendingVote({ ticketId: ticket.id, voteType: 'dislike' });
+      setShowAuthModal(true);
+      return;
+    }
+
+    const prevVote = effectiveUserVotes[ticket.id]?.voteType || null;
+    if (prevVote === 'dislike') {
+      setVotingTicketId(ticket.id);
+      const res = await removeTicketVote({
+        ticketId: ticket.id,
+        authUserId,
+      });
+      setVotingTicketId('');
+      if (!res.ok) return;
+
+      setUserVotes((prev) => {
+        const next = { ...prev };
+        delete next[ticket.id];
+        return next;
+      });
+      setTickets((prev) =>
+        prev.map((item) =>
+          item.id === ticket.id
+            ? {
+                ...item,
+                dislikesCount: Math.max(0, (item.dislikesCount || 0) - 1),
+              }
+            : item,
+        ),
+      );
+      return;
+    }
+
+    if (dislikeTargetId === ticket.id) {
+      setDislikeTargetId('');
+      setDislikeReason('');
+      setDislikeNote('');
+      setVoteError('');
+      return;
+    }
+
+    setDislikeTargetId(ticket.id);
+    setDislikeReason('');
+    setDislikeNote('');
+    setVoteError('');
+  };
+
+  const handleSubmitDislike = async (ticket) => {
+    if (!authUserId) {
+      setPendingVote({ ticketId: ticket.id, voteType: 'dislike' });
+      setShowAuthModal(true);
+      return;
+    }
+    if (!dislikeReason) {
+      setVoteError('please choose a reason before submitting.');
+      return;
+    }
+
+    const prevVote = effectiveUserVotes[ticket.id]?.voteType || null;
+    setVotingTicketId(ticket.id);
+    setVoteError('');
+
+    const res = await submitTicketVote({
+      ticketId: ticket.id,
+      authUserId,
+      voteType: 'dislike',
+      reason: dislikeReason,
+      note: dislikeNote,
+    });
+    setVotingTicketId('');
+
+    if (!res.ok) {
+      setVoteError(res.error || 'could not submit feedback.');
+      return;
+    }
+
+    setUserVotes((prev) => ({
+      ...prev,
+      [ticket.id]: { voteType: 'dislike', reason: dislikeReason },
+    }));
+    setTickets((prev) =>
+      prev.map((item) => {
+        if (item.id !== ticket.id) return item;
+        return {
+          ...item,
+          dislikesCount: (item.dislikesCount || 0) + 1,
+          likesCount:
+            prevVote === 'like'
+              ? Math.max(0, (item.likesCount || 0) - 1)
+              : item.likesCount || 0,
+        };
+      }),
+    );
+    setDislikeTargetId('');
+    setDislikeReason('');
+    setDislikeNote('');
+  };
 
   const handleStationInput = async (field, value) => {
     if (field === 'from') {
@@ -496,10 +712,10 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                           <div className="seeker-card-pills">
                             <span className="st-mode-pill">{ticket.mode}</span>
                             {ticketPricing.hasDiscount ? (
-                              <span className="st-discount-pill">
-                                save ₹{ticketPricing.savings} (
-                                {ticketPricing.discountPercent}% off)
-                              </span>
+                              <DiscountBadge
+                                savings={ticketPricing.savings}
+                                discountPercent={ticketPricing.discountPercent}
+                              />
                             ) : null}
                             {formatSeatPrefBadge(ticket.seatPreference) ? (
                               <span className="st-pref-pill">
@@ -557,24 +773,28 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                             </p>
                           </div>
                           {ticket.mode === 'train' ? (
-                            <>
-                              <div>
-                                <span className="st-label">ticket status</span>
-                                <p className="st-val">{ticket.status}</p>
-                              </div>
-                              <div>
-                                <span className="st-label">tickets available</span>
-                                <p className="st-val">
-                                  {formatTicketCount(ticketPricing.ticketCount)}
-                                </p>
-                              </div>
-                            </>
+                            <div>
+                              <span className="st-label">ticket status</span>
+                              <p className="st-val">{ticket.status}</p>
+                            </div>
                           ) : null}
+                          <div>
+                            <span className="st-label">tickets available</span>
+                            <p className="st-val">
+                              {formatTicketCount(ticketPricing.ticketCount)}
+                            </p>
+                          </div>
                           <div>
                             <span className="st-label">class & seat</span>
                             <p className="st-val">{ticket.seatClass}</p>
                           </div>
-                          <div>
+                          <div
+                            className={
+                              ticket.mode === 'train'
+                                ? undefined
+                                : 'st-detail-full'
+                            }
+                          >
                             <span className="st-label">fare (per ticket)</span>
                             <SeekerFareSummary ticket={ticket} />
                           </div>
@@ -599,23 +819,127 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
                           >
                             hosted by {ticket.hostName || 'Verified Traveler'}
                           </span>
-                          {ticket.whatsappVerified === true ? (
+                          {ticket.whatsappVerified !== false ? (
                             <VerifiedSellerBadge variant="stamp" />
                           ) : null}
                         </div>
-                        <a
-                          href={buildWhatsAppHref(ticket)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="st-wa-cta"
-                        >
-                          <span>message on whatsapp</span>
-                          <span className="st-wa-circle" aria-hidden="true">
-                            <SharpArrow className="st-wa-arrow st-wa-arrow-primary" />
-                            <SharpArrow className="st-wa-arrow st-wa-arrow-secondary" />
-                          </span>
-                        </a>
+                        <div className="st-stub-actions">
+                          <a
+                            href={buildWhatsAppHref(ticket)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="st-wa-cta"
+                          >
+                            <span>message on whatsapp</span>
+                            <span className="st-wa-circle" aria-hidden="true">
+                              <SharpArrow className="st-wa-arrow st-wa-arrow-primary" />
+                              <SharpArrow className="st-wa-arrow st-wa-arrow-secondary" />
+                            </span>
+                          </a>
+
+                          <div className="st-vote-group" role="group" aria-label="Rate this listing">
+                            <button
+                              type="button"
+                              disabled={votingTicketId === ticket.id}
+                              className={`st-vote-btn is-like ${
+                                effectiveUserVotes[ticket.id]?.voteType === 'like'
+                                  ? 'is-active'
+                                  : ''
+                              }`}
+                              onClick={() => handleLikeClick(ticket)}
+                              aria-pressed={
+                                effectiveUserVotes[ticket.id]?.voteType === 'like'
+                              }
+                              title="Helpful / genuine listing"
+                            >
+                              <ThumbsUp size={13} strokeWidth={2.2} />
+                              <span>{ticket.likesCount || 0}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={votingTicketId === ticket.id}
+                              className={`st-vote-btn is-dislike ${
+                                effectiveUserVotes[ticket.id]?.voteType === 'dislike'
+                                  ? 'is-active'
+                                  : ''
+                              }`}
+                              onClick={() => handleDislikeClick(ticket)}
+                              aria-pressed={
+                                effectiveUserVotes[ticket.id]?.voteType === 'dislike'
+                              }
+                              title="Report an issue with this listing"
+                            >
+                              <ThumbsDown size={13} strokeWidth={2.2} />
+                              <span>{ticket.dislikesCount || 0}</span>
+                            </button>
+                          </div>
+                        </div>
                       </div>
+
+                      {dislikeTargetId === ticket.id ? (
+                        <div className="st-dislike-drawer" role="region" aria-label="Dislike reason">
+                          <div className="st-dislike-head">
+                            <span className="st-dislike-title">
+                              why are you disliking this listing?
+                            </span>
+                            <button
+                              type="button"
+                              className="st-dislike-cancel"
+                              onClick={() => {
+                                setDislikeTargetId('');
+                                setDislikeReason('');
+                                setDislikeNote('');
+                                setVoteError('');
+                              }}
+                            >
+                              cancel
+                            </button>
+                          </div>
+
+                          <div className="st-reason-chips">
+                            {DISLIKE_REASONS.map((opt) => (
+                              <button
+                                key={opt.key}
+                                type="button"
+                                className={`st-reason-chip ${
+                                  dislikeReason === opt.key ? 'is-selected' : ''
+                                }`}
+                                onClick={() => {
+                                  setDislikeReason(opt.key);
+                                  if (voteError) setVoteError('');
+                                }}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="st-dislike-foot">
+                            <input
+                              type="text"
+                              maxLength={140}
+                              className="st-dislike-note"
+                              value={dislikeNote}
+                              onChange={(e) => setDislikeNote(e.target.value)}
+                              placeholder="optional note (e.g. asked advance, wrong date)..."
+                            />
+                            <button
+                              type="button"
+                              className="st-dislike-submit"
+                              disabled={votingTicketId === ticket.id}
+                              onClick={() => handleSubmitDislike(ticket)}
+                            >
+                              {votingTicketId === ticket.id
+                                ? 'saving...'
+                                : 'submit'}
+                            </button>
+                          </div>
+
+                          {voteError ? (
+                            <p className="st-dislike-error">{voteError}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </article>
                     );
                   })}
@@ -624,6 +948,31 @@ function TicketSeekerScreen({ currentUser, onSignOut, onSwitchPath, onBackHome }
             </section>
           </div>
       </main>
+
+      <HostAuthModal
+        open={showAuthModal}
+        intent="vote"
+        onClose={() => {
+          setShowAuthModal(false);
+          setPendingVote(null);
+        }}
+        onAuthenticated={(user) => {
+          onAuthenticated?.(user);
+          setShowAuthModal(false);
+          const nextAuthId = user?.authUserId || '';
+          if (pendingVote && nextAuthId) {
+            if (pendingVote.voteType === 'like') {
+              applyLikeToggle(pendingVote.ticketId, nextAuthId);
+            } else {
+              setDislikeTargetId(pendingVote.ticketId);
+              setDislikeReason('');
+              setDislikeNote('');
+              setVoteError('');
+            }
+          }
+          setPendingVote(null);
+        }}
+      />
     </div>
   );
 }

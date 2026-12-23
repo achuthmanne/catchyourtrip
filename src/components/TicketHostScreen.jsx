@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Check, Copy, RefreshCw, ShieldCheck, ThumbsDown, ThumbsUp } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
+import DiscountBadge from './DiscountBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import {
   fetchTrainRouteStops,
@@ -246,7 +247,7 @@ function TicketTopBadges({ ticket, currentUser }) {
   const { hasDiscount, savings, discountPercent } = getTicketPricing(ticket);
   const seatPref = formatSeatPrefBadge(ticket.seatPreference);
   const isVerified =
-    ticket.whatsappVerified === true ||
+    ticket.whatsappVerified !== false ||
     isTicketPhoneVerified(ticket.phone, currentUser);
 
   return (
@@ -254,9 +255,10 @@ function TicketTopBadges({ ticket, currentUser }) {
       <span className="bp-mode-pill">{ticket.mode}</span>
       {isVerified ? <VerifiedSellerBadge variant="stamp" /> : null}
       {hasDiscount ? (
-        <span className="bp-discount-pill">
-          save ₹{savings} ({discountPercent}% off)
-        </span>
+        <DiscountBadge
+          savings={savings}
+          discountPercent={discountPercent}
+        />
       ) : null}
       {seatPref ? <span className="bp-pref-pill">{seatPref}</span> : null}
     </div>
@@ -1923,7 +1925,20 @@ function TicketHostScreen({
                         </p>
                       </div>
                     </>
-                  ) : null}
+                  ) : (
+                    <>
+                      <div>
+                        <span className="bp-label">tickets available</span>
+                        <p className="bp-val">
+                          {formatTicketCount(publishedTicket.ticketCount)}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="bp-label">whatsapp</span>
+                        <p className="bp-val">+91 {publishedTicket.phone}</p>
+                      </div>
+                    </>
+                  )}
                   <div>
                     <span className="bp-label">class & seat</span>
                     <p className="bp-val">{publishedTicket.seatClass}</p>
@@ -1932,6 +1947,12 @@ function TicketHostScreen({
                     <span className="bp-label">fare (per ticket)</span>
                     <HostFareSummary ticket={publishedTicket} />
                   </div>
+                  {publishedTicket.mode === 'train' ? (
+                    <div className="bp-detail-full">
+                      <span className="bp-label">whatsapp</span>
+                      <p className="bp-val">+91 {publishedTicket.phone}</p>
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
@@ -2143,6 +2164,22 @@ function TicketHostScreen({
                         }}
                         onVerified={handlePhoneVerified}
                       />
+
+                      {(ticket.likesCount || 0) > 0 ||
+                      (ticket.dislikesCount || 0) > 0 ? (
+                        <div className="bp-vote-summary">
+                          <span className="bp-vote-pill is-like">
+                            <ThumbsUp size={12} strokeWidth={2.2} />
+                            <span>{ticket.likesCount || 0} helpful</span>
+                          </span>
+                          {(ticket.dislikesCount || 0) > 0 ? (
+                            <span className="bp-vote-pill is-dislike">
+                              <ThumbsDown size={12} strokeWidth={2.2} />
+                              <span>{ticket.dislikesCount} flagged</span>
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </div>
 
                     <div className="bp-tear-row" aria-hidden="true">
