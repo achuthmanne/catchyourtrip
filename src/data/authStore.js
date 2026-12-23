@@ -68,8 +68,15 @@ function mapHostRowToUser(row, authUser = null) {
 }
 
 export async function signInWithGoogle(returnScreen = 'host') {
+  const targetReturn =
+    typeof window !== 'undefined' &&
+    window.location.pathname &&
+    window.location.pathname !== '/'
+      ? window.location.pathname
+      : returnScreen;
+
   try {
-    sessionStorage.setItem(OAUTH_RETURN_KEY, returnScreen);
+    sessionStorage.setItem(OAUTH_RETURN_KEY, targetReturn);
   } catch {
     // Ignore storage errors
   }
@@ -229,11 +236,17 @@ export async function signUpWithEmailPassword({
 }) {
   const cleanName = name.trim();
   const cleanEmail = email.trim().toLowerCase();
+  const targetReturn =
+    typeof window !== 'undefined' &&
+    window.location.pathname &&
+    window.location.pathname !== '/'
+      ? window.location.pathname
+      : returnScreen;
 
   try {
     localStorage.setItem(
       EMAIL_CONFIRM_RETURN_KEY,
-      JSON.stringify({ screen: returnScreen, ts: Date.now() }),
+      JSON.stringify({ screen: targetReturn, ts: Date.now() }),
     );
   } catch {
     // Ignore storage access errors

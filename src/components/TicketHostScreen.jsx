@@ -42,6 +42,7 @@ import {
   getTicketPricing,
   getUnitLabel,
 } from '../utils/pricing';
+import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
 import { formatDisplayTime } from '../utils/timeFormat';
 import {
   getActiveTrainTicketCount,
@@ -192,6 +193,7 @@ function buildWhatsAppShareText(ticket) {
     priceLine,
     ticket.notes ? `Notes: ${ticket.notes}` : null,
     ticket.phone ? `WhatsApp: +91 ${ticket.phone}` : null,
+    ticket.id ? `Link: ${buildTicketAbsoluteUrl(ticket)}` : null,
     '',
     'Shared via catch your ticket',
   ]
@@ -199,9 +201,9 @@ function buildWhatsAppShareText(ticket) {
     .join('\n');
 }
 
-function createInitialForm(currentUser) {
+function createInitialForm(currentUser, initialMode = 'train') {
   return {
-    mode: 'train',
+    mode: initialMode || 'train',
     trainNumber: '',
     serviceName: '',
     from: '',
@@ -611,24 +613,31 @@ function TicketWhatsAppStatus({ ticket, currentUser, fullWidth = false }) {
 
 function TicketHostScreen({
   currentUser,
-  initialTab = 'host',
+  activeTab = 'host',
+  initialMode = 'train',
+  onTabChange,
+  onModeChange,
   onAuthenticated,
   onSignOut,
   onSwitchPath,
   onBackHome,
 }) {
   const [initialDraft] = useState(() => loadSavedHostDraft());
-  const [activeTab, setActiveTab] = useState(() =>
-    initialTab === 'my-tickets' ? 'my-tickets' : 'host',
-  );
+  const [syncedInitialMode, setSyncedInitialMode] = useState(initialMode);
   const [viewStep, setViewStep] = useState(() =>
     initialDraft?.viewStep === 'preview' ? 'preview' : 'form',
   );
   const [form, setForm] = useState(() =>
     initialDraft?.form
-      ? { ...createInitialForm(currentUser), ...initialDraft.form }
-      : createInitialForm(currentUser),
+      ? { ...createInitialForm(currentUser, initialMode), ...initialDraft.form }
+      : createInitialForm(currentUser, initialMode),
   );
+  if (syncedInitialMode !== initialMode) {
+    setSyncedInitialMode(initialMode);
+    if (form.mode !== initialMode) {
+      setForm((prev) => ({ ...prev, mode: initialMode }));
+    }
+  }
   const [formRouteStops, setFormRouteStops] = useState(() =>
     Array.isArray(initialDraft?.formRouteStops)
       ? initialDraft.formRouteStops
@@ -1016,7 +1025,7 @@ function TicketHostScreen({
   };
 
   const handleResetToNew = () => {
-    setForm(createInitialForm(currentUser));
+    setForm(createInitialForm(currentUser, form.mode));
     setFormRouteStops([]);
     setFormError('');
     setPublishedTicket(null);
@@ -1140,7 +1149,7 @@ function TicketHostScreen({
       <AppNavbar
         activeTab={activeTab}
         onTabChange={(tab) => {
-          setActiveTab(tab);
+          onTabChange?.(tab, form.mode);
           if (tab === 'host' && viewStep === 'published') {
             handleResetToNew();
           }
@@ -1187,6 +1196,7 @@ function TicketHostScreen({
                       aria-selected={form.mode === modeKey}
                       className={`mode-tab ${form.mode === modeKey ? 'is-active' : ''}`}
                       onClick={() => {
+                        onModeChange?.(modeKey);
                         setFormRouteStops([]);
                         setTrainSuggestions([]);
                         setFromSuggestions([]);
@@ -1582,7 +1592,7 @@ function TicketHostScreen({
                       <button
                         type="button"
                         className="field-helper-link"
-                        onClick={() => setActiveTab('my-tickets')}
+                        onClick={() => onTabChange?.('my-tickets', form.mode)}
                       >
                         my tickets
                       </button>{' '}
@@ -2084,7 +2094,7 @@ function TicketHostScreen({
                   type="button"
                   className="pill-action-btn"
                   onClick={() => {
-                    setActiveTab('host');
+                    onTabChange?.('host', form.mode);
                     setViewStep('form');
                   }}
                 >

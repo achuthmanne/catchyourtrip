@@ -63,6 +63,25 @@ export async function loadActivePublicTickets() {
   return data.map(mapRowToTicket);
 }
 
+export async function loadPublicTicketById(ticketId) {
+  const cleanId = String(ticketId || '').trim();
+  if (!cleanId) return null;
+  const today = getTodayIsoDate();
+
+  const { data, error } = await supabase
+    .from('active_tickets')
+    .select('*')
+    .eq('id', cleanId)
+    .gte('journey_date', today)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  return mapRowToTicket(data);
+}
+
 export async function loadHostTickets(hostId) {
   if (!hostId) return [];
   const today = getTodayIsoDate();
@@ -150,6 +169,7 @@ export async function addTicket(ticket) {
     .single();
 
   if (error || !data) {
+    console.error('[addTicket] Supabase insert failed:', error);
     const errText = String(error?.message || '');
     if (errText.includes('TRAIN_DUPLICATE_LISTING')) {
       return {
@@ -165,7 +185,26 @@ export async function addTicket(ticket) {
           'account limit reached — max 3 active train tickets allowed per account.',
       };
     }
-    return { ok: false, error: 'could not publish ticket — please try again.' };
+    if (errText.includes('mode_check')) {
+      return {
+        ok: false,
+        error:
+          'this category is not enabled in the database yet — run supabase/setup_all_modes.sql in Supabase SQL Editor.',
+      };
+    }
+    if (errText.includes('row-level security') || errText.includes('foreign key')) {
+      return {
+        ok: false,
+        error:
+          'account session needs refresh — please sign out and sign in again, then publish.',
+      };
+    }
+    return {
+      ok: false,
+      error: errText
+        ? `could not publish ticket: ${errText}`
+        : 'could not publish ticket — please try again.',
+    };
   }
 
   return { ok: true, ticket: mapRowToTicket(data) };

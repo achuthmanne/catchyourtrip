@@ -1,0 +1,124 @@
+import {
+  SITE_ORIGIN,
+  buildTicketPath,
+  escapeXml,
+  extractTicketIdFromSlug,
+} from '../src/utils/ticketSlug.js';
+import { fetchSingleLiveTicketForSeo } from '../src/utils/seoSupabase.js';
+
+function formatHumanDate(dateStr) {
+  if (!dateStr) return '';
+  const parsed = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function getUnit(mode) {
+  return mode === 'cab' ? 'seat' : 'ticket';
+}
+
+export default async function handler(req, res) {
+  const rawSlug = Array.isArray(req.query?.slug)
+    ? req.query.slug[0]
+    : req.query?.slug || '';
+  const ticketId = extractTicketIdFromSlug(rawSlug);
+  const ticket = await fetchSingleLiveTicketForSeo(ticketId).catch(() => null);
+
+  if (!ticket) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(404).send(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ticket Unavailable — catch your ticket</title>
+    <meta name="description" content="This spare ticket listing has expired or was taken. Browse live train, bus, cab, movie, event, and hotel tickets on catch your ticket." />
+  </head>
+  <body>
+    <main>
+      <h1>Ticket no longer available</h1>
+      <p>This listing has expired or was taken. <a href="${SITE_ORIGIN}/seeker">Browse available tickets</a>.</p>
+    </main>
+  </body>
+</html>`);
+  }
+
+  const unit = getUnit(ticket.mode);
+  const qty = Math.max(1, Number(ticket.ticket_count) || 1);
+  const qtyText = qty === 1 ? `1 ${unit}` : `${qty} ${unit}s`;
+  const humanDate = formatHumanDate(ticket.journey_date);
+  const canonicalUrl = `${SITE_ORIGIN}${buildTicketPath(ticket)}`;
+  const priceText = ticket.price ? `₹${ticket.price}/${unit}` : '';
+  const modeLabel = ticket.mode ? ticket.mode.toUpperCase() : 'TICKET';
+
+  const title = `${ticket.service_name} · ${ticket.origin} to ${ticket.destination} (${humanDate}) ${priceText ? `— ${priceText} ` : ''}| catch your ticket`;
+  const description = `${qtyText} available (${modeLabel}) from ${ticket.origin} to ${ticket.destination} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}. Seat/Type: ${ticket.seat_class || 'Standard'}. Connect directly on WhatsApp via catch your ticket.`;
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${ticket.service_name} (${ticket.origin} to ${ticket.destination})`,
+    description,
+    category: ticket.mode,
+    url: canonicalUrl,
+    offers: {
+      '@type': 'Offer',
+      url: canonicalUrl,
+      priceCurrency: 'INR',
+      price: Number(ticket.price) || 0,
+      availability: 'https://schema.org/InStock',
+      validThrough: ticket.journey_date,
+    },
+  };
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeXml(title)}</title>
+    <meta name="description" content="${escapeXml(description)}" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="${escapeXml(canonicalUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="catch your ticket" />
+    <meta property="og:title" content="${escapeXml(title)}" />
+    <meta property="og:description" content="${escapeXml(description)}" />
+    <meta property="og:url" content="${escapeXml(canonicalUrl)}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="${escapeXml(title)}" />
+    <meta name="twitter:description" content="${escapeXml(description)}" />
+    <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
+  </head>
+  <body>
+    <main>
+      <p><a href="${SITE_ORIGIN}/seeker/${escapeXml(ticket.mode)}">Browse all ${escapeXml(ticket.mode)} listings</a></p>
+      <h1>${escapeXml(ticket.service_name)}</h1>
+      <p>${escapeXml(ticket.origin)} to ${escapeXml(ticket.destination)}</p>
+      <ul>
+        <li>Category: ${escapeXml(ticket.mode)}</li>
+        <li>Date: ${escapeXml(humanDate)}</li>
+        ${ticket.departure_time ? `<li>Time: ${escapeXml(ticket.departure_time)}</li>` : ''}
+        <li>Available: ${escapeXml(qtyText)}</li>
+        <li>Type / Seat: ${escapeXml(ticket.seat_class || 'Standard')}</li>
+        ${priceText ? `<li>Fare: ${escapeXml(priceText)}</li>` : ''}
+        ${ticket.whatsapp_verified ? '<li>Seller WhatsApp Verified</li>' : ''}
+      </ul>
+      ${ticket.notes ? `<p>Notes: ${escapeXml(ticket.notes)}</p>` : ''}
+      <p><a href="${escapeXml(canonicalUrl)}">Open listing &amp; message seller on WhatsApp</a></p>
+    </main>
+  </body>
+</html>`;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    'public, s-maxage=300, stale-while-revalidate=600',
+  );
+  return res.status(200).send(html);
+}

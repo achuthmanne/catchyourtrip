@@ -503,6 +503,17 @@
   word-break: break-word;
 }
 
+.st-service-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.st-service-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
 .st-route-box {
   display: flex;
   align-items: center;

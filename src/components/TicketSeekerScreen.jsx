@@ -25,6 +25,12 @@ import {
   getUnitLabel,
 } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
+import {
+  buildSeekerWhatsAppHref,
+  formatDisplayDate,
+  formatSeatPrefBadge,
+} from '../utils/whatsappLinks';
+import { buildTicketPath } from '../utils/ticketSlug';
 import './TicketSeekerScreen.css';
 
 const SEEKER_FILTER_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
@@ -82,67 +88,6 @@ function getTodayIsoDate() {
   return `${y}-${m}-${d}`;
 }
 
-function formatDisplayDate(dateStr) {
-  if (!dateStr) return '—';
-  const parsed = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return dateStr;
-  return parsed.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function formatSeatPrefBadge(pref) {
-  if (pref === 'female') return 'female seat only';
-  if (pref === 'male') return 'male seat only';
-  return '';
-}
-
-function buildWhatsAppHref(ticket) {
-  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
-  const pricing = getTicketPricing(ticket);
-  const unitLabel = getUnitLabel(ticket.mode);
-  const routeLabels = getRouteCardLabels(ticket.mode);
-  const fromCap =
-    routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
-  const toCap =
-    routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
-  const text = [
-    `Hi ${ticket.hostName || ''}!`,
-    `I saw your ${ticket.mode} ${unitLabel} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) on catch your ticket:`,
-    `${ticket.serviceName}`,
-    ticket.boardingPoint
-      ? `${fromCap}: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
-      : `${fromCap}: ${ticket.from}`,
-    ticket.droppingPoint
-      ? `${toCap}: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
-      : `${toCap}: ${ticket.to}`,
-    `Date: ${formatDisplayDate(ticket.date)}`,
-    ticket.departureTime
-      ? `Time: ${formatDisplayTime(ticket.departureTime)}`
-      : null,
-    ticket.seatClass
-      ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class/Seat'}: ${ticket.seatClass}`
-      : null,
-    ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
-    seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
-    pricing.sellingPrice
-      ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
-          pricing.hasDiscount
-            ? ` (Original ₹${pricing.originalPrice}, ${pricing.discountPercent}% off)`
-            : ''
-        }`
-      : null,
-    '',
-    `Is this ${unitLabel} still available?`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  return `https://wa.me/91${ticket.phone}?text=${encodeURIComponent(text)}`;
-}
-
 async function fetchPlaceSuggestions(mode, value) {
   if (mode !== 'train') {
     return [];
@@ -175,12 +120,15 @@ function SeekerFareSummary({ ticket }) {
 
 function TicketSeekerScreen({
   currentUser,
+  activeMode = 'train',
+  onModeChange,
+  onOpenTicket,
   onAuthenticated,
   onSignOut,
   onSwitchPath,
   onBackHome,
 }) {
-  const [modeFilter, setModeFilter] = useState('train');
+  const modeFilter = activeMode || 'train';
   const [fromQuery, setFromQuery] = useState('');
   const [toQuery, setToQuery] = useState('');
   const [dateFilter, setDateFilter] = useState('');
@@ -495,7 +443,7 @@ function TicketSeekerScreen({
                       aria-selected={modeFilter === key}
                       className={`search-mode-btn ${modeFilter === key ? 'is-active' : ''}`}
                       onClick={() => {
-                        setModeFilter(key);
+                        onModeChange?.(key);
                         setFromSuggestions([]);
                         setToSuggestions([]);
                       }}
@@ -730,7 +678,20 @@ function TicketSeekerScreen({
                           )}
                         </div>
 
-                        <h2 className="st-service-name">{ticket.serviceName}</h2>
+                        <h2 className="st-service-name">
+                          <a
+                            href={buildTicketPath(ticket)}
+                            className="st-service-link"
+                            onClick={(e) => {
+                              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                e.preventDefault();
+                                onOpenTicket?.(ticket);
+                              }
+                            }}
+                          >
+                            {ticket.serviceName}
+                          </a>
+                        </h2>
 
                         <div className="st-route-box">
                           <div className="st-city">
@@ -821,7 +782,7 @@ function TicketSeekerScreen({
 
                         <div className="st-stub-actions">
                           <a
-                            href={buildWhatsAppHref(ticket)}
+                            href={buildSeekerWhatsAppHref(ticket)}
                             target="_blank"
                             rel="noreferrer"
                             className="st-wa-cta"

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import SplashScreen from './components/SplashScreen';
 import RoleSelectScreen from './components/RoleSelectScreen';
 import TicketHostScreen from './components/TicketHostScreen';
 import TicketSeekerScreen from './components/TicketSeekerScreen';
+import TicketDetailScreen from './components/TicketDetailScreen';
 import PrivacyPolicyScreen from './components/PrivacyPolicyScreen';
 import HostAuthModal from './components/HostAuthModal';
 import { supabase } from './lib/supabaseClient';
@@ -12,27 +13,69 @@ import {
   signOutAccount,
   syncHostFromAuthUser,
 } from './data/authStore';
+import {
+  applyDocumentSeo,
+  buildRoutePath,
+  getRouteSeoMeta,
+  parseRoute,
+} from './utils/router';
+import { buildTicketSlug } from './utils/ticketSlug';
 
-function getInitialPathState() {
-  const path = window.location.pathname.replace(/\/+$/, '');
-  if (path === '/privacy') {
-    return { screen: 'privacy', hostTab: 'host' };
+function resolvePendingRoute(pendingTarget) {
+  if (!pendingTarget) return null;
+  if (pendingTarget.startsWith('/')) {
+    return parseRoute(pendingTarget);
   }
-  if (path === '/my-tickets') {
-    return { screen: 'host', hostTab: 'my-tickets' };
+  if (pendingTarget === 'host') {
+    return { screen: 'host', hostTab: 'host', mode: 'train', known: true };
   }
-  return { screen: 'splash', hostTab: 'host' };
+  if (pendingTarget === 'seeker') {
+    return { screen: 'seeker', hostTab: 'host', mode: 'train', known: true };
+  }
+  return null;
 }
 
 function App() {
-  const [initialPath] = useState(() => getInitialPathState());
-  const [screen, setScreen] = useState(initialPath.screen);
-  const [hostInitialTab, setHostInitialTab] = useState(initialPath.hostTab);
+  const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const [currentUser, setCurrentUser] = useState(null);
   const [passwordRecoveryOpen, setPasswordRecoveryOpen] = useState(false);
 
+  const navigate = useCallback((nextRoute, { replace = false } = {}) => {
+    const targetRoute = {
+      screen: nextRoute?.screen || 'splash',
+      hostTab: nextRoute?.hostTab === 'my-tickets' ? 'my-tickets' : 'host',
+      mode: nextRoute?.mode || 'train',
+      ticketSlug: nextRoute?.ticketSlug || '',
+      ticketId: nextRoute?.ticketId || '',
+      known: true,
+    };
+    const nextPath = buildRoutePath(targetRoute);
+    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    if (currentFull !== nextPath) {
+      window.history[replace ? 'replaceState' : 'pushState']({}, '', nextPath);
+    }
+    setRoute(targetRoute);
+  }, []);
+
+  useEffect(() => {
+    if (route.screen !== 'ticket') {
+      applyDocumentSeo(getRouteSeoMeta(route));
+    }
+  }, [route]);
+
   useEffect(() => {
     clearLegacyLocalStorage();
+
+    const initialParsed = parseRoute(window.location.pathname);
+    if (!initialParsed.known && !window.location.search && !window.location.hash) {
+      window.history.replaceState({}, '', '/');
+    }
+
+    const handlePopState = () => {
+      setRoute(parseRoute(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
 
     let mounted = true;
 
@@ -41,12 +84,16 @@ function App() {
       const hostProfile = await syncHostFromAuthUser(authUser);
       if (!mounted || !hostProfile) return;
       setCurrentUser(hostProfile);
-      const pendingScreen = consumePendingOAuthScreen();
-      if (pendingScreen === 'host' || pendingScreen === 'seeker') {
-        if (window.location.search || window.location.hash) {
-          window.history.replaceState({}, '', '/');
-        }
-        setScreen(pendingScreen);
+
+      const pendingTarget = consumePendingOAuthScreen();
+      const pendingRoute = resolvePendingRoute(pendingTarget);
+      if (pendingRoute) {
+        navigate(pendingRoute, { replace: true });
+      } else if (
+        window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token=')
+      ) {
+        window.history.replaceState({}, '', window.location.pathname || '/');
       }
     };
 
@@ -68,18 +115,18 @@ function App() {
 
     return () => {
       mounted = false;
+      window.removeEventListener('popstate', handlePopState);
       subscription.unsubscribe();
     };
-  }, []);
+  }, [navigate]);
 
   const handleSelectRole = (role) => {
     if (role === 'host') {
-      setHostInitialTab('host');
-      setScreen('host');
+      navigate({ screen: 'host', hostTab: 'host', mode: 'train' });
       return;
     }
     if (role === 'seeker') {
-      setScreen('seeker');
+      navigate({ screen: 'seeker', mode: 'train' });
     }
   };
 
@@ -90,52 +137,72 @@ function App() {
 
   return (
     <>
-      {screen === 'privacy' ? (
+      {route.screen === 'privacy' ? (
         <PrivacyPolicyScreen
-          onBackHome={() => {
-            window.history.replaceState({}, '', '/');
-            setScreen('splash');
-          }}
+          onBackHome={() => navigate({ screen: 'splash' })}
         />
-      ) : screen === 'seeker' ? (
+      ) : route.screen === 'ticket' ? (
+        <TicketDetailScreen
+          key={route.ticketId}
+          ticketId={route.ticketId}
+          currentUser={currentUser}
+          onSignOut={handleSignOut}
+          onSwitchPath={() => navigate({ screen: 'role' })}
+          onBackHome={() => navigate({ screen: 'splash' })}
+          onBrowseMode={(mode) => navigate({ screen: 'seeker', mode })}
+        />
+      ) : route.screen === 'seeker' ? (
         <TicketSeekerScreen
           currentUser={currentUser}
+          activeMode={route.mode}
+          onModeChange={(nextMode) =>
+            navigate({ screen: 'seeker', mode: nextMode }, { replace: true })
+          }
+          onOpenTicket={(ticket) =>
+            navigate({
+              screen: 'ticket',
+              ticketSlug: buildTicketSlug(ticket),
+              ticketId: ticket.id,
+              mode: ticket.mode,
+            })
+          }
           onAuthenticated={setCurrentUser}
           onSignOut={handleSignOut}
-          onSwitchPath={() => setScreen('role')}
-          onBackHome={() => setScreen('splash')}
+          onSwitchPath={() => navigate({ screen: 'role' })}
+          onBackHome={() => navigate({ screen: 'splash' })}
         />
-      ) : screen === 'host' ? (
+      ) : route.screen === 'host' ? (
         <TicketHostScreen
           currentUser={currentUser}
-          initialTab={hostInitialTab}
+          activeTab={route.hostTab}
+          initialMode={route.mode}
+          onTabChange={(nextTab, currentMode) =>
+            navigate({
+              screen: 'host',
+              hostTab: nextTab,
+              mode: currentMode,
+            })
+          }
+          onModeChange={(nextMode) =>
+            navigate(
+              { screen: 'host', hostTab: 'host', mode: nextMode },
+              { replace: true },
+            )
+          }
           onAuthenticated={setCurrentUser}
           onSignOut={handleSignOut}
-          onSwitchPath={() => {
-            if (window.location.pathname !== '/') {
-              window.history.replaceState({}, '', '/');
-            }
-            setScreen('role');
-          }}
-          onBackHome={() => {
-            if (window.location.pathname !== '/') {
-              window.history.replaceState({}, '', '/');
-            }
-            setScreen('splash');
-          }}
+          onSwitchPath={() => navigate({ screen: 'role' })}
+          onBackHome={() => navigate({ screen: 'splash' })}
         />
-      ) : screen === 'role' ? (
+      ) : route.screen === 'role' ? (
         <RoleSelectScreen
-          onBack={() => setScreen('splash')}
+          onBack={() => navigate({ screen: 'splash' })}
           onSelectRole={handleSelectRole}
         />
       ) : (
         <SplashScreen
-          onGetStarted={() => setScreen('role')}
-          onOpenPrivacy={() => {
-            window.history.pushState({}, '', '/privacy');
-            setScreen('privacy');
-          }}
+          onGetStarted={() => navigate({ screen: 'role' })}
+          onOpenPrivacy={() => navigate({ screen: 'privacy' })}
         />
       )}
 

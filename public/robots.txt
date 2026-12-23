@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /my-tickets
+
+Sitemap: https://catchyourticket.in/sitemap.xml

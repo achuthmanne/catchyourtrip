@@ -1,5 +1,21 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/ticket/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/ticket-seo?slug=:slug"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"

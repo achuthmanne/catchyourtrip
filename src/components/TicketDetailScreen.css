@@ -1,0 +1,66 @@
+.ticket-detail-main {
+  max-width: 680px;
+}
+
+.ticket-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.ticket-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ticket-detail-back:hover {
+  border-color: #0a0a0a;
+  transform: translateY(-1px);
+}
+
+.ticket-detail-back-arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.ticket-detail-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.ticket-detail-share-btn:hover {
+  border-color: #0a0a0a;
+}
+
+.ticket-detail-card-wrap {
+  width: 100%;
+}
+
+.ticket-detail-card-wrap .seeker-ticket-card {
+  width: 100%;
+}

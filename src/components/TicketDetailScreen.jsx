@@ -1,0 +1,297 @@
+import { useEffect, useState } from 'react';
+import { Check, Link2 } from 'lucide-react';
+import AppNavbar from './AppNavbar';
+import SharpArrow from './SharpArrow';
+import VerifiedSellerBadge from './VerifiedSellerBadge';
+import DiscountBadge from './DiscountBadge';
+import { loadPublicTicketById } from '../data/ticketsStore';
+import {
+  formatTicketCount,
+  getSeatClassLabel,
+  getTicketPricing,
+  getUnitLabel,
+} from '../utils/pricing';
+import { getRouteCardLabels } from '../utils/routeMatcher';
+import { formatDisplayTime } from '../utils/timeFormat';
+import {
+  buildSeekerWhatsAppHref,
+  formatDisplayDate,
+  formatSeatPrefBadge,
+} from '../utils/whatsappLinks';
+import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
+import { applyDocumentSeo } from '../utils/router';
+import './TicketSeekerScreen.css';
+import './TicketDetailScreen.css';
+
+function TicketDetailScreen({
+  ticketId,
+  currentUser,
+  onSignOut,
+  onSwitchPath,
+  onBackHome,
+  onBrowseMode,
+}) {
+  const [ticket, setTicket] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPublicTicketById(ticketId)
+      .then((found) => {
+        if (!cancelled) {
+          setTicket(found);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ticketId]);
+
+  useEffect(() => {
+    if (!ticket) return;
+    const unit = getUnitLabel(ticket.mode);
+    const pricing = getTicketPricing(ticket);
+    const dateStr = formatDisplayDate(ticket.date);
+    const pricePart = pricing.sellingPrice
+      ? ` — ₹${pricing.sellingPrice}/${unit}`
+      : '';
+
+    applyDocumentSeo({
+      title: `${ticket.serviceName} · ${ticket.from} to ${ticket.to} (${dateStr})${pricePart} | catch your ticket`,
+      description: `${formatTicketCount(pricing.ticketCount, ticket.mode)} available (${ticket.mode}) from ${ticket.from} to ${ticket.to} on ${dateStr}. Message seller directly on WhatsApp via catch your ticket.`,
+      canonical: buildTicketAbsoluteUrl(ticket),
+      robots: 'index, follow',
+    });
+  }, [ticket]);
+
+  const handleCopyLink = async () => {
+    if (!ticket) return;
+    try {
+      await navigator.clipboard.writeText(buildTicketAbsoluteUrl(ticket));
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      setCopiedLink(false);
+    }
+  };
+
+  const pricing = ticket ? getTicketPricing(ticket) : null;
+  const unitLabel = ticket ? getUnitLabel(ticket.mode) : 'ticket';
+  const routeLabels = ticket ? getRouteCardLabels(ticket.mode) : { from: 'from', to: 'to' };
+
+  return (
+    <div className="seeker-screen">
+      <AppNavbar
+        variant="seeker"
+        currentUser={currentUser}
+        onSwitchPath={onSwitchPath}
+        onSignOut={onSignOut}
+        onBackHome={onBackHome}
+      />
+
+      <main className="seeker-main ticket-detail-main">
+        <div className="ticket-detail-topbar">
+          <button
+            type="button"
+            className="ticket-detail-back"
+            onClick={() => onBrowseMode?.(ticket?.mode || 'train')}
+          >
+            <SharpArrow direction="left" className="ticket-detail-back-arrow" />
+            <span>
+              {ticket?.mode
+                ? `browse all ${ticket.mode} listings`
+                : 'browse all listings'}
+            </span>
+          </button>
+
+          {ticket ? (
+            <button
+              type="button"
+              className="ticket-detail-share-btn"
+              onClick={handleCopyLink}
+            >
+              {copiedLink ? <Check size={14} /> : <Link2 size={14} />}
+              <span>{copiedLink ? 'link copied' : 'copy ticket link'}</span>
+            </button>
+          ) : null}
+        </div>
+
+        {loading ? (
+          <div className="seeker-empty-card">
+            <p className="seeker-empty-text">loading ticket details...</p>
+          </div>
+        ) : !ticket ? (
+          <div className="seeker-empty-card">
+            <h1 className="seeker-empty-title">
+              this listing is no longer available
+            </h1>
+            <p className="seeker-empty-text">
+              it may have been sold, hidden, or its journey date has passed.
+            </p>
+            <div className="seeker-empty-actions">
+              <button
+                type="button"
+                className="seeker-outline-btn"
+                onClick={() => onBrowseMode?.('train')}
+              >
+                browse live listings
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="ticket-detail-card-wrap">
+            <article className="seeker-ticket-card">
+              <div className="seeker-ticket-body">
+                <div className="seeker-card-top">
+                  <div className="seeker-card-pills">
+                    <span className="st-mode-pill">{ticket.mode}</span>
+                    {pricing.hasDiscount ? (
+                      <DiscountBadge
+                        savings={pricing.savings}
+                        discountPercent={pricing.discountPercent}
+                      />
+                    ) : null}
+                    {formatSeatPrefBadge(ticket.seatPreference) ? (
+                      <span className="st-pref-pill">
+                        {formatSeatPrefBadge(ticket.seatPreference)}
+                      </span>
+                    ) : null}
+                  </div>
+                  {ticket.availability === 'on hold' ? (
+                    <span className="st-hold-pill">on hold</span>
+                  ) : (
+                    <span className="st-avail-pill">available</span>
+                  )}
+                </div>
+
+                <h1 className="st-service-name">{ticket.serviceName}</h1>
+
+                <div className="st-route-box">
+                  <div className="st-city">
+                    <span className="st-label">{routeLabels.from}</span>
+                    <strong className="st-city-name">{ticket.from}</strong>
+                    {ticket.boardingPoint ? (
+                      <span className="st-city-point">
+                        boarding · {ticket.boardingPoint}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="st-arrow" aria-hidden="true">
+                    <SharpArrow className="st-arrow-icon" />
+                  </span>
+                  <div className="st-city st-city-right">
+                    <span className="st-label">{routeLabels.to}</span>
+                    <strong className="st-city-name">{ticket.to}</strong>
+                    {ticket.droppingPoint ? (
+                      <span className="st-city-point">
+                        dropping · {ticket.droppingPoint}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="st-details-grid">
+                  <div>
+                    <span className="st-label">journey date</span>
+                    <p className="st-val">{formatDisplayDate(ticket.date)}</p>
+                  </div>
+                  <div>
+                    <span className="st-label">journey time</span>
+                    <p className="st-val">
+                      {formatDisplayTime(ticket.departureTime)}
+                    </p>
+                  </div>
+                  {ticket.mode === 'train' ? (
+                    <div>
+                      <span className="st-label">ticket status</span>
+                      <p className="st-val">{ticket.status}</p>
+                    </div>
+                  ) : null}
+                  <div>
+                    <span className="st-label">{unitLabel}s available</span>
+                    <p className="st-val">
+                      {formatTicketCount(pricing.ticketCount, ticket.mode)}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="st-label">
+                      {getSeatClassLabel(ticket.mode)}
+                    </span>
+                    <p className="st-val">{ticket.seatClass}</p>
+                  </div>
+                  <div
+                    className={
+                      ticket.mode === 'train' ? undefined : 'st-detail-full'
+                    }
+                  >
+                    <span className="st-label">fare (per {unitLabel})</span>
+                    {pricing.sellingPrice ? (
+                      <div className="st-fare-block">
+                        <p className="st-val st-fare">
+                          <span className="st-selling-price">
+                            ₹{pricing.sellingPrice}
+                          </span>
+                          {pricing.hasDiscount ? (
+                            <span className="st-original-strike">
+                              ₹{pricing.originalPrice}
+                            </span>
+                          ) : null}
+                          <span className="st-per-ticket">/ {unitLabel}</span>
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="st-val st-fare">—</p>
+                    )}
+                  </div>
+                </div>
+
+                {ticket.notes ? <p className="st-notes">{ticket.notes}</p> : null}
+              </div>
+
+              <div className="st-tear-row" aria-hidden="true">
+                <span className="st-notch st-notch-left" />
+                <span className="st-dash" />
+                <span className="st-notch st-notch-right" />
+              </div>
+
+              <div className="st-stub">
+                <div className="st-host-meta">
+                  <span className="st-phone-text">
+                    hosted by {ticket.hostName || 'Verified Traveler'}
+                  </span>
+                  {ticket.whatsappVerified === true ? (
+                    <VerifiedSellerBadge variant="stamp" />
+                  ) : null}
+                </div>
+
+                <div className="st-stub-actions">
+                  <a
+                    href={buildSeekerWhatsAppHref(ticket)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="st-wa-cta"
+                  >
+                    <span>message on whatsapp</span>
+                    <span className="st-wa-circle" aria-hidden="true">
+                      <SharpArrow className="st-wa-arrow st-wa-arrow-primary" />
+                      <SharpArrow className="st-wa-arrow st-wa-arrow-secondary" />
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default TicketDetailScreen;
