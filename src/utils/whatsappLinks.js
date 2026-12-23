@@ -1,7 +1,10 @@
 import { formatTicketCount, getTicketPricing, getUnitLabel } from './pricing';
 import { getRouteCardLabels } from './routeMatcher';
 import { formatDisplayTime } from './timeFormat';
-import { buildTicketAbsoluteUrl } from './ticketSlug';
+import {
+  buildShortTicketUrl,
+  buildTicketAbsoluteUrl,
+} from './ticketSlug';
 
 export function formatDisplayDate(dateStr) {
   if (!dateStr) return '—';
@@ -29,27 +32,30 @@ export function buildSeekerWhatsAppHref(ticket) {
     routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
   const toCap =
     routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
+  const dateLine = `Date: ${formatDisplayDate(ticket.date)}${
+    ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
+  }`;
+  const qtyText = formatTicketCount(pricing.ticketCount, ticket.mode);
+  const seatPart = ticket.seatClass
+    ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class / Seat'}: ${ticket.seatClass} · ${qtyText}`
+    : `Available: ${qtyText}`;
   const text = [
-    `Hi ${ticket.hostName || ''}!`,
-    `I saw your ${ticket.mode} ${unitLabel} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) on catch your ticket:`,
-    `${ticket.serviceName}`,
+    `Hi ${ticket.hostName || 'there'},`,
+    '',
+    `I saw your *${ticket.mode} ${unitLabel}* on *catch your ticket*:`,
+    `*${ticket.serviceName}*`,
     ticket.boardingPoint
       ? `${fromCap}: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
       : `${fromCap}: ${ticket.from}`,
     ticket.droppingPoint
       ? `${toCap}: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
       : `${toCap}: ${ticket.to}`,
-    `Date: ${formatDisplayDate(ticket.date)}`,
-    ticket.departureTime
-      ? `Time: ${formatDisplayTime(ticket.departureTime)}`
-      : null,
-    ticket.seatClass
-      ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class/Seat'}: ${ticket.seatClass}`
-      : null,
+    dateLine,
+    seatPart,
     ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
-    seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
+    seatPrefBadge ? `Preference: ${seatPrefBadge}` : null,
     pricing.sellingPrice
-      ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
+      ? `Fare: *₹${pricing.sellingPrice} / ${unitLabel}*${
           pricing.hasDiscount
             ? ` (Original ₹${pricing.originalPrice}, ${pricing.discountPercent}% off)`
             : ''
@@ -57,8 +63,10 @@ export function buildSeekerWhatsAppHref(ticket) {
       : null,
     '',
     `Is this ${unitLabel} still available?`,
+    ticket.id ? '' : null,
+    ticket.id ? buildShortTicketUrl(ticket) : null,
   ]
-    .filter(Boolean)
+    .filter((line) => line !== null)
     .join('\n');
 
   return `https://wa.me/91${ticket.phone}?text=${encodeURIComponent(text)}`;
@@ -73,11 +81,11 @@ export function buildPublicShareMessage(ticket) {
     routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
   const toCap =
     routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
-  const shareUrl = buildTicketAbsoluteUrl(ticket);
+  const shareUrl = buildShortTicketUrl(ticket);
 
   return [
-    `Check out this ${ticket.mode} ${unitLabel} on catch your ticket:`,
-    `${ticket.serviceName} (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
+    `Check out this *${ticket.mode} ${unitLabel}* on *catch your ticket*:`,
+    `*${ticket.serviceName}* (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
     `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}${
       ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
@@ -86,14 +94,14 @@ export function buildPublicShareMessage(ticket) {
       ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class / Seat'}: ${ticket.seatClass}`
       : null,
     pricing.sellingPrice
-      ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
+      ? `Fare: *₹${pricing.sellingPrice} / ${unitLabel}*${
           pricing.hasDiscount ? ` (${pricing.discountPercent}% off)` : ''
         }`
       : null,
     '',
     shareUrl,
   ]
-    .filter(Boolean)
+    .filter((line) => line !== null)
     .join('\n');
 }
 

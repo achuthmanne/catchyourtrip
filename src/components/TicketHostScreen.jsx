@@ -42,7 +42,10 @@ import {
   getTicketPricing,
   getUnitLabel,
 } from '../utils/pricing';
-import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
+import {
+  buildShortTicketUrl,
+  buildTicketAbsoluteUrl,
+} from '../utils/ticketSlug';
 import { formatDisplayTime } from '../utils/timeFormat';
 import {
   getActiveTrainTicketCount,
@@ -243,8 +246,10 @@ function buildHostToSeekerWhatsAppHref(req, ticket) {
     farePart || null,
     '',
     'Still need it?',
+    ticket?.id ? '' : null,
+    ticket?.id ? buildShortTicketUrl(ticket) : null,
   ]
-    .filter(Boolean)
+    .filter((line) => line !== null)
     .join('\n');
 
   return `https://wa.me/91${req.phone}?text=${encodeURIComponent(text)}`;

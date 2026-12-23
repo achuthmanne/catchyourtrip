@@ -35,6 +35,11 @@ export function buildTicketAbsoluteUrl(ticket) {
   return `${SITE_ORIGIN}${buildTicketPath(ticket)}`;
 }
 
+export function buildShortTicketUrl(ticket) {
+  const id = String(ticket?.id || '').trim();
+  return id ? `${SITE_ORIGIN}/ticket/${id}` : `${SITE_ORIGIN}/seeker`;
+}
+
 export function extractTicketIdFromSlug(slugOrId) {
   const raw = String(slugOrId || '').trim();
   if (!raw) return '';
