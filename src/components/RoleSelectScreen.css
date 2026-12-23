@@ -460,6 +460,19 @@
   }
 }
 
+@media (max-width: 420px) {
+  .role-card-top {
+    margin-bottom: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .role-chip {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .role-screen,
   .role-heading-wrap,

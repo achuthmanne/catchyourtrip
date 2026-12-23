@@ -275,6 +275,14 @@
   .splash-wordmark {
     font-size: clamp(1.95rem, 8.6vw, 2.5rem);
   }
+
+  .splash-footer {
+    padding-top: 16px;
+  }
+
+  .splash-purpose {
+    font-size: 0.8rem;
+  }
 }
 
 .splash-footer {

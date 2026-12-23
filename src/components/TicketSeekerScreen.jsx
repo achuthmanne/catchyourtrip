@@ -486,7 +486,12 @@ function TicketSeekerScreen({
                       role="tab"
                       aria-selected={modeFilter === key}
                       className={`search-mode-btn ${modeFilter === key ? 'is-active' : ''}`}
-                      onClick={() => {
+                      onClick={(event) => {
+                        event.currentTarget?.scrollIntoView?.({
+                          behavior: 'smooth',
+                          inline: 'center',
+                          block: 'nearest',
+                        });
                         onModeChange?.(key);
                         setFromSuggestions([]);
                         setToSuggestions([]);
@@ -940,6 +945,7 @@ function TicketSeekerScreen({
                               title="Share with friends or family"
                             >
                               <Share2 size={13} strokeWidth={2.2} />
+                              <span className="st-share-label">share</span>
                             </button>
                           </div>
                         </div>

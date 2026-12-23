@@ -64,3 +64,16 @@
 .ticket-detail-card-wrap .seeker-ticket-card {
   width: 100%;
 }
+
+@media (max-width: 560px) {
+  .ticket-detail-topbar {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .ticket-detail-back,
+  .ticket-detail-share-btn {
+    padding: 8px 13px;
+    font-size: 0.8rem;
+  }
+}

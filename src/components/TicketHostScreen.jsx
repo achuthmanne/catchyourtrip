@@ -1553,7 +1553,12 @@ function TicketHostScreen({
                       role="tab"
                       aria-selected={form.mode === modeKey}
                       className={`mode-tab ${form.mode === modeKey ? 'is-active' : ''}`}
-                      onClick={() => {
+                      onClick={(event) => {
+                        event.currentTarget?.scrollIntoView?.({
+                          behavior: 'smooth',
+                          inline: 'center',
+                          block: 'nearest',
+                        });
                         onModeChange?.(modeKey);
                         setFormRouteStops([]);
                         setTrainSuggestions([]);

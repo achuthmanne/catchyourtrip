@@ -302,3 +302,42 @@
     font-size: 0.68rem;
   }
 }
+
+@media (max-width: 400px) {
+  .app-navbar-inner {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .nav-brand-text {
+    font-size: clamp(0.96rem, 4.3vw, 1.12rem);
+  }
+
+  .app-navbar-right {
+    gap: 5px;
+  }
+
+  .nav-ghost-btn,
+  .nav-signout-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+  }
+
+  .nav-user-pill {
+    height: 30px;
+    padding: 0 3px;
+  }
+
+  .nav-user-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 0.66rem;
+  }
+
+  .nav-tab-btn {
+    height: 32px;
+    padding: 0 5px;
+    font-size: 0.72rem;
+  }
+}

@@ -1550,6 +1550,23 @@
   .field-textarea,
   .split-dt-input {
     font-size: 1rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .smart-paste-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .smart-paste-actions .pill-action-btn {
+    width: 100%;
+  }
+
+  .bp-top-row {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .radio-row,
@@ -1689,13 +1706,19 @@
   }
 
   .bp-stub {
-    padding: 12px 16px 16px;
+    padding: 14px 16px 16px;
   }
 
   .published-actions-right,
   .my-ticket-actions {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .bp-stub .bp-edit-btn,
+  .bp-stub .bp-delete-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
 
