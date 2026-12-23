@@ -4,17 +4,22 @@ import './RoleSelectScreen.css';
 
 const HEADLINE_PHRASES = [
   {
-    prefix: 'need a ticket ',
+    prefix: 'need a ticket or deal ',
     highlight: 'right now',
     suffix: '?',
   },
   {
-    prefix: 'catch your ',
-    highlight: 'train, bus, cab or movie',
+    prefix: 'catch ',
+    highlight: 'trains, buses, cabs & stays',
     suffix: '.',
   },
   {
-    prefix: 'have a spare ticket? ',
+    prefix: 'grab ',
+    highlight: 'movies, events & vouchers',
+    suffix: '.',
+  },
+  {
+    prefix: 'got a spare ticket or voucher? ',
     highlight: "don't lose money",
     suffix: '.',
   },
@@ -163,19 +168,19 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
                     />
                   </svg>
                 </div>
-                <span className="role-badge role-badge-neutral">need a ticket</span>
+                <span className="role-badge role-badge-neutral">need a ticket or deal</span>
               </div>
 
               <div className="role-card-body">
                 <h2 className="role-card-title">ticket seeker</h2>
                 <p className="role-card-desc">
-                  need an urgent ticket? browse verified spare listings and
-                  connect directly on whatsapp.
+                  need a last-minute ticket, ride, stay, or voucher? browse live
+                  listings and connect directly on whatsapp.
                 </p>
               </div>
 
               <div className="role-card-meta">
-                <span className="role-chip">train · bus · cabs · movies</span>
+                <span className="role-chip">trains · cabs · shows · stays · vouchers</span>
                 <span className="role-chip">instant whatsapp dm</span>
               </div>
             </div>
@@ -233,19 +238,19 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
                     />
                   </svg>
                 </div>
-                <span className="role-badge role-badge-accent">have a spare seat</span>
+                <span className="role-badge role-badge-accent">got something spare</span>
               </div>
 
               <div className="role-card-body">
                 <h2 className="role-card-title">ticket host</h2>
                 <p className="role-card-desc">
-                  plans changed or holding an extra ticket? share it cleanly so
-                  your money never goes to waste.
+                  plans changed or holding an unused ticket, stay, or voucher?
+                  list it cleanly so your money never goes to waste.
                 </p>
               </div>
 
               <div className="role-card-meta">
-                <span className="role-chip">train · bus · cabs · movies</span>
+                <span className="role-chip">trains · cabs · shows · stays · vouchers</span>
                 <span className="role-chip">direct whatsapp connect</span>
               </div>
             </div>

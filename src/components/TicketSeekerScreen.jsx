@@ -47,6 +47,9 @@ const SEEKER_FILTER_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel', '
 const MODE_SEARCH_META = {
   train: {
     label: 'trains',
+    heroLead: 'catch an',
+    heroAccent: 'available train ticket',
+    heroSubtitle: 'filter by route or travel date and message the seller directly on whatsapp.',
     fromLabel: 'from station',
     fromPlaceholder: 'search station (e.g. PGW, Jalandhar)',
     toLabel: 'to station',
@@ -54,6 +57,9 @@ const MODE_SEARCH_META = {
   },
   bus: {
     label: 'buses',
+    heroLead: 'catch an',
+    heroAccent: 'available bus ticket',
+    heroSubtitle: 'find spare sleeper or volvo seats and connect directly on whatsapp.',
     fromLabel: 'boarding city',
     fromPlaceholder: 'e.g. Chandigarh, Delhi',
     toLabel: 'dropping city',
@@ -61,6 +67,9 @@ const MODE_SEARCH_META = {
   },
   cab: {
     label: 'cabs',
+    heroLead: 'join a',
+    heroAccent: 'shared cab or carpool',
+    heroSubtitle: 'find spare cab, airport drop, or group trip seats across india and connect on whatsapp.',
     fromLabel: 'pickup point / city',
     fromPlaceholder: 'e.g. Delhi, Mumbai, Bengaluru',
     toLabel: 'drop city / airport',
@@ -68,6 +77,9 @@ const MODE_SEARCH_META = {
   },
   movie: {
     label: 'movies',
+    heroLead: 'grab an',
+    heroAccent: 'extra movie ticket',
+    heroSubtitle: 'catch spare cinema, fdfs fan show, or live screening seats near you on whatsapp.',
     fromLabel: 'city / area',
     fromPlaceholder: 'e.g. Jalandhar, Ludhiana',
     toLabel: 'theatre / mall / screen',
@@ -75,6 +87,9 @@ const MODE_SEARCH_META = {
   },
   event: {
     label: 'events',
+    heroLead: 'catch a',
+    heroAccent: 'live event pass',
+    heroSubtitle: 'find spare concert, match, workshop, or fest passes and message hosts directly on whatsapp.',
     fromLabel: 'city / area',
     fromPlaceholder: 'e.g. Chandigarh, Delhi NCR',
     toLabel: 'venue / arena / hall',
@@ -82,6 +97,9 @@ const MODE_SEARCH_META = {
   },
   hotel: {
     label: 'hotels',
+    heroLead: 'book a',
+    heroAccent: 'prepaid hotel stay',
+    heroSubtitle: 'take over transferable hotel, resort, villa, or airbnb stays directly on whatsapp.',
     fromLabel: 'city / location',
     fromPlaceholder: 'e.g. Manali, Goa, Shimla, Jalandhar',
     toLabel: 'property / area',
@@ -89,6 +107,9 @@ const MODE_SEARCH_META = {
   },
   voucher: {
     label: 'vouchers',
+    heroLead: 'grab an',
+    heroAccent: 'unused voucher deal',
+    heroSubtitle: 'find unused brand gift cards, coupons, lounge passes, and game redeem codes on whatsapp.',
     fromLabel: 'brand / platform',
     fromPlaceholder: 'e.g. BookMyShow, Amazon, Google Play',
     toLabel: 'valid where / online',
@@ -433,10 +454,14 @@ function TicketSeekerScreen({
         <div className="seeker-browse-wrap">
           <div className="seeker-page-head">
             <h1 className="seeker-title">
-              catch an <span className="seeker-title-accent">available ticket</span>
+              {modeMeta.heroLead || 'catch an'}{' '}
+              <span className="seeker-title-accent">
+                {modeMeta.heroAccent || 'available ticket'}
+              </span>
             </h1>
             <p className="seeker-subtitle">
-              choose your category, enter your details & connect directly on whatsapp.
+              {modeMeta.heroSubtitle ||
+                'choose your category, enter your details & connect directly on whatsapp.'}
             </p>
           </div>
 

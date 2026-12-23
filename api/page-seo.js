@@ -124,7 +124,7 @@ export default async function handler(req, res) {
         name: 'catch your ticket',
         alternateName: 'catchyourticket',
         url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/og-share.jpg`,
+        logo: `${SITE_ORIGIN}/og-share.jpg?v=2`,
       },
       {
         '@type': 'WebSite',
@@ -207,7 +207,7 @@ export default async function handler(req, res) {
     <meta property="og:title" content="${escapeXml(copy.title)}" />
     <meta property="og:description" content="${escapeXml(copy.description)}" />
     <meta property="og:url" content="${escapeXml(canonicalUrl)}" />
-    <meta property="og:image" content="${SITE_ORIGIN}/og-share.jpg" />
+    <meta property="og:image" content="${SITE_ORIGIN}/og-share.jpg?v=2" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="537" />
@@ -215,7 +215,7 @@ export default async function handler(req, res) {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeXml(copy.title)}" />
     <meta name="twitter:description" content="${escapeXml(copy.description)}" />
-    <meta name="twitter:image" content="${SITE_ORIGIN}/og-share.jpg" />
+    <meta name="twitter:image" content="${SITE_ORIGIN}/og-share.jpg?v=2" />
     <script type="application/ld+json">${JSON.stringify(structuredGraph)}</script>
   </head>
   <body>

@@ -106,8 +106,8 @@ function SplashScreen({ onGetStarted, onOpenPrivacy }) {
         onClick={(event) => event.stopPropagation()}
       >
         <p className="splash-purpose">
-          Discover and transfer spare train, bus, cab, movie, event, and hotel
-          tickets directly with travelers on WhatsApp — no login needed to
+          Discover or post spare train, bus, cab, movie, event, hotel stay, and
+          voucher deals across India directly on WhatsApp — no login needed to
           browse live listings.
         </p>
         <a

@@ -94,7 +94,7 @@ export default async function handler(req, res) {
         name: `${ticket.service_name} (${titlePlace})`,
         description,
         category: ticket.mode,
-        image: `${SITE_ORIGIN}/og-share.jpg`,
+        image: `${SITE_ORIGIN}/og-share.jpg?v=2`,
         url: canonicalUrl,
         offers: {
           '@type': 'Offer',
@@ -141,7 +141,7 @@ export default async function handler(req, res) {
     <meta property="og:title" content="${escapeXml(title)}" />
     <meta property="og:description" content="${escapeXml(description)}" />
     <meta property="og:url" content="${escapeXml(canonicalUrl)}" />
-    <meta property="og:image" content="${SITE_ORIGIN}/og-share.jpg" />
+    <meta property="og:image" content="${SITE_ORIGIN}/og-share.jpg?v=2" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="537" />
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeXml(title)}" />
     <meta name="twitter:description" content="${escapeXml(description)}" />
-    <meta name="twitter:image" content="${SITE_ORIGIN}/og-share.jpg" />
+    <meta name="twitter:image" content="${SITE_ORIGIN}/og-share.jpg?v=2" />
     <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
   </head>
   <body>
