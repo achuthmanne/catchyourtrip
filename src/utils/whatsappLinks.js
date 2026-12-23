@@ -1,5 +1,10 @@
-import { formatTicketCount, getTicketPricing, getUnitLabel } from './pricing';
-import { getRouteCardLabels } from './routeMatcher';
+import {
+  formatTicketCount,
+  getTicketPricing,
+  getUnitLabel,
+  showsSeatClass,
+} from './pricing';
+import { getRouteCardLabels, isSwappableRouteMode } from './routeMatcher';
 import { formatDisplayTime } from './timeFormat';
 import {
   buildShortTicketUrl,
@@ -28,17 +33,16 @@ export function buildSeekerWhatsAppHref(ticket) {
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
-  const fromCap =
-    routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
-  const toCap =
-    routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
+  const fromCap = routeLabels.waFrom;
+  const toCap = routeLabels.waTo;
   const dateLine = `Date: ${formatDisplayDate(ticket.date)}${
     ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
   }`;
   const qtyText = formatTicketCount(pricing.ticketCount, ticket.mode);
-  const seatPart = ticket.seatClass
-    ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class / Seat'}: ${ticket.seatClass} · ${qtyText}`
-    : `Available: ${qtyText}`;
+  const seatPart =
+    showsSeatClass(ticket.mode) && ticket.seatClass
+      ? `Class / Seat: ${ticket.seatClass} · ${qtyText}`
+      : `Available: ${qtyText}`;
   const text = [
     `Hi ${ticket.hostName || 'there'},`,
     '',
@@ -77,21 +81,21 @@ export function buildPublicShareMessage(ticket) {
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
-  const fromCap =
-    routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
-  const toCap =
-    routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
+  const fromCap = routeLabels.waFrom;
+  const toCap = routeLabels.waTo;
   const shareUrl = buildShortTicketUrl(ticket);
 
   return [
     `Check out this *${ticket.mode} ${unitLabel}* on *catch your ticket*:`,
     `*${ticket.serviceName}* (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
-    `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`,
+    ticket.mode === 'movie'
+      ? `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`
+      : `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}${
       ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
     }`,
-    ticket.seatClass
-      ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class / Seat'}: ${ticket.seatClass}`
+    showsSeatClass(ticket.mode) && ticket.seatClass
+      ? `Class / Seat: ${ticket.seatClass}`
       : null,
     pricing.sellingPrice
       ? `Fare: *₹${pricing.sellingPrice} / ${unitLabel}*${
@@ -114,13 +118,19 @@ export function buildTelegramShareHref(ticket) {
   const url = buildTicketAbsoluteUrl(ticket);
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
-  const summary = `${ticket.serviceName} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) · ${ticket.from} → ${ticket.to} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}/${unitLabel}` : ''}`;
+  const place = isSwappableRouteMode(ticket.mode)
+    ? `${ticket.from} → ${ticket.to}`
+    : `${ticket.to}, ${ticket.from}`;
+  const summary = `${ticket.serviceName} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) · ${place} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}/${unitLabel}` : ''}`;
   return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(summary)}`;
 }
 
 export function buildEmailShareHref(ticket) {
   if (!ticket) return 'mailto:';
-  const subject = `${ticket.serviceName} · ${ticket.from} to ${ticket.to} (${formatDisplayDate(ticket.date)})`;
+  const place = isSwappableRouteMode(ticket.mode)
+    ? `${ticket.from} to ${ticket.to}`
+    : `${ticket.to}, ${ticket.from}`;
+  const subject = `${ticket.serviceName} · ${place} (${formatDisplayDate(ticket.date)})`;
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildPublicShareMessage(ticket))}`;
 }
 

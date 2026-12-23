@@ -34,13 +34,16 @@ import {
 import {
   doesTicketMatchUrgentRequest,
   getRouteCardLabels,
+  isSwappableRouteMode,
 } from '../utils/routeMatcher';
 import {
   formatTicketCount,
   getDefaultSeatClass,
+  getScheduleLabels,
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
+  showsSeatClass,
 } from '../utils/pricing';
 import {
   buildShortTicketUrl,
@@ -104,6 +107,8 @@ const MODE_LABELS = {
     toPlaceholder: 'e.g. PVR Curo, MBD Neopolis',
     classPlaceholder: 'e.g. Recliner · G12, G13',
     notesPlaceholder: 'e.g. QR code screenshot / BookMyShow transfer ready',
+    originalPricePlaceholder: 'e.g. 450',
+    pricePlaceholder: 'e.g. 320',
     quickClasses: ['Classic', 'Prime', 'Recliner', 'IMAX', '4DX'],
   },
   event: {
@@ -163,10 +168,8 @@ function buildWhatsAppShareText(ticket) {
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
-  const fromCap =
-    routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
-  const toCap =
-    routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
+  const fromCap = routeLabels.waFrom;
+  const toCap = routeLabels.waTo;
   const priceLine = pricing.sellingPrice
     ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
         pricing.hasDiscount
@@ -188,8 +191,8 @@ function buildWhatsAppShareText(ticket) {
       : `${toCap}: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}`,
     timingLine,
-    ticket.seatClass
-      ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class / Seat'}: ${ticket.seatClass}`
+    showsSeatClass(ticket.mode) && ticket.seatClass
+      ? `Class / Seat: ${ticket.seatClass}`
       : null,
     seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
     ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
@@ -275,9 +278,158 @@ function HostFareSummary({ ticket }) {
   );
 }
 
+function HostRouteBox({ ticket }) {
+  if (!isSwappableRouteMode(ticket.mode)) {
+    return null;
+  }
+
+  const labels = getRouteCardLabels(ticket.mode);
+
+  return (
+    <div className="bp-route-box">
+      <div className="bp-city">
+        <span className="bp-label">{labels.from}</span>
+        <strong className="bp-city-name">{ticket.from}</strong>
+        {ticket.boardingPoint ? (
+          <span className="bp-city-point">boarding · {ticket.boardingPoint}</span>
+        ) : null}
+      </div>
+      <span className="bp-arrow" aria-hidden="true">
+        <SharpArrow className="bp-arrow-icon" />
+      </span>
+      <div className="bp-city bp-city-right">
+        <span className="bp-label">{labels.to}</span>
+        <strong className="bp-city-name">{ticket.to}</strong>
+        {ticket.droppingPoint ? (
+          <span className="bp-city-point">dropping · {ticket.droppingPoint}</span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function HostDetailsGrid({ ticket, currentUser }) {
+  const isRoute = isSwappableRouteMode(ticket.mode);
+  const showSeatClass = showsSeatClass(ticket.mode);
+  const seatPref = formatSeatPrefBadge(ticket.seatPreference);
+  const routeLabels = getRouteCardLabels(ticket.mode);
+  const scheduleLabels = getScheduleLabels(ticket.mode);
+
+  return (
+    <div className="bp-details-grid">
+      {!isRoute ? (
+        <>
+          <div>
+            <span className="bp-label">{routeLabels.from}</span>
+            <p className="bp-val">{ticket.from}</p>
+          </div>
+          <div>
+            <span className="bp-label">{routeLabels.to}</span>
+            <p className="bp-val">{ticket.to}</p>
+          </div>
+        </>
+      ) : null}
+      <div>
+        <span className="bp-label">{scheduleLabels.dateLabel}</span>
+        <p className="bp-val">{formatDisplayDate(ticket.date)}</p>
+      </div>
+      <div>
+        <span className="bp-label">{scheduleLabels.timeLabel}</span>
+        <p className="bp-val">{formatDisplayTime(ticket.departureTime)}</p>
+      </div>
+      {ticket.mode === 'train' ? (
+        <>
+          <div>
+            <span className="bp-label">ticket status</span>
+            <p className="bp-val">{ticket.status}</p>
+          </div>
+          <div>
+            <span className="bp-label">tickets available</span>
+            <p className="bp-val">
+              {formatTicketCount(ticket.ticketCount, ticket.mode)}
+            </p>
+          </div>
+          <div>
+            <span className="bp-label">{getSeatClassLabel(ticket.mode)}</span>
+            <p className="bp-val">{ticket.seatClass}</p>
+          </div>
+          <div>
+            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <HostFareSummary ticket={ticket} />
+          </div>
+          <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
+        </>
+      ) : !showSeatClass ? (
+        <>
+          <div>
+            <span className="bp-label">{getUnitLabel(ticket.mode)}s available</span>
+            <p className="bp-val">
+              {formatTicketCount(ticket.ticketCount, ticket.mode)}
+            </p>
+          </div>
+          <div>
+            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <HostFareSummary ticket={ticket} />
+          </div>
+          {seatPref ? (
+            <>
+              <div>
+                <span className="bp-label">seat allowed for</span>
+                <p className="bp-val">{seatPref}</p>
+              </div>
+              <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} />
+            </>
+          ) : (
+            <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
+          )}
+        </>
+      ) : seatPref ? (
+        <>
+          <div>
+            <span className="bp-label">{getUnitLabel(ticket.mode)}s available</span>
+            <p className="bp-val">
+              {formatTicketCount(ticket.ticketCount, ticket.mode)}
+            </p>
+          </div>
+          <div>
+            <span className="bp-label">{getSeatClassLabel(ticket.mode)}</span>
+            <p className="bp-val">{ticket.seatClass}</p>
+          </div>
+          <div>
+            <span className="bp-label">seat allowed for</span>
+            <p className="bp-val">{seatPref}</p>
+          </div>
+          <div>
+            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <HostFareSummary ticket={ticket} />
+          </div>
+          <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
+        </>
+      ) : (
+        <>
+          <div>
+            <span className="bp-label">{getUnitLabel(ticket.mode)}s available</span>
+            <p className="bp-val">
+              {formatTicketCount(ticket.ticketCount, ticket.mode)}
+            </p>
+          </div>
+          <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} />
+          <div>
+            <span className="bp-label">{getSeatClassLabel(ticket.mode)}</span>
+            <p className="bp-val">{ticket.seatClass}</p>
+          </div>
+          <div>
+            <span className="bp-label">fare (per {getUnitLabel(ticket.mode)})</span>
+            <HostFareSummary ticket={ticket} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function TicketTopBadges({ ticket }) {
   const { hasDiscount, savings, discountPercent } = getTicketPricing(ticket);
-  const seatPref = formatSeatPrefBadge(ticket.seatPreference);
 
   return (
     <div className="my-ticket-badges">
@@ -288,7 +440,6 @@ function TicketTopBadges({ ticket }) {
           discountPercent={discountPercent}
         />
       ) : null}
-      {seatPref ? <span className="bp-pref-pill">{seatPref}</span> : null}
     </div>
   );
 }
@@ -856,15 +1007,18 @@ function TicketHostScreen({
       return;
     }
     if (!form.from.trim() || !form.to.trim()) {
-      setFormError('enter both origin and destination');
+      setFormError(
+        `enter both ${modeMeta.fromLabel || 'origin'} and ${modeMeta.toLabel || 'destination'}`,
+      );
       return;
     }
+    const scheduleLabels = getScheduleLabels(form.mode);
     if (!form.date) {
-      setFormError('select your journey date');
+      setFormError(`select your ${scheduleLabels.dateLabel}`);
       return;
     }
     if (form.date < todayIso) {
-      setFormError('journey date cannot be in the past');
+      setFormError(`${scheduleLabels.dateLabel} cannot be in the past`);
       return;
     }
     if (!form.price.trim() || Number(form.price) <= 0) {
@@ -908,7 +1062,9 @@ function TicketHostScreen({
           from: form.from.trim(),
           to: form.to.trim(),
           date: form.date,
-          seatClass: form.seatClass.trim() || getDefaultSeatClass(form.mode),
+          seatClass: showsSeatClass(form.mode)
+          ? form.seatClass.trim() || getDefaultSeatClass(form.mode)
+          : getDefaultSeatClass(form.mode),
           ticketCount: cleanCount,
         },
         existingTickets: visibleTickets,
@@ -984,7 +1140,9 @@ function TicketHostScreen({
         arrivalDate: '',
         departureTime: form.departureTime.trim(),
         arrivalTime: '',
-        seatClass: form.seatClass.trim() || getDefaultSeatClass(form.mode),
+        seatClass: showsSeatClass(form.mode)
+          ? form.seatClass.trim() || getDefaultSeatClass(form.mode)
+          : getDefaultSeatClass(form.mode),
         seatPreference:
           form.mode === 'bus' || form.mode === 'cab'
             ? form.seatPreference
@@ -1081,8 +1239,11 @@ function TicketHostScreen({
     droppingPoint: form.mode === 'bus' ? form.droppingPoint.trim() : '',
     date: form.date,
     departureTime: form.departureTime.trim(),
-    seatClass: form.seatClass.trim() || 'Standard',
-    seatPreference: form.mode === 'bus' ? form.seatPreference : 'any',
+    seatClass: showsSeatClass(form.mode)
+      ? form.seatClass.trim() || getDefaultSeatClass(form.mode)
+      : getDefaultSeatClass(form.mode),
+    seatPreference:
+      form.mode === 'bus' || form.mode === 'cab' ? form.seatPreference : 'any',
     status: form.mode === 'train' ? form.status.trim() || 'Confirmed' : 'Confirmed',
     originalPrice: form.originalPrice.trim(),
     price: form.price.trim(),
@@ -1323,7 +1484,11 @@ function TicketHostScreen({
                 </div>
               )}
 
-              <div className="route-grid">
+              <div
+                className={`route-grid ${
+                  isSwappableRouteMode(form.mode) ? '' : 'is-no-swap'
+                }`}
+              >
                 <div className="field-wrap autocomplete-wrap">
                   <label className="field-label" htmlFor="fromInput">
                     {modeMeta.fromLabel || 'from'}
@@ -1358,30 +1523,32 @@ function TicketHostScreen({
                   ) : null}
                 </div>
 
-                <button
-                  type="button"
-                  className="swap-btn"
-                  onClick={handleSwapRoute}
-                  aria-label="Swap origin and destination"
-                  title="Swap route"
-                >
-                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <path
-                      d="M4 7H15.5M12.5 4L15.75 7L12.5 10"
-                      stroke="currentColor"
-                      strokeWidth="1.65"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                    <path
-                      d="M16 13H4.5M7.5 10L4.25 13L7.5 16"
-                      stroke="currentColor"
-                      strokeWidth="1.65"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                  </svg>
-                </button>
+                {isSwappableRouteMode(form.mode) ? (
+                  <button
+                    type="button"
+                    className="swap-btn"
+                    onClick={handleSwapRoute}
+                    aria-label="Swap origin and destination"
+                    title="Swap route"
+                  >
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path
+                        d="M4 7H15.5M12.5 4L15.75 7L12.5 10"
+                        stroke="currentColor"
+                        strokeWidth="1.65"
+                        strokeLinecap="square"
+                        strokeLinejoin="miter"
+                      />
+                      <path
+                        d="M16 13H4.5M7.5 10L4.25 13L7.5 16"
+                        stroke="currentColor"
+                        strokeWidth="1.65"
+                        strokeLinecap="square"
+                        strokeLinejoin="miter"
+                      />
+                    </svg>
+                  </button>
+                ) : null}
 
                 <div className="field-wrap autocomplete-wrap">
                   <label className="field-label" htmlFor="toInput">
@@ -1453,7 +1620,7 @@ function TicketHostScreen({
               <div className="two-col-grid">
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="journeyDate">
-                    journey date
+                    {getScheduleLabels(form.mode).dateLabel}
                   </label>
                   <input
                     id="journeyDate"
@@ -1467,7 +1634,7 @@ function TicketHostScreen({
 
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="journeyTime">
-                    journey time
+                    {getScheduleLabels(form.mode).timeLabel}
                   </label>
                   <input
                     id="journeyTime"
@@ -1491,7 +1658,7 @@ function TicketHostScreen({
                     className="field-input"
                     value={form.originalPrice}
                     onChange={(e) => updateField('originalPrice', e.target.value)}
-                    placeholder="e.g. 1450"
+                    placeholder={modeMeta.originalPricePlaceholder || 'e.g. 1450'}
                   />
                 </div>
 
@@ -1506,7 +1673,7 @@ function TicketHostScreen({
                     className="field-input"
                     value={form.price}
                     onChange={(e) => updateField('price', e.target.value)}
-                    placeholder="e.g. 990"
+                    placeholder={modeMeta.pricePlaceholder || 'e.g. 990'}
                   />
                 </div>
               </div>
@@ -1661,7 +1828,7 @@ function TicketHostScreen({
                 ) : null}
               </div>
 
-              <div className="two-col-grid">
+              <div className={showsSeatClass(form.mode) ? 'two-col-grid' : undefined}>
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="whatsappPhone">
                     whatsapp number (+91)
@@ -1683,35 +1850,37 @@ function TicketHostScreen({
                   />
                 </div>
 
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="seatClass">
-                    {getSeatClassLabel(form.mode)}
-                  </label>
-                  <input
-                    id="seatClass"
-                    type="text"
-                    className="field-input"
-                    value={form.seatClass}
-                    onChange={(e) => updateField('seatClass', e.target.value)}
-                    placeholder={modeMeta.classPlaceholder}
-                  />
-                  <div className="quick-chips-row">
-                    {availableClasses.map((cls) => (
-                      <button
-                        key={cls}
-                        type="button"
-                        className={`quick-chip ${
-                          form.seatClass.toUpperCase().startsWith(cls.toUpperCase())
-                            ? 'is-selected'
-                            : ''
-                        }`}
-                        onClick={() => updateField('seatClass', cls)}
-                      >
-                        {cls}
-                      </button>
-                    ))}
+                {showsSeatClass(form.mode) ? (
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor="seatClass">
+                      {getSeatClassLabel(form.mode)}
+                    </label>
+                    <input
+                      id="seatClass"
+                      type="text"
+                      className="field-input"
+                      value={form.seatClass}
+                      onChange={(e) => updateField('seatClass', e.target.value)}
+                      placeholder={modeMeta.classPlaceholder}
+                    />
+                    <div className="quick-chips-row">
+                      {availableClasses.map((cls) => (
+                        <button
+                          key={cls}
+                          type="button"
+                          className={`quick-chip ${
+                            form.seatClass.toUpperCase().startsWith(cls.toUpperCase())
+                              ? 'is-selected'
+                              : ''
+                          }`}
+                          onClick={() => updateField('seatClass', cls)}
+                        >
+                          {cls}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
 
               <div className="field-wrap">
@@ -1776,99 +1945,20 @@ function TicketHostScreen({
             </div>
 
             <div className="boarding-pass-card">
-              <div className="boarding-pass-body">
+              <div
+                className={`boarding-pass-body ${
+                  isSwappableRouteMode(previewData.mode) ? '' : 'is-no-route'
+                }`}
+              >
                 <div className="bp-top-row">
                   <TicketTopBadges ticket={previewData} />
                 </div>
 
                 <h2 className="bp-service-name">{previewData.serviceName}</h2>
 
-                <div className="bp-route-box">
-                  <div className="bp-city">
-                    <span className="bp-label">
-                      {getRouteCardLabels(previewData.mode).from}
-                    </span>
-                    <strong className="bp-city-name">{previewData.from}</strong>
-                    {previewData.boardingPoint ? (
-                      <span className="bp-city-point">
-                        boarding · {previewData.boardingPoint}
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className="bp-arrow" aria-hidden="true">
-                    <SharpArrow className="bp-arrow-icon" />
-                  </span>
-                  <div className="bp-city bp-city-right">
-                    <span className="bp-label">
-                      {getRouteCardLabels(previewData.mode).to}
-                    </span>
-                    <strong className="bp-city-name">{previewData.to}</strong>
-                    {previewData.droppingPoint ? (
-                      <span className="bp-city-point">
-                        dropping · {previewData.droppingPoint}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
+                <HostRouteBox ticket={previewData} />
 
-                <div className="bp-details-grid">
-                  <div>
-                    <span className="bp-label">journey date</span>
-                    <p className="bp-val">{formatDisplayDate(previewData.date)}</p>
-                  </div>
-                  <div>
-                    <span className="bp-label">journey time</span>
-                    <p className="bp-val">
-                      {formatDisplayTime(previewData.departureTime)}
-                    </p>
-                  </div>
-                  {previewData.mode === 'train' ? (
-                    <>
-                      <div>
-                        <span className="bp-label">ticket status</span>
-                        <p className="bp-val">{previewData.status}</p>
-                      </div>
-                      <div>
-                        <span className="bp-label">tickets available</span>
-                        <p className="bp-val">
-                          {formatTicketCount(previewData.ticketCount, previewData.mode)}
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div>
-                        <span className="bp-label">
-                          {getUnitLabel(previewData.mode)}s available
-                        </span>
-                        <p className="bp-val">
-                          {formatTicketCount(previewData.ticketCount, previewData.mode)}
-                        </p>
-                      </div>
-                      <TicketWhatsAppStatus
-                        ticket={previewData}
-                        currentUser={currentUser}
-                      />
-                    </>
-                  )}
-                  <div>
-                    <span className="bp-label">{getSeatClassLabel(previewData.mode)}</span>
-                    <p className="bp-val">{previewData.seatClass}</p>
-                  </div>
-                  <div>
-                    <span className="bp-label">
-                      fare (per {getUnitLabel(previewData.mode)})
-                    </span>
-                    <HostFareSummary ticket={previewData} />
-                  </div>
-                  {previewData.mode === 'train' ? (
-                    <TicketWhatsAppStatus
-                      ticket={previewData}
-                      currentUser={currentUser}
-                      fullWidth
-                    />
-                  ) : null}
-                </div>
+                <HostDetailsGrid ticket={previewData} currentUser={currentUser} />
 
                 {previewData.notes ? (
                   <p className="bp-notes">{previewData.notes}</p>
@@ -1922,97 +2012,18 @@ function TicketHostScreen({
             </div>
 
             <div className="boarding-pass-card">
-              <div className="boarding-pass-body">
+              <div
+                className={`boarding-pass-body ${
+                  isSwappableRouteMode(publishedTicket.mode) ? '' : 'is-no-route'
+                }`}
+              >
                 <div className="bp-top-row">
                   <TicketTopBadges ticket={publishedTicket} />
                   <span className="availability-pill status-available">available</span>
                 </div>
                 <h2 className="bp-service-name">{publishedTicket.serviceName}</h2>
-                <div className="bp-route-box">
-                  <div className="bp-city">
-                    <span className="bp-label">
-                      {getRouteCardLabels(publishedTicket.mode).from}
-                    </span>
-                    <strong className="bp-city-name">{publishedTicket.from}</strong>
-                    {publishedTicket.boardingPoint ? (
-                      <span className="bp-city-point">
-                        boarding · {publishedTicket.boardingPoint}
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className="bp-arrow" aria-hidden="true">
-                    <SharpArrow className="bp-arrow-icon" />
-                  </span>
-                  <div className="bp-city bp-city-right">
-                    <span className="bp-label">
-                      {getRouteCardLabels(publishedTicket.mode).to}
-                    </span>
-                    <strong className="bp-city-name">{publishedTicket.to}</strong>
-                    {publishedTicket.droppingPoint ? (
-                      <span className="bp-city-point">
-                        dropping · {publishedTicket.droppingPoint}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="bp-details-grid">
-                  <div>
-                    <span className="bp-label">journey date</span>
-                    <p className="bp-val">{formatDisplayDate(publishedTicket.date)}</p>
-                  </div>
-                  <div>
-                    <span className="bp-label">journey time</span>
-                    <p className="bp-val">
-                      {formatDisplayTime(publishedTicket.departureTime)}
-                    </p>
-                  </div>
-                  {publishedTicket.mode === 'train' ? (
-                    <>
-                      <div>
-                        <span className="bp-label">ticket status</span>
-                        <p className="bp-val">{publishedTicket.status}</p>
-                      </div>
-                      <div>
-                        <span className="bp-label">tickets available</span>
-                        <p className="bp-val">
-                          {formatTicketCount(publishedTicket.ticketCount, publishedTicket.mode)}
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div>
-                        <span className="bp-label">
-                          {getUnitLabel(publishedTicket.mode)}s available
-                        </span>
-                        <p className="bp-val">
-                          {formatTicketCount(publishedTicket.ticketCount, publishedTicket.mode)}
-                        </p>
-                      </div>
-                      <TicketWhatsAppStatus
-                        ticket={publishedTicket}
-                        currentUser={currentUser}
-                      />
-                    </>
-                  )}
-                  <div>
-                    <span className="bp-label">{getSeatClassLabel(publishedTicket.mode)}</span>
-                    <p className="bp-val">{publishedTicket.seatClass}</p>
-                  </div>
-                  <div>
-                    <span className="bp-label">
-                      fare (per {getUnitLabel(publishedTicket.mode)})
-                    </span>
-                    <HostFareSummary ticket={publishedTicket} />
-                  </div>
-                  {publishedTicket.mode === 'train' ? (
-                    <TicketWhatsAppStatus
-                      ticket={publishedTicket}
-                      currentUser={currentUser}
-                      fullWidth
-                    />
-                  ) : null}
-                </div>
+                <HostRouteBox ticket={publishedTicket} />
+                <HostDetailsGrid ticket={publishedTicket} currentUser={currentUser} />
               </div>
 
               <div className="bp-tear-row" aria-hidden="true">
@@ -2113,7 +2124,11 @@ function TicketHostScreen({
                 ) : null}
                 {visibleTickets.map((ticket) => (
                   <div key={ticket.id} className="boarding-pass-card">
-                    <div className="boarding-pass-body">
+                    <div
+                      className={`boarding-pass-body ${
+                        isSwappableRouteMode(ticket.mode) ? '' : 'is-no-route'
+                      }`}
+                    >
                       <div className="bp-top-row">
                         <TicketTopBadges ticket={ticket} />
                         <span
@@ -2125,92 +2140,9 @@ function TicketHostScreen({
 
                       <h2 className="bp-service-name">{ticket.serviceName}</h2>
 
-                      <div className="bp-route-box">
-                        <div className="bp-city">
-                          <span className="bp-label">
-                            {getRouteCardLabels(ticket.mode).from}
-                          </span>
-                          <strong className="bp-city-name">{ticket.from}</strong>
-                          {ticket.boardingPoint ? (
-                            <span className="bp-city-point">
-                              boarding · {ticket.boardingPoint}
-                            </span>
-                          ) : null}
-                        </div>
-                        <span className="bp-arrow" aria-hidden="true">
-                          <SharpArrow className="bp-arrow-icon" />
-                        </span>
-                        <div className="bp-city bp-city-right">
-                          <span className="bp-label">
-                            {getRouteCardLabels(ticket.mode).to}
-                          </span>
-                          <strong className="bp-city-name">{ticket.to}</strong>
-                          {ticket.droppingPoint ? (
-                            <span className="bp-city-point">
-                              dropping · {ticket.droppingPoint}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
+                      <HostRouteBox ticket={ticket} />
 
-                      <div className="bp-details-grid">
-                        <div>
-                          <span className="bp-label">journey date</span>
-                          <p className="bp-val">{formatDisplayDate(ticket.date)}</p>
-                        </div>
-                        <div>
-                          <span className="bp-label">journey time</span>
-                          <p className="bp-val">
-                            {formatDisplayTime(ticket.departureTime)}
-                          </p>
-                        </div>
-                        {ticket.mode === 'train' ? (
-                          <>
-                            <div>
-                              <span className="bp-label">ticket status</span>
-                              <p className="bp-val">{ticket.status}</p>
-                            </div>
-                            <div>
-                              <span className="bp-label">tickets available</span>
-                              <p className="bp-val">
-                                {formatTicketCount(ticket.ticketCount, ticket.mode)}
-                              </p>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div>
-                              <span className="bp-label">
-                                {getUnitLabel(ticket.mode)}s available
-                              </span>
-                              <p className="bp-val">
-                                {formatTicketCount(ticket.ticketCount, ticket.mode)}
-                              </p>
-                            </div>
-                            <TicketWhatsAppStatus
-                              ticket={ticket}
-                              currentUser={currentUser}
-                            />
-                          </>
-                        )}
-                        <div>
-                          <span className="bp-label">{getSeatClassLabel(ticket.mode)}</span>
-                          <p className="bp-val">{ticket.seatClass}</p>
-                        </div>
-                        <div>
-                          <span className="bp-label">
-                            fare (per {getUnitLabel(ticket.mode)})
-                          </span>
-                          <HostFareSummary ticket={ticket} />
-                        </div>
-                        {ticket.mode === 'train' ? (
-                          <TicketWhatsAppStatus
-                            ticket={ticket}
-                            currentUser={currentUser}
-                            fullWidth
-                          />
-                        ) : null}
-                      </div>
+                      <HostDetailsGrid ticket={ticket} currentUser={currentUser} />
 
                       <VerifySellerCard
                         phone={ticket.phone}

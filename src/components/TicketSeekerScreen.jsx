@@ -17,13 +17,16 @@ import {
 import {
   evaluateTicketMatch,
   getRouteCardLabels,
+  isSwappableRouteMode,
 } from '../utils/routeMatcher';
 import { searchStations } from '../utils/railwayLookup';
 import {
   formatTicketCount,
+  getScheduleLabels,
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
+  showsSeatClass,
 } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
 import {
@@ -470,7 +473,11 @@ function TicketSeekerScreen({
               <section className="seeker-search-widget" aria-label="Search tickets">
 
               <div className="search-fields-box">
-                <div className="search-route-pair">
+                <div
+                  className={`search-route-pair ${
+                    isSwappableRouteMode(modeFilter) ? '' : 'is-no-swap'
+                  }`}
+                >
                   <div className="search-cell search-ac-wrap">
                     <label className="search-cell-label" htmlFor="seekerFrom">
                       {modeMeta.fromLabel}
@@ -505,30 +512,32 @@ function TicketSeekerScreen({
                     ) : null}
                   </div>
 
-                  <button
-                    type="button"
-                    className="search-swap-btn"
-                    onClick={handleSwapRoute}
-                    aria-label="Swap origin and destination"
-                    title="Swap route"
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                      <path
-                        d="M4 7H15.5M12.5 4L15.75 7L12.5 10"
-                        stroke="currentColor"
-                        strokeWidth="1.65"
-                        strokeLinecap="square"
-                        strokeLinejoin="miter"
-                      />
-                      <path
-                        d="M16 13H4.5M7.5 10L4.25 13L7.5 16"
-                        stroke="currentColor"
-                        strokeWidth="1.65"
-                        strokeLinecap="square"
-                        strokeLinejoin="miter"
-                      />
-                    </svg>
-                  </button>
+                  {isSwappableRouteMode(modeFilter) ? (
+                    <button
+                      type="button"
+                      className="search-swap-btn"
+                      onClick={handleSwapRoute}
+                      aria-label="Swap origin and destination"
+                      title="Swap route"
+                    >
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path
+                          d="M4 7H15.5M12.5 4L15.75 7L12.5 10"
+                          stroke="currentColor"
+                          strokeWidth="1.65"
+                          strokeLinecap="square"
+                          strokeLinejoin="miter"
+                        />
+                        <path
+                          d="M16 13H4.5M7.5 10L4.25 13L7.5 16"
+                          stroke="currentColor"
+                          strokeWidth="1.65"
+                          strokeLinecap="square"
+                          strokeLinejoin="miter"
+                        />
+                      </svg>
+                    </button>
+                  ) : null}
 
                   <div className="search-cell search-ac-wrap">
                     <label className="search-cell-label" htmlFor="seekerTo">
@@ -567,7 +576,7 @@ function TicketSeekerScreen({
 
                 <div className="search-cell search-date-cell">
                   <label className="search-cell-label" htmlFor="seekerDate">
-                    journey date
+                    {getScheduleLabels(modeFilter).dateLabel}
                   </label>
                   <input
                     id="seekerDate"
@@ -650,9 +659,15 @@ function TicketSeekerScreen({
                     const ticketPricing = getTicketPricing(ticket);
                     const unitLabel = getUnitLabel(ticket.mode);
                     const routeLabels = getRouteCardLabels(ticket.mode);
+                    const showSeatClass = showsSeatClass(ticket.mode);
+                    const seatPref = formatSeatPrefBadge(ticket.seatPreference);
                     return (
                     <article key={ticket.id} className="seeker-ticket-card">
-                      <div className="seeker-ticket-body">
+                      <div
+                        className={`seeker-ticket-body ${
+                          isSwappableRouteMode(ticket.mode) ? '' : 'is-no-route'
+                        }`}
+                      >
                         <div className="seeker-card-top">
                           <div className="seeker-card-pills">
                             <span className="st-mode-pill">{ticket.mode}</span>
@@ -661,11 +676,6 @@ function TicketSeekerScreen({
                                 savings={ticketPricing.savings}
                                 discountPercent={ticketPricing.discountPercent}
                               />
-                            ) : null}
-                            {formatSeatPrefBadge(ticket.seatPreference) ? (
-                              <span className="st-pref-pill">
-                                {formatSeatPrefBadge(ticket.seatPreference)}
-                              </span>
                             ) : null}
                             {ticket.matchType === 'direct' ? (
                               <span className="st-match-pill is-direct">direct match</span>
@@ -695,37 +705,55 @@ function TicketSeekerScreen({
                           </a>
                         </h2>
 
-                        <div className="st-route-box">
-                          <div className="st-city">
-                            <span className="st-label">{routeLabels.from}</span>
-                            <strong className="st-city-name">{ticket.from}</strong>
-                            {ticket.boardingPoint ? (
-                              <span className="st-city-point">
-                                boarding · {ticket.boardingPoint}
-                              </span>
-                            ) : null}
+                        {isSwappableRouteMode(ticket.mode) ? (
+                          <div className="st-route-box">
+                            <div className="st-city">
+                              <span className="st-label">{routeLabels.from}</span>
+                              <strong className="st-city-name">{ticket.from}</strong>
+                              {ticket.boardingPoint ? (
+                                <span className="st-city-point">
+                                  boarding · {ticket.boardingPoint}
+                                </span>
+                              ) : null}
+                            </div>
+                            <span className="st-arrow" aria-hidden="true">
+                              <SharpArrow className="st-arrow-icon" />
+                            </span>
+                            <div className="st-city st-city-right">
+                              <span className="st-label">{routeLabels.to}</span>
+                              <strong className="st-city-name">{ticket.to}</strong>
+                              {ticket.droppingPoint ? (
+                                <span className="st-city-point">
+                                  dropping · {ticket.droppingPoint}
+                                </span>
+                              ) : null}
+                            </div>
                           </div>
-                          <span className="st-arrow" aria-hidden="true">
-                            <SharpArrow className="st-arrow-icon" />
-                          </span>
-                          <div className="st-city st-city-right">
-                            <span className="st-label">{routeLabels.to}</span>
-                            <strong className="st-city-name">{ticket.to}</strong>
-                            {ticket.droppingPoint ? (
-                              <span className="st-city-point">
-                                dropping · {ticket.droppingPoint}
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
+                        ) : null}
 
                         <div className="st-details-grid">
+                          {!isSwappableRouteMode(ticket.mode) ? (
+                            <>
+                              <div>
+                                <span className="st-label">{routeLabels.from}</span>
+                                <p className="st-val">{ticket.from}</p>
+                              </div>
+                              <div>
+                                <span className="st-label">{routeLabels.to}</span>
+                                <p className="st-val">{ticket.to}</p>
+                              </div>
+                            </>
+                          ) : null}
                           <div>
-                            <span className="st-label">journey date</span>
+                            <span className="st-label">
+                              {getScheduleLabels(ticket.mode).dateLabel}
+                            </span>
                             <p className="st-val">{formatDisplayDate(ticket.date)}</p>
                           </div>
                           <div>
-                            <span className="st-label">journey time</span>
+                            <span className="st-label">
+                              {getScheduleLabels(ticket.mode).timeLabel}
+                            </span>
                             <p className="st-val">
                               {formatDisplayTime(ticket.departureTime)}
                             </p>
@@ -742,20 +770,43 @@ function TicketSeekerScreen({
                               {formatTicketCount(ticketPricing.ticketCount, ticket.mode)}
                             </p>
                           </div>
-                          <div>
-                            <span className="st-label">{getSeatClassLabel(ticket.mode)}</span>
-                            <p className="st-val">{ticket.seatClass}</p>
-                          </div>
-                          <div
-                            className={
-                              ticket.mode === 'train'
-                                ? undefined
-                                : 'st-detail-full'
-                            }
-                          >
-                            <span className="st-label">fare (per {unitLabel})</span>
-                            <SeekerFareSummary ticket={ticket} />
-                          </div>
+                          {!showSeatClass ? (
+                            <>
+                              <div>
+                                <span className="st-label">fare (per {unitLabel})</span>
+                                <SeekerFareSummary ticket={ticket} />
+                              </div>
+                              {seatPref ? (
+                                <div className="st-detail-full">
+                                  <span className="st-label">seat allowed for</span>
+                                  <p className="st-val">{seatPref}</p>
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <>
+                              <div>
+                                <span className="st-label">{getSeatClassLabel(ticket.mode)}</span>
+                                <p className="st-val">{ticket.seatClass}</p>
+                              </div>
+                              {seatPref ? (
+                                <div>
+                                  <span className="st-label">seat allowed for</span>
+                                  <p className="st-val">{seatPref}</p>
+                                </div>
+                              ) : null}
+                              <div
+                                className={
+                                  ticket.mode === 'train' || seatPref
+                                    ? undefined
+                                    : 'st-detail-full'
+                                }
+                              >
+                                <span className="st-label">fare (per {unitLabel})</span>
+                                <SeekerFareSummary ticket={ticket} />
+                              </div>
+                            </>
+                          )}
                         </div>
 
                         {ticket.notes ? (

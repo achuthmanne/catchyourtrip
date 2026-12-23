@@ -56,13 +56,24 @@ export default async function handler(req, res) {
   const priceText = ticket.price ? `₹${ticket.price}/${unit}` : '';
   const modeLabel = ticket.mode ? ticket.mode.toUpperCase() : 'TICKET';
 
-  const title = `${ticket.service_name} · ${ticket.origin} to ${ticket.destination} (${humanDate}) ${priceText ? `— ${priceText} ` : ''}| catch your ticket`;
-  const description = `${qtyText} available (${modeLabel}) from ${ticket.origin} to ${ticket.destination} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}. Seat/Type: ${ticket.seat_class || 'Standard'}. Connect directly on WhatsApp via catch your ticket.`;
+  const titlePlace =
+    ticket.mode === 'movie'
+      ? `${ticket.destination}, ${ticket.origin}`
+      : `${ticket.origin} to ${ticket.destination}`;
+  const descPlace =
+    ticket.mode === 'movie'
+      ? `at ${ticket.destination}, ${ticket.origin}`
+      : `from ${ticket.origin} to ${ticket.destination}`;
+
+  const showSeatClass =
+    ticket.mode !== 'cab' && ticket.mode !== 'movie';
+  const title = `${ticket.service_name} · ${titlePlace} (${humanDate}) ${priceText ? `— ${priceText} ` : ''}| catch your ticket`;
+  const description = `${qtyText} available (${modeLabel}) ${descPlace} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}.${showSeatClass ? ` Class/Seat: ${ticket.seat_class || 'Standard'}.` : ''} Connect directly on WhatsApp via catch your ticket.`;
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: `${ticket.service_name} (${ticket.origin} to ${ticket.destination})`,
+    name: `${ticket.service_name} (${titlePlace})`,
     description,
     category: ticket.mode,
     image: `${SITE_ORIGIN}/og-share.jpg`,
@@ -106,13 +117,13 @@ export default async function handler(req, res) {
     <main>
       <p><a href="${SITE_ORIGIN}/seeker/${escapeXml(ticket.mode)}">Browse all ${escapeXml(ticket.mode)} listings</a></p>
       <h1>${escapeXml(ticket.service_name)}</h1>
-      <p>${escapeXml(ticket.origin)} to ${escapeXml(ticket.destination)}</p>
+      <p>${escapeXml(titlePlace)}</p>
       <ul>
         <li>Category: ${escapeXml(ticket.mode)}</li>
         <li>Date: ${escapeXml(humanDate)}</li>
         ${ticket.departure_time ? `<li>Time: ${escapeXml(ticket.departure_time)}</li>` : ''}
         <li>Available: ${escapeXml(qtyText)}</li>
-        <li>Type / Seat: ${escapeXml(ticket.seat_class || 'Standard')}</li>
+        ${showSeatClass ? `<li>Class / Seat: ${escapeXml(ticket.seat_class || 'Standard')}</li>` : ''}
         ${priceText ? `<li>Fare: ${escapeXml(priceText)}</li>` : ''}
         ${ticket.whatsapp_verified ? '<li>Seller WhatsApp Verified</li>' : ''}
       </ul>

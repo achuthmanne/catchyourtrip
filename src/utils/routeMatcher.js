@@ -101,10 +101,23 @@ export function evaluateTicketMatch(ticket, fromQuery, toQuery) {
   return { matched: false, matchType: 'none' };
 }
 
+export function isSwappableRouteMode(mode) {
+  return mode === 'train' || mode === 'bus' || mode === 'cab';
+}
+
 export function getRouteCardLabels(mode) {
-  return mode === 'cab'
-    ? { from: 'pickup', to: 'drop' }
-    : { from: 'from', to: 'to' };
+  if (mode === 'cab') {
+    return { from: 'pickup', to: 'drop', waFrom: 'Pickup', waTo: 'Drop' };
+  }
+  if (mode === 'movie') {
+    return {
+      from: 'city / area',
+      to: 'theatre / mall',
+      waFrom: 'City',
+      waTo: 'Theatre',
+    };
+  }
+  return { from: 'from', to: 'to', waFrom: 'From', waTo: 'To' };
 }
 
 export function doesTicketMatchUrgentRequest(ticket, urgentReq) {

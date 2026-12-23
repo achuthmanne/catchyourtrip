@@ -8,11 +8,16 @@ import ShareTicketModal from './ShareTicketModal';
 import { loadPublicTicketById } from '../data/ticketsStore';
 import {
   formatTicketCount,
+  getScheduleLabels,
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
+  showsSeatClass,
 } from '../utils/pricing';
-import { getRouteCardLabels } from '../utils/routeMatcher';
+import {
+  getRouteCardLabels,
+  isSwappableRouteMode,
+} from '../utils/routeMatcher';
 import { formatDisplayTime } from '../utils/timeFormat';
 import {
   buildSeekerWhatsAppHref,
@@ -74,6 +79,8 @@ function TicketDetailScreen({
 
   const pricing = ticket ? getTicketPricing(ticket) : null;
   const unitLabel = ticket ? getUnitLabel(ticket.mode) : 'ticket';
+  const showSeatClass = ticket ? showsSeatClass(ticket.mode) : true;
+  const seatPref = ticket ? formatSeatPrefBadge(ticket.seatPreference) : '';
   const routeLabels = ticket ? getRouteCardLabels(ticket.mode) : { from: 'from', to: 'to' };
 
   return (
@@ -138,7 +145,11 @@ function TicketDetailScreen({
         ) : (
           <div className="ticket-detail-card-wrap">
             <article className="seeker-ticket-card">
-              <div className="seeker-ticket-body">
+              <div
+                className={`seeker-ticket-body ${
+                  isSwappableRouteMode(ticket.mode) ? '' : 'is-no-route'
+                }`}
+              >
                 <div className="seeker-card-top">
                   <div className="seeker-card-pills">
                     <span className="st-mode-pill">{ticket.mode}</span>
@@ -147,11 +158,6 @@ function TicketDetailScreen({
                         savings={pricing.savings}
                         discountPercent={pricing.discountPercent}
                       />
-                    ) : null}
-                    {formatSeatPrefBadge(ticket.seatPreference) ? (
-                      <span className="st-pref-pill">
-                        {formatSeatPrefBadge(ticket.seatPreference)}
-                      </span>
                     ) : null}
                   </div>
                   {ticket.availability === 'on hold' ? (
@@ -163,37 +169,55 @@ function TicketDetailScreen({
 
                 <h1 className="st-service-name">{ticket.serviceName}</h1>
 
-                <div className="st-route-box">
-                  <div className="st-city">
-                    <span className="st-label">{routeLabels.from}</span>
-                    <strong className="st-city-name">{ticket.from}</strong>
-                    {ticket.boardingPoint ? (
-                      <span className="st-city-point">
-                        boarding · {ticket.boardingPoint}
-                      </span>
-                    ) : null}
+                {isSwappableRouteMode(ticket.mode) ? (
+                  <div className="st-route-box">
+                    <div className="st-city">
+                      <span className="st-label">{routeLabels.from}</span>
+                      <strong className="st-city-name">{ticket.from}</strong>
+                      {ticket.boardingPoint ? (
+                        <span className="st-city-point">
+                          boarding · {ticket.boardingPoint}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="st-arrow" aria-hidden="true">
+                      <SharpArrow className="st-arrow-icon" />
+                    </span>
+                    <div className="st-city st-city-right">
+                      <span className="st-label">{routeLabels.to}</span>
+                      <strong className="st-city-name">{ticket.to}</strong>
+                      {ticket.droppingPoint ? (
+                        <span className="st-city-point">
+                          dropping · {ticket.droppingPoint}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
-                  <span className="st-arrow" aria-hidden="true">
-                    <SharpArrow className="st-arrow-icon" />
-                  </span>
-                  <div className="st-city st-city-right">
-                    <span className="st-label">{routeLabels.to}</span>
-                    <strong className="st-city-name">{ticket.to}</strong>
-                    {ticket.droppingPoint ? (
-                      <span className="st-city-point">
-                        dropping · {ticket.droppingPoint}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
+                ) : null}
 
                 <div className="st-details-grid">
+                  {!isSwappableRouteMode(ticket.mode) ? (
+                    <>
+                      <div>
+                        <span className="st-label">{routeLabels.from}</span>
+                        <p className="st-val">{ticket.from}</p>
+                      </div>
+                      <div>
+                        <span className="st-label">{routeLabels.to}</span>
+                        <p className="st-val">{ticket.to}</p>
+                      </div>
+                    </>
+                  ) : null}
                   <div>
-                    <span className="st-label">journey date</span>
+                    <span className="st-label">
+                      {getScheduleLabels(ticket.mode).dateLabel}
+                    </span>
                     <p className="st-val">{formatDisplayDate(ticket.date)}</p>
                   </div>
                   <div>
-                    <span className="st-label">journey time</span>
+                    <span className="st-label">
+                      {getScheduleLabels(ticket.mode).timeLabel}
+                    </span>
                     <p className="st-val">
                       {formatDisplayTime(ticket.departureTime)}
                     </p>
@@ -210,36 +234,77 @@ function TicketDetailScreen({
                       {formatTicketCount(pricing.ticketCount, ticket.mode)}
                     </p>
                   </div>
-                  <div>
-                    <span className="st-label">
-                      {getSeatClassLabel(ticket.mode)}
-                    </span>
-                    <p className="st-val">{ticket.seatClass}</p>
-                  </div>
-                  <div
-                    className={
-                      ticket.mode === 'train' ? undefined : 'st-detail-full'
-                    }
-                  >
-                    <span className="st-label">fare (per {unitLabel})</span>
-                    {pricing.sellingPrice ? (
-                      <div className="st-fare-block">
-                        <p className="st-val st-fare">
-                          <span className="st-selling-price">
-                            ₹{pricing.sellingPrice}
-                          </span>
-                          {pricing.hasDiscount ? (
-                            <span className="st-original-strike">
-                              ₹{pricing.originalPrice}
-                            </span>
-                          ) : null}
-                          <span className="st-per-ticket">/ {unitLabel}</span>
-                        </p>
+                  {!showSeatClass ? (
+                    <>
+                      <div>
+                        <span className="st-label">fare (per {unitLabel})</span>
+                        {pricing.sellingPrice ? (
+                          <div className="st-fare-block">
+                            <p className="st-val st-fare">
+                              <span className="st-selling-price">
+                                ₹{pricing.sellingPrice}
+                              </span>
+                              {pricing.hasDiscount ? (
+                                <span className="st-original-strike">
+                                  ₹{pricing.originalPrice}
+                                </span>
+                              ) : null}
+                              <span className="st-per-ticket">/ {unitLabel}</span>
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="st-val st-fare">—</p>
+                        )}
                       </div>
-                    ) : (
-                      <p className="st-val st-fare">—</p>
-                    )}
-                  </div>
+                      {seatPref ? (
+                        <div className="st-detail-full">
+                          <span className="st-label">seat allowed for</span>
+                          <p className="st-val">{seatPref}</p>
+                        </div>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <span className="st-label">
+                          {getSeatClassLabel(ticket.mode)}
+                        </span>
+                        <p className="st-val">{ticket.seatClass}</p>
+                      </div>
+                      {seatPref ? (
+                        <div>
+                          <span className="st-label">seat allowed for</span>
+                          <p className="st-val">{seatPref}</p>
+                        </div>
+                      ) : null}
+                      <div
+                        className={
+                          ticket.mode === 'train' || seatPref
+                            ? undefined
+                            : 'st-detail-full'
+                        }
+                      >
+                        <span className="st-label">fare (per {unitLabel})</span>
+                        {pricing.sellingPrice ? (
+                          <div className="st-fare-block">
+                            <p className="st-val st-fare">
+                              <span className="st-selling-price">
+                                ₹{pricing.sellingPrice}
+                              </span>
+                              {pricing.hasDiscount ? (
+                                <span className="st-original-strike">
+                                  ₹{pricing.originalPrice}
+                                </span>
+                              ) : null}
+                              <span className="st-per-ticket">/ {unitLabel}</span>
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="st-val st-fare">—</p>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {ticket.notes ? <p className="st-notes">{ticket.notes}</p> : null}

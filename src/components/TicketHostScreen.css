@@ -227,6 +227,10 @@
   gap: 10px;
 }
 
+.route-grid.is-no-swap {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .field-wrap {
   display: flex;
   flex-direction: column;
@@ -906,6 +910,13 @@
   padding: 0 18px;
 }
 
+.boarding-pass-body.is-no-route .bp-details-grid,
+.boarding-pass-body.is-no-route .bp-notes,
+.boarding-pass-body.is-no-route .bp-vote-summary {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 .bp-details-grid > div {
   min-width: 0;
 }
@@ -1566,6 +1577,10 @@
     gap: 3px;
   }
 
+  .route-grid.is-no-swap .field-wrap {
+    padding-right: 14px;
+  }
+
   .route-grid .field-wrap:first-child {
     border-bottom: 1px solid #e4e4e7;
   }
@@ -1648,6 +1663,13 @@
   .bp-notes,
   .bp-vote-summary {
     padding: 0 10px;
+  }
+
+  .boarding-pass-body.is-no-route .bp-details-grid,
+  .boarding-pass-body.is-no-route .bp-notes,
+  .boarding-pass-body.is-no-route .bp-vote-summary {
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .bp-label {

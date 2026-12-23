@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Mail,
+  MapPin,
   MessageCircle,
   Send,
   Share2,
@@ -14,6 +15,7 @@ import {
   getTicketPricing,
   getUnitLabel,
 } from '../utils/pricing';
+import { isSwappableRouteMode } from '../utils/routeMatcher';
 import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
 import {
   buildEmailShareHref,
@@ -115,9 +117,20 @@ function ShareTicketModal({ ticket, onClose }) {
           </div>
 
           <div className="stm-route-row">
-            <span>{ticket.from}</span>
-            <SharpArrow className="stm-route-arrow" />
-            <span>{ticket.to}</span>
+            {isSwappableRouteMode(ticket.mode) ? (
+              <>
+                <span>{ticket.from}</span>
+                <SharpArrow className="stm-route-arrow" />
+                <span>{ticket.to}</span>
+              </>
+            ) : (
+              <>
+                <MapPin size={14} strokeWidth={2.3} className="stm-route-arrow" />
+                <span>{ticket.to}</span>
+                <span className="stm-venue-sep">·</span>
+                <span className="stm-venue-city">{ticket.from}</span>
+              </>
+            )}
           </div>
 
           <p className="stm-preview-meta">

@@ -29,8 +29,19 @@ export function getSeatClassLabel(mode) {
   return mode === 'cab' ? 'seat & cab type' : 'class & seat';
 }
 
+export function showsSeatClass(mode) {
+  return mode !== 'cab' && mode !== 'movie';
+}
+
 export function getDefaultSeatClass(mode) {
   return mode === 'cab' ? 'Shared Seat' : 'Standard';
+}
+
+export function getScheduleLabels(mode) {
+  if (mode === 'movie') {
+    return { dateLabel: 'show date', timeLabel: 'show time' };
+  }
+  return { dateLabel: 'journey date', timeLabel: 'journey time' };
 }
 
 export function formatTicketCount(count, mode) {

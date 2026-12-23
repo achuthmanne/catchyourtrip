@@ -161,6 +161,16 @@
   flex-shrink: 0;
 }
 
+.stm-venue-sep {
+  color: #a1a1aa;
+  font-weight: 500;
+}
+
+.stm-venue-city {
+  color: #52525b;
+  font-weight: 600;
+}
+
 .stm-preview-meta {
   margin: 0;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
