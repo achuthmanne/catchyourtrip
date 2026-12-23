@@ -65,6 +65,7 @@ export default async function handler(req, res) {
     name: `${ticket.service_name} (${ticket.origin} to ${ticket.destination})`,
     description,
     category: ticket.mode,
+    image: `${SITE_ORIGIN}/og-share.jpg`,
     url: canonicalUrl,
     offers: {
       '@type': 'Offer',
@@ -90,9 +91,15 @@ export default async function handler(req, res) {
     <meta property="og:title" content="${escapeXml(title)}" />
     <meta property="og:description" content="${escapeXml(description)}" />
     <meta property="og:url" content="${escapeXml(canonicalUrl)}" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${SITE_ORIGIN}/og-share.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="537" />
+    <meta property="og:image:alt" content="catch your ticket — spare train, bus, cab, movie &amp; event tickets" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeXml(title)}" />
     <meta name="twitter:description" content="${escapeXml(description)}" />
+    <meta name="twitter:image" content="${SITE_ORIGIN}/og-share.jpg" />
     <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
   </head>
   <body>
