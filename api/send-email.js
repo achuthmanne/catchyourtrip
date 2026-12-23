@@ -48,20 +48,20 @@ function buildEmailShell({ heading, bodyHtml, ctaLabel, ctaHref, footerNote }) {
                   ${bodyHtml}
                 </div>
                 ${
-                  ctaLabel && ctaHref
+                      ctaLabel && ctaHref
                     ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:26px;">
                         <tr>
-                          <td style="border-radius:999px;border:1.5px solid #e4e4e7;background-color:#ffffff;">
-                            <a href="${escapeHtml(ctaHref)}" style="display:inline-block;text-decoration:none;color:#0a0a0a;">
+                          <td style="border-radius:999px;border:1.5px solid #0a0a0a;background-color:#ffffff;">
+                            <a href="${escapeHtml(ctaHref)}" style="display:block;text-decoration:none;color:#0a0a0a;">
                               <table role="presentation" cellspacing="0" cellpadding="0">
                                 <tr>
-                                  <td style="padding:0 12px 0 20px;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:#0a0a0a;white-space:nowrap;">
+                                  <td valign="middle" height="42" style="height:42px;padding:0 12px 0 20px;vertical-align:middle;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:700;line-height:1;color:#0a0a0a;white-space:nowrap;letter-spacing:-0.01em;">
                                     ${escapeHtml(ctaLabel)}
                                   </td>
-                                  <td style="padding:6px 6px 6px 0;">
+                                  <td valign="middle" style="padding:5px 5px 5px 0;vertical-align:middle;">
                                     <table role="presentation" cellspacing="0" cellpadding="0">
                                       <tr>
-                                        <td align="center" valign="middle" width="32" height="32" style="width:32px;height:32px;border-radius:999px;background-color:#0a0a0a;color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:700;line-height:32px;text-align:center;">
+                                        <td align="center" valign="middle" width="32" height="32" style="width:32px;height:32px;border-radius:999px;background-color:#0a0a0a;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1;vertical-align:middle;text-align:center;padding:0 0 2px 0;">
                                           &#8594;
                                         </td>
                                       </tr>
@@ -161,7 +161,7 @@ function buildUnverifiedAlertPayload(user, ticket) {
           Once WhatsApp OTP verification rolls out, verifying your number will display a <strong>Verified Seller</strong> badge so travelers can trust your listing right away. Remember to mark your ticket as <strong>On Hold</strong> or <strong>Sold</strong> once taken.
         </p>
       `,
-      ctaLabel: 'Manage your listing',
+      ctaLabel: 'Review in My Tickets',
       ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
       footerNote: `
         Questions or spam reports? Contact
@@ -170,6 +170,265 @@ function buildUnverifiedAlertPayload(user, ticket) {
       `,
     }),
   };
+}
+
+const DISLIKE_REASON_LABELS = {
+  wrong_details: 'Wrong ticket / details',
+  high_price: 'High / unfair price',
+  no_response: 'Already sold / no reply',
+  scam_suspect: 'Suspected scam',
+};
+
+function getSupabaseAdminCreds() {
+  const url =
+    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    '';
+  return { url, serviceKey };
+}
+
+async function supabaseAdminFetch(path, options = {}) {
+  const { url, serviceKey } = getSupabaseAdminCreds();
+  if (!url || !serviceKey) return { ok: false, data: null };
+
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  });
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+  return { ok: res.ok, data };
+}
+
+function summarizeDislikeReasons(voteRows = []) {
+  const counts = {};
+  let scamCount = 0;
+  for (const row of voteRows) {
+    const key = row?.reason || 'other';
+    if (key === 'scam_suspect') scamCount += 1;
+    const label = DISLIKE_REASON_LABELS[key] || 'Community report';
+    counts[label] = (counts[label] || 0) + 1;
+  }
+  const summary = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, n]) => `${label} (${n})`)
+    .join(', ');
+  return { summary: summary || 'Community feedback', scamCount };
+}
+
+function buildDislikeWarningPayload(host, ticket, reasonsSummary, dislikesCount) {
+  const firstName = escapeHtml(
+    String(host?.name || host?.email?.split('@')[0] || 'there')
+      .trim()
+      .split(/\s+/)[0] || 'there',
+  );
+  const mode = escapeHtml(String(ticket?.mode || 'ticket').toLowerCase());
+  const serviceName = escapeHtml(ticket?.service_name || 'Your listing');
+  const fromCity = escapeHtml(ticket?.origin || '—');
+  const toCity = escapeHtml(ticket?.destination || '—');
+  const date = escapeHtml(ticket?.journey_date || '—');
+
+  return {
+    from: 'catch your ticket <alerts@catchyourticket.in>',
+    reply_to: 'support@catchyourticket.in',
+    to: [host.email],
+    subject: 'Action needed: Seekers flagged your ticket listing',
+    html: buildEmailShell({
+      heading: 'Review your ticket listing',
+      bodyHtml: `
+        <p style="margin:0 0 14px;">Hi ${firstName},</p>
+        <p style="margin:0 0 16px;">
+          ${dislikesCount} travelers recently flagged your live ${mode} listing on <strong>catch your ticket</strong>. Please take a moment to review it:
+        </p>
+        <div style="padding:14px 16px;border-radius:12px;border:1px solid #e4e4e7;background-color:#fafafa;margin:0 0 16px;">
+          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
+          <p style="margin:0 0 6px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
+            ${fromCity}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toCity}
+          </p>
+          <p style="margin:0 0 8px;font-size:12.5px;color:#71717a;">Date: ${date}</p>
+          <p style="margin:0;padding-top:8px;border-top:1px dashed #e4e4e7;font-size:12.5px;color:#ef233c;font-weight:600;">
+            Reported issues: ${escapeHtml(reasonsSummary)}
+          </p>
+        </div>
+        <p style="margin:0;">
+          Please check that your route, fare, and seat details are accurate. If your ticket has already been taken, mark it as <strong>Sold</strong> or delete it in My Tickets. Listings reaching 5 net reports (or 3 scam reports) are automatically hidden from search to protect travelers.
+        </p>
+      `,
+      ctaLabel: 'Review in My Tickets',
+      ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
+      footerNote: `
+        Think this was flagged by mistake? Contact
+        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
+        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
+      `,
+    }),
+  };
+}
+
+function buildListingHiddenPayload(host, ticket, reasonsSummary) {
+  const firstName = escapeHtml(
+    String(host?.name || host?.email?.split('@')[0] || 'there')
+      .trim()
+      .split(/\s+/)[0] || 'there',
+  );
+  const serviceName = escapeHtml(ticket?.service_name || 'Your listing');
+  const fromCity = escapeHtml(ticket?.origin || '—');
+  const toCity = escapeHtml(ticket?.destination || '—');
+  const date = escapeHtml(ticket?.journey_date || '—');
+
+  return {
+    from: 'catch your ticket <alerts@catchyourticket.in>',
+    reply_to: 'support@catchyourticket.in',
+    to: [host.email],
+    subject: 'Your ticket listing has been hidden from search',
+    html: buildEmailShell({
+      heading: 'Your listing has been hidden',
+      bodyHtml: `
+        <p style="margin:0 0 14px;">Hi ${firstName},</p>
+        <p style="margin:0 0 16px;">
+          Your listing below has been automatically hidden from public search after receiving multiple community reports:
+        </p>
+        <div style="padding:14px 16px;border-radius:12px;border:1px solid #fecdd3;background-color:#fff5f6;margin:0 0 16px;">
+          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
+          <p style="margin:0 0 6px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
+            ${fromCity}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toCity}
+          </p>
+          <p style="margin:0 0 8px;font-size:12.5px;color:#52525b;">Date: ${date}</p>
+          <p style="margin:0;padding-top:8px;border-top:1px dashed #fecdd3;font-size:12.5px;color:#ef233c;font-weight:600;">
+            Status: Hidden from seekers · Reason: ${escapeHtml(reasonsSummary)}
+          </p>
+        </div>
+        <p style="margin:0;">
+          If this ticket is genuine and you believe these reports were sent in error, reply to this email or write to <strong>support@catchyourticket.in</strong> with your ticket details for review.
+        </p>
+      `,
+      ctaLabel: 'Open My Tickets',
+      ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
+      footerNote: `
+        Need help or want to appeal? Write to
+        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
+        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
+      `,
+    }),
+  };
+}
+
+async function handleTicketVoteModeration(reqUser, ticketId, resendApiKey) {
+  const { url, serviceKey } = getSupabaseAdminCreds();
+  if (!url || !serviceKey || !ticketId) {
+    return { ok: true, action: 'skipped', hidden: false };
+  }
+
+  // Confirm caller actually cast a dislike on this ticket
+  const callerVote = await supabaseAdminFetch(
+    `ticket_votes?select=id&ticket_id=eq.${encodeURIComponent(ticketId)}&auth_user_id=eq.${encodeURIComponent(reqUser.id)}&vote_type=eq.dislike&limit=1`,
+  );
+  if (
+    !callerVote.ok ||
+    !Array.isArray(callerVote.data) ||
+    !callerVote.data[0]
+  ) {
+    return { ok: true, action: 'not_found', hidden: false };
+  }
+
+  const ticketRes = await supabaseAdminFetch(
+    `tickets?select=id,host_id,mode,service_name,origin,destination,journey_date,dislike_alert_sent,is_hidden&id=eq.${encodeURIComponent(ticketId)}&limit=1`,
+  );
+  const ticket =
+    ticketRes.ok && Array.isArray(ticketRes.data) ? ticketRes.data[0] : null;
+  if (!ticket || ticket.is_hidden) {
+    return { ok: true, action: 'already_hidden', hidden: Boolean(ticket?.is_hidden) };
+  }
+
+  const votesRes = await supabaseAdminFetch(
+    `ticket_votes?select=vote_type,reason&ticket_id=eq.${encodeURIComponent(ticketId)}`,
+  );
+  const allVotes = Array.isArray(votesRes.data) ? votesRes.data : [];
+  const likes = allVotes.filter((v) => v.vote_type === 'like').length;
+  const dislikeRows = allVotes.filter((v) => v.vote_type === 'dislike');
+  const dislikes = dislikeRows.length;
+
+  // Net-score protection: if Likes >= Dislikes (e.g. 5 Likes vs 3 Dislikes), do nothing
+  if (dislikes <= likes) {
+    return { ok: true, action: 'net_positive', hidden: false };
+  }
+
+  const { summary, scamCount } = summarizeDislikeReasons(dislikeRows);
+  const shouldHide = dislikes >= 5 || scamCount >= 3;
+  const shouldWarn = dislikes >= 3 && !ticket.dislike_alert_sent;
+
+  if (!shouldHide && !shouldWarn) {
+    return { ok: true, action: 'below_threshold', hidden: false };
+  }
+
+  const hostRes = await supabaseAdminFetch(
+    `hosts?select=id,name,email&id=eq.${encodeURIComponent(ticket.host_id)}&limit=1`,
+  );
+  const host =
+    hostRes.ok && Array.isArray(hostRes.data) ? hostRes.data[0] : null;
+
+  if (shouldHide) {
+    await supabaseAdminFetch(
+      `tickets?id=eq.${encodeURIComponent(ticket.id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          is_hidden: true,
+          dislike_alert_sent: true,
+          hidden_reason: summary,
+        }),
+      },
+    );
+
+    if (host?.email && resendApiKey) {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(buildListingHiddenPayload(host, ticket, summary)),
+      });
+    }
+
+    return { ok: true, action: 'hidden', hidden: true };
+  }
+
+  // Stage 1: >= 3 net dislikes -> send 1 warning alert email
+  await supabaseAdminFetch(
+    `tickets?id=eq.${encodeURIComponent(ticket.id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ dislike_alert_sent: true }),
+    },
+  );
+
+  if (host?.email && resendApiKey) {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(
+        buildDislikeWarningPayload(host, ticket, summary, dislikes),
+      ),
+    });
+  }
+
+  return { ok: true, action: 'warned', hidden: false };
 }
 
 async function verifySupabaseUser(accessToken) {
@@ -221,6 +480,15 @@ export default async function handler(req, res) {
       ? JSON.parse(req.body || '{}')
       : req.body || {};
   const emailType = body.type;
+
+  if (emailType === 'ticket_vote_moderation') {
+    const modResult = await handleTicketVoteModeration(
+      user,
+      body.ticketId,
+      resendApiKey,
+    );
+    return res.status(200).json(modResult);
+  }
 
   let emailPayload;
   if (emailType === 'welcome') {

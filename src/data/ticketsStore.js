@@ -39,6 +39,8 @@ function mapRowToTicket(row) {
       typeof row.whatsapp_verified === 'boolean' ? row.whatsapp_verified : null,
     likesCount: Number(row.likes_count) || 0,
     dislikesCount: Number(row.dislikes_count) || 0,
+    isHidden: Boolean(row.is_hidden),
+    hiddenReason: row.hidden_reason || '',
     hostName: row.host_name,
     notes: row.notes || '',
     availability: row.availability,

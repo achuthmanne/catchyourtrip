@@ -573,11 +573,26 @@
 .st-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 12px 18px;
+  padding: 0 18px;
 }
 
 .st-details-grid > div {
   min-width: 0;
+}
+
+.st-details-grid > div:nth-child(even):not(.st-detail-full) {
+  text-align: right;
+  justify-self: end;
+}
+
+.st-details-grid > div:nth-child(even):not(.st-detail-full) .st-val,
+.st-details-grid > div:nth-child(even):not(.st-detail-full) .st-fare-tags {
+  justify-content: flex-end;
+}
+
+.st-details-grid > div:nth-child(even):not(.st-detail-full) .st-fare-block {
+  align-items: flex-end;
 }
 
 .st-detail-full {
@@ -667,6 +682,7 @@
 
 .st-notes {
   margin: 14px 0 0;
+  padding: 0 18px;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.84rem;
   line-height: 1.5;
@@ -722,8 +738,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding-top: 2px;
+  gap: 5px;
+  padding-top: 10px;
 }
 
 .st-phone-text {
@@ -735,6 +751,7 @@
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.86rem;
   font-weight: 500;
+  line-height: 1.25;
   color: #0a0a0a;
 }
 
@@ -1112,6 +1129,7 @@
   .st-details-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;
+    padding: 0 10px;
   }
 
   .st-label {
@@ -1128,6 +1146,7 @@
 
   .st-notes {
     margin-top: 10px;
+    padding: 0 10px;
     font-size: 0.8rem;
   }
 
@@ -1137,21 +1156,13 @@
   }
 
   .st-host-meta {
-    flex: 1 1 140px;
-    gap: 6px;
+    flex: 1 1 150px;
+    gap: 4px;
+    padding-top: 8px;
   }
 
   .st-phone-text {
     font-size: 0.8rem;
-  }
-
-  .st-stub-actions {
-    width: 100%;
-    align-items: flex-end;
-  }
-
-  .st-host-meta {
-    padding-top: 0;
   }
 
   .st-vote-btn {
@@ -1191,10 +1202,12 @@
 
   .st-host-meta {
     flex: none;
+    padding-top: 0;
   }
 
-  .st-phone-text {
-    flex: none;
+  .st-stub-actions {
+    width: 100%;
+    align-items: flex-end;
   }
 
   .st-wa-cta {

@@ -3,7 +3,10 @@
 
 alter table public.tickets
   add column if not exists likes_count integer not null default 0,
-  add column if not exists dislikes_count integer not null default 0;
+  add column if not exists dislikes_count integer not null default 0,
+  add column if not exists dislike_alert_sent boolean not null default false,
+  add column if not exists is_hidden boolean not null default false,
+  add column if not exists hidden_reason text;
 
 create table if not exists public.ticket_votes (
   id uuid primary key default gen_random_uuid(),
@@ -144,6 +147,7 @@ select
   created_at
 from public.tickets
 where availability in ('available', 'on hold')
-  and journey_date >= current_date;
+  and journey_date >= current_date
+  and is_hidden = false;
 
 grant select on public.active_tickets to anon, authenticated;

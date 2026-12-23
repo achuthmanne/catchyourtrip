@@ -75,7 +75,34 @@ export async function submitTicketVote({
     };
   }
 
-  return { ok: true };
+  let hidden = false;
+  if (voteType === 'dislike') {
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+      if (accessToken) {
+        const modRes = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            type: 'ticket_vote_moderation',
+            ticketId,
+          }),
+        });
+        const modJson = await modRes.json().catch(() => ({}));
+        hidden = Boolean(modJson?.hidden);
+      }
+    } catch {
+      // Non-fatal: vote was already saved cleanly
+    }
+  }
+
+  return { ok: true, hidden };
 }
 
 export async function removeTicketVote({ ticketId, authUserId }) {

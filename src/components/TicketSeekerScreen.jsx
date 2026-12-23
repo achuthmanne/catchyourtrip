@@ -355,17 +355,19 @@ function TicketSeekerScreen({
       [ticket.id]: { voteType: 'dislike', reason: selectedReason },
     }));
     setTickets((prev) =>
-      prev.map((item) => {
-        if (item.id !== ticket.id) return item;
-        return {
-          ...item,
-          dislikesCount: (item.dislikesCount || 0) + 1,
-          likesCount:
-            prevVote === 'like'
-              ? Math.max(0, (item.likesCount || 0) - 1)
-              : item.likesCount || 0,
-        };
-      }),
+      res.hidden
+        ? prev.filter((item) => item.id !== ticket.id)
+        : prev.map((item) => {
+            if (item.id !== ticket.id) return item;
+            return {
+              ...item,
+              dislikesCount: (item.dislikesCount || 0) + 1,
+              likesCount:
+                prevVote === 'like'
+                  ? Math.max(0, (item.likesCount || 0) - 1)
+                  : item.likesCount || 0,
+            };
+          }),
     );
     setDislikeTicket(null);
     return { ok: true };
@@ -794,10 +796,10 @@ function TicketSeekerScreen({
                           >
                             hosted by {ticket.hostName || 'Verified Traveler'}
                           </span>
-                          {ticket.whatsappVerified !== false ? (
-                            <VerifiedSellerBadge variant="stamp" />
-                          ) : null}
+                          {/* Temporary preview: show VerifiedSellerBadge on all cards for layout inspection */}
+                          <VerifiedSellerBadge variant="stamp" />
                         </div>
+
                         <div className="st-stub-actions">
                           <a
                             href={buildWhatsAppHref(ticket)}
