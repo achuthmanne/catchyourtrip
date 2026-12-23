@@ -796,8 +796,9 @@ function TicketSeekerScreen({
                           >
                             hosted by {ticket.hostName || 'Verified Traveler'}
                           </span>
-                          {/* Temporary preview: show VerifiedSellerBadge on all cards for layout inspection */}
-                          <VerifiedSellerBadge variant="stamp" />
+                          {ticket.whatsappVerified === true ? (
+                            <VerifiedSellerBadge variant="stamp" />
+                          ) : null}
                         </div>
 
                         <div className="st-stub-actions">
