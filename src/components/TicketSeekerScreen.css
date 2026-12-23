@@ -771,14 +771,15 @@
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-.st-vote-btn:hover:not(:disabled) {
-  border-color: #0a0a0a;
+.st-vote-btn.is-like:hover:not(:disabled) {
+  border-color: #16a34a;
+  color: #15803d;
 }
 
 .st-vote-btn.is-like.is-active {
-  background-color: #0a0a0a;
-  border-color: #0a0a0a;
-  color: #ffffff;
+  background-color: #f0fdf4;
+  border-color: #16a34a;
+  color: #15803d;
 }
 
 .st-vote-btn.is-dislike:hover:not(:disabled) {
