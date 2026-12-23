@@ -21,7 +21,20 @@ export function getTicketPricing(ticket) {
   };
 }
 
-export function formatTicketCount(count) {
+export function getUnitLabel(mode) {
+  return mode === 'cab' ? 'seat' : 'ticket';
+}
+
+export function getSeatClassLabel(mode) {
+  return mode === 'cab' ? 'seat & cab type' : 'class & seat';
+}
+
+export function getDefaultSeatClass(mode) {
+  return mode === 'cab' ? 'Shared Seat' : 'Standard';
+}
+
+export function formatTicketCount(count, mode) {
   const n = Math.max(1, Number(count) || 1);
-  return n === 1 ? '1 ticket' : `${n} tickets`;
+  const unit = getUnitLabel(mode);
+  return n === 1 ? `1 ${unit}` : `${n} ${unit}s`;
 }

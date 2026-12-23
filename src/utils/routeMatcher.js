@@ -101,6 +101,12 @@ export function evaluateTicketMatch(ticket, fromQuery, toQuery) {
   return { matched: false, matchType: 'none' };
 }
 
+export function getRouteCardLabels(mode) {
+  return mode === 'cab'
+    ? { from: 'pickup', to: 'drop' }
+    : { from: 'from', to: 'to' };
+}
+
 export function doesTicketMatchUrgentRequest(ticket, urgentReq) {
   if (!ticket || !urgentReq) return { matched: false, matchType: 'none' };
   if (ticket.availability === 'sold') return { matched: false, matchType: 'none' };

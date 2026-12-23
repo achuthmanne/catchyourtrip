@@ -13,9 +13,17 @@ import {
   removeTicketVote,
   submitTicketVote,
 } from '../data/votesStore';
-import { evaluateTicketMatch } from '../utils/routeMatcher';
+import {
+  evaluateTicketMatch,
+  getRouteCardLabels,
+} from '../utils/routeMatcher';
 import { searchStations } from '../utils/railwayLookup';
-import { formatTicketCount, getTicketPricing } from '../utils/pricing';
+import {
+  formatTicketCount,
+  getSeatClassLabel,
+  getTicketPricing,
+  getUnitLabel,
+} from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
 import './TicketSeekerScreen.css';
 
@@ -94,32 +102,40 @@ function formatSeatPrefBadge(pref) {
 function buildWhatsAppHref(ticket) {
   const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
   const pricing = getTicketPricing(ticket);
+  const unitLabel = getUnitLabel(ticket.mode);
+  const routeLabels = getRouteCardLabels(ticket.mode);
+  const fromCap =
+    routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
+  const toCap =
+    routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
   const text = [
     `Hi ${ticket.hostName || ''}!`,
-    `I saw your ${ticket.mode} ticket (${formatTicketCount(pricing.ticketCount)}) on catch your ticket:`,
+    `I saw your ${ticket.mode} ${unitLabel} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) on catch your ticket:`,
     `${ticket.serviceName}`,
     ticket.boardingPoint
-      ? `From: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
-      : `From: ${ticket.from}`,
+      ? `${fromCap}: ${ticket.from} (Boarding: ${ticket.boardingPoint})`
+      : `${fromCap}: ${ticket.from}`,
     ticket.droppingPoint
-      ? `To: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
-      : `To: ${ticket.to}`,
+      ? `${toCap}: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
+      : `${toCap}: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}`,
     ticket.departureTime
       ? `Time: ${formatDisplayTime(ticket.departureTime)}`
       : null,
-    ticket.seatClass ? `Class/Seat: ${ticket.seatClass}` : null,
+    ticket.seatClass
+      ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class/Seat'}: ${ticket.seatClass}`
+      : null,
     ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
     seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
     pricing.sellingPrice
-      ? `Fare: ₹${pricing.sellingPrice} / ticket${
+      ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
           pricing.hasDiscount
             ? ` (Original ₹${pricing.originalPrice}, ${pricing.discountPercent}% off)`
             : ''
         }`
       : null,
     '',
-    'Is this ticket still available?',
+    `Is this ${unitLabel} still available?`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -151,7 +167,7 @@ function SeekerFareSummary({ ticket }) {
         {hasDiscount ? (
           <span className="st-original-strike">₹{originalPrice}</span>
         ) : null}
-        <span className="st-per-ticket">/ ticket</span>
+        <span className="st-per-ticket">/ {getUnitLabel(ticket?.mode)}</span>
       </p>
     </div>
   );
@@ -682,6 +698,8 @@ function TicketSeekerScreen({
                 <div className="seeker-cards-grid">
                   {filteredTickets.map((ticket) => {
                     const ticketPricing = getTicketPricing(ticket);
+                    const unitLabel = getUnitLabel(ticket.mode);
+                    const routeLabels = getRouteCardLabels(ticket.mode);
                     return (
                     <article key={ticket.id} className="seeker-ticket-card">
                       <div className="seeker-ticket-body">
@@ -716,7 +734,7 @@ function TicketSeekerScreen({
 
                         <div className="st-route-box">
                           <div className="st-city">
-                            <span className="st-label">from</span>
+                            <span className="st-label">{routeLabels.from}</span>
                             <strong className="st-city-name">{ticket.from}</strong>
                             {ticket.boardingPoint ? (
                               <span className="st-city-point">
@@ -728,7 +746,7 @@ function TicketSeekerScreen({
                             <SharpArrow className="st-arrow-icon" />
                           </span>
                           <div className="st-city st-city-right">
-                            <span className="st-label">to</span>
+                            <span className="st-label">{routeLabels.to}</span>
                             <strong className="st-city-name">{ticket.to}</strong>
                             {ticket.droppingPoint ? (
                               <span className="st-city-point">
@@ -756,13 +774,13 @@ function TicketSeekerScreen({
                             </div>
                           ) : null}
                           <div>
-                            <span className="st-label">tickets available</span>
+                            <span className="st-label">{unitLabel}s available</span>
                             <p className="st-val">
-                              {formatTicketCount(ticketPricing.ticketCount)}
+                              {formatTicketCount(ticketPricing.ticketCount, ticket.mode)}
                             </p>
                           </div>
                           <div>
-                            <span className="st-label">class & seat</span>
+                            <span className="st-label">{getSeatClassLabel(ticket.mode)}</span>
                             <p className="st-val">{ticket.seatClass}</p>
                           </div>
                           <div
@@ -772,7 +790,7 @@ function TicketSeekerScreen({
                                 : 'st-detail-full'
                             }
                           >
-                            <span className="st-label">fare (per ticket)</span>
+                            <span className="st-label">fare (per {unitLabel})</span>
                             <SeekerFareSummary ticket={ticket} />
                           </div>
                         </div>
