@@ -826,6 +826,18 @@
   cursor: wait;
 }
 
+.st-vote-btn.is-share {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+
+.st-vote-btn.is-share:hover {
+  border-color: #0a0a0a;
+  background-color: #fafafa;
+  color: #0a0a0a;
+}
+
 .st-wa-cta {
   flex-shrink: 0;
   white-space: nowrap;
@@ -1180,6 +1192,12 @@
     height: 34px;
     padding: 0 10px;
     font-size: 0.75rem;
+  }
+
+  .st-vote-btn.is-share {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
   }
 
   .st-wa-cta {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
+import ShareTicketModal from './ShareTicketModal';
 import { loadPublicTicketById } from '../data/ticketsStore';
 import {
   formatTicketCount,
@@ -33,7 +34,7 @@ function TicketDetailScreen({
 }) {
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,17 +72,6 @@ function TicketDetailScreen({
     });
   }, [ticket]);
 
-  const handleCopyLink = async () => {
-    if (!ticket) return;
-    try {
-      await navigator.clipboard.writeText(buildTicketAbsoluteUrl(ticket));
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 1800);
-    } catch {
-      setCopiedLink(false);
-    }
-  };
-
   const pricing = ticket ? getTicketPricing(ticket) : null;
   const unitLabel = ticket ? getUnitLabel(ticket.mode) : 'ticket';
   const routeLabels = ticket ? getRouteCardLabels(ticket.mode) : { from: 'from', to: 'to' };
@@ -115,10 +105,10 @@ function TicketDetailScreen({
             <button
               type="button"
               className="ticket-detail-share-btn"
-              onClick={handleCopyLink}
+              onClick={() => setShareOpen(true)}
             >
-              {copiedLink ? <Check size={14} /> : <Link2 size={14} />}
-              <span>{copiedLink ? 'link copied' : 'copy ticket link'}</span>
+              <Share2 size={14} />
+              <span>share ticket</span>
             </button>
           ) : null}
         </div>
@@ -290,6 +280,12 @@ function TicketDetailScreen({
           </div>
         )}
       </main>
+
+      <ShareTicketModal
+        key={shareOpen && ticket ? ticket.id : 'detail-share-closed'}
+        ticket={shareOpen ? ticket : null}
+        onClose={() => setShareOpen(false)}
+      />
     </div>
   );
 }

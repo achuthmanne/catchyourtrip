@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Share2, ThumbsDown, ThumbsUp } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import DislikeReasonModal from './DislikeReasonModal';
+import ShareTicketModal from './ShareTicketModal';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
@@ -142,6 +143,7 @@ function TicketSeekerScreen({
   const [votingTicketId, setVotingTicketId] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [pendingVote, setPendingVote] = useState(null);
+  const [shareTicket, setShareTicket] = useState(null);
 
   const authUserId = currentUser?.authUserId || '';
   const effectiveUserVotes = useMemo(
@@ -829,6 +831,15 @@ function TicketSeekerScreen({
                               <ThumbsDown size={13} strokeWidth={2.2} />
                               <span>{ticket.dislikesCount || 0}</span>
                             </button>
+                            <button
+                              type="button"
+                              className="st-vote-btn is-share"
+                              onClick={() => setShareTicket(ticket)}
+                              aria-label="Share with friends or family"
+                              title="Share with friends or family"
+                            >
+                              <Share2 size={13} strokeWidth={2.2} />
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -869,6 +880,12 @@ function TicketSeekerScreen({
         submitting={Boolean(dislikeTicket && votingTicketId === dislikeTicket.id)}
         onClose={() => setDislikeTicket(null)}
         onSubmit={handleSubmitDislike}
+      />
+
+      <ShareTicketModal
+        key={shareTicket?.id || 'share-closed'}
+        ticket={shareTicket}
+        onClose={() => setShareTicket(null)}
       />
     </div>
   );

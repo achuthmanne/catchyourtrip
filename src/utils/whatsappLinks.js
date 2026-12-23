@@ -1,6 +1,7 @@
 import { formatTicketCount, getTicketPricing, getUnitLabel } from './pricing';
 import { getRouteCardLabels } from './routeMatcher';
 import { formatDisplayTime } from './timeFormat';
+import { buildTicketAbsoluteUrl } from './ticketSlug';
 
 export function formatDisplayDate(dateStr) {
   if (!dateStr) return '—';
@@ -61,4 +62,86 @@ export function buildSeekerWhatsAppHref(ticket) {
     .join('\n');
 
   return `https://wa.me/91${ticket.phone}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildPublicShareMessage(ticket) {
+  if (!ticket) return '';
+  const pricing = getTicketPricing(ticket);
+  const unitLabel = getUnitLabel(ticket.mode);
+  const routeLabels = getRouteCardLabels(ticket.mode);
+  const fromCap =
+    routeLabels.from.charAt(0).toUpperCase() + routeLabels.from.slice(1);
+  const toCap =
+    routeLabels.to.charAt(0).toUpperCase() + routeLabels.to.slice(1);
+  const shareUrl = buildTicketAbsoluteUrl(ticket);
+
+  return [
+    `Check out this ${ticket.mode} ${unitLabel} on catch your ticket:`,
+    `${ticket.serviceName} (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
+    `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`,
+    `Date: ${formatDisplayDate(ticket.date)}${
+      ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
+    }`,
+    ticket.seatClass
+      ? `${ticket.mode === 'cab' ? 'Seat / Type' : 'Class / Seat'}: ${ticket.seatClass}`
+      : null,
+    pricing.sellingPrice
+      ? `Fare: ₹${pricing.sellingPrice} / ${unitLabel}${
+          pricing.hasDiscount ? ` (${pricing.discountPercent}% off)` : ''
+        }`
+      : null,
+    '',
+    shareUrl,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+export function buildFriendWhatsAppShareHref(ticket) {
+  return `https://wa.me/?text=${encodeURIComponent(buildPublicShareMessage(ticket))}`;
+}
+
+export function buildTelegramShareHref(ticket) {
+  if (!ticket) return 'https://t.me';
+  const url = buildTicketAbsoluteUrl(ticket);
+  const pricing = getTicketPricing(ticket);
+  const unitLabel = getUnitLabel(ticket.mode);
+  const summary = `${ticket.serviceName} (${formatTicketCount(pricing.ticketCount, ticket.mode)}) · ${ticket.from} → ${ticket.to} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}/${unitLabel}` : ''}`;
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(summary)}`;
+}
+
+export function buildEmailShareHref(ticket) {
+  if (!ticket) return 'mailto:';
+  const subject = `${ticket.serviceName} · ${ticket.from} to ${ticket.to} (${formatDisplayDate(ticket.date)})`;
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildPublicShareMessage(ticket))}`;
+}
+
+export async function shareTicketListing(ticket) {
+  if (!ticket) return { ok: false };
+  const url = buildTicketAbsoluteUrl(ticket);
+  const pricing = getTicketPricing(ticket);
+  const unitLabel = getUnitLabel(ticket.mode);
+  const title = `${ticket.serviceName} · ${ticket.from} to ${ticket.to}`;
+  const pricePart = pricing.sellingPrice
+    ? ` — ₹${pricing.sellingPrice}/${unitLabel}`
+    : '';
+  const text = `${formatTicketCount(pricing.ticketCount, ticket.mode)} (${ticket.mode}) from ${ticket.from} to ${ticket.to} on ${formatDisplayDate(ticket.date)}${pricePart}`;
+
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text, url });
+      return { ok: true, method: 'share' };
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        return { ok: false, cancelled: true };
+      }
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    return { ok: true, method: 'copy' };
+  } catch {
+    return { ok: false };
+  }
 }
