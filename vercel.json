@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "src": "^/sitemap\\.xml$",
+      "dest": "/api/sitemap"
     },
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "header",
@@ -14,10 +14,10 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/page-seo?page=home"
+      "dest": "/api/page-seo?page=home"
     },
     {
-      "source": "/choose",
+      "src": "^/choose/?$",
       "has": [
         {
           "type": "header",
@@ -25,10 +25,10 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/page-seo?page=choose"
+      "dest": "/api/page-seo?page=choose"
     },
     {
-      "source": "/seeker",
+      "src": "^/seeker/?$",
       "has": [
         {
           "type": "header",
@@ -36,10 +36,10 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/page-seo?page=seeker"
+      "dest": "/api/page-seo?page=seeker"
     },
     {
-      "source": "/seeker/:mode",
+      "src": "^/seeker/([^/]+)/?$",
       "has": [
         {
           "type": "header",
@@ -47,10 +47,10 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/page-seo?page=seeker&mode=:mode"
+      "dest": "/api/page-seo?page=seeker&mode=$1"
     },
     {
-      "source": "/host",
+      "src": "^/host/?$",
       "has": [
         {
           "type": "header",
@@ -58,10 +58,10 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/page-seo?page=host"
+      "dest": "/api/page-seo?page=host"
     },
     {
-      "source": "/host/:mode",
+      "src": "^/host/([^/]+)/?$",
       "has": [
         {
           "type": "header",
@@ -69,10 +69,10 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/page-seo?page=host&mode=:mode"
+      "dest": "/api/page-seo?page=host&mode=$1"
     },
     {
-      "source": "/ticket/:slug",
+      "src": "^/ticket/([^/]+)/?$",
       "has": [
         {
           "type": "header",
@@ -80,11 +80,14 @@
           "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
         }
       ],
-      "destination": "/api/ticket-seo?slug=:slug"
+      "dest": "/api/ticket-seo?slug=$1"
     },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/((?!api/).*)$",
+      "dest": "/index.html"
     }
   ]
 }
