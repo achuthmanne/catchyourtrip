@@ -26,6 +26,12 @@ import {
 import { doesTicketMatchUrgentRequest } from '../utils/routeMatcher';
 import { formatTicketCount, getTicketPricing } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
+import {
+  getActiveTrainTicketCount,
+  getTodayIsoDate,
+  MAX_TRAIN_TICKETS_PER_ACCOUNT,
+  validateTrainAccountPolicy,
+} from '../utils/trainLimits';
 import './TicketHostScreen.css';
 
 const HOST_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
@@ -115,14 +121,6 @@ function formatSeatPrefBadge(pref) {
   if (pref === 'female') return 'female seat only';
   if (pref === 'male') return 'male seat only';
   return '';
-}
-
-function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 }
 
 function formatDisplayDate(dateStr) {
@@ -617,6 +615,7 @@ function TicketHostScreen({
   const [fromSuggestions, setFromSuggestions] = useState([]);
   const [toSuggestions, setToSuggestions] = useState([]);
   const [formError, setFormError] = useState('');
+  const [myTicketsError, setMyTicketsError] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [publishedTicket, setPublishedTicket] = useState(null);
   const [copiedId, setCopiedId] = useState('');
@@ -639,6 +638,13 @@ function TicketHostScreen({
   const visibleTickets = currentUser?.id ? tickets : [];
   const loadingTickets =
     Boolean(currentUser?.id) && loadedHostId !== currentUser.id;
+  const activeTrainTicketsUsed = currentUser?.id
+    ? getActiveTrainTicketCount(visibleTickets)
+    : 0;
+  const remainingTrainSlots = Math.max(
+    0,
+    MAX_TRAIN_TICKETS_PER_ACCOUNT - activeTrainTicketsUsed,
+  );
 
   const todayIso = getTodayIsoDate();
   const modeMeta = MODE_LABELS[form.mode];
@@ -842,7 +848,7 @@ function TicketHostScreen({
       );
       return;
     }
-    const maxTicketLimit = form.mode === 'train' ? 3 : 20;
+    const maxTicketLimit = form.mode === 'train' ? MAX_TRAIN_TICKETS_PER_ACCOUNT : 20;
     const cleanCount = Number(form.ticketCount);
     if (
       !Number.isInteger(cleanCount) ||
@@ -851,10 +857,29 @@ function TicketHostScreen({
     ) {
       setFormError(
         form.mode === 'train'
-          ? 'max 3 train tickets allowed per listing'
+          ? 'max 3 train tickets allowed per account'
           : 'number of tickets must be between 1 and 20',
       );
       return;
+    }
+    if (form.mode === 'train' && currentUser?.id) {
+      const policy = validateTrainAccountPolicy({
+        candidate: {
+          mode: 'train',
+          trainNumber: form.trainNumber.trim(),
+          serviceName: form.serviceName.trim(),
+          from: form.from.trim(),
+          to: form.to.trim(),
+          date: form.date,
+          seatClass: form.seatClass.trim() || 'Standard',
+          ticketCount: cleanCount,
+        },
+        existingTickets: visibleTickets,
+      });
+      if (!policy.ok) {
+        setFormError(policy.error);
+        return;
+      }
     }
     if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
       setFormError('enter a valid 10-digit whatsapp number');
@@ -983,15 +1008,19 @@ function TicketHostScreen({
   };
 
   const handleAvailabilityChange = async (id, availability) => {
+    setMyTicketsError('');
     const result = await updateTicketAvailability(id, availability);
     if (result.ok) {
       setTickets((prev) =>
         prev.map((item) => (item.id === id ? result.ticket : item)),
       );
+    } else if (result.error) {
+      setMyTicketsError(result.error);
     }
   };
 
   const handleDeleteTicket = async (id) => {
+    setMyTicketsError('');
     const ok = await deleteTicket(id);
     if (ok) {
       setTickets((prev) => prev.filter((item) => item.id !== id));
@@ -1147,8 +1176,16 @@ function TicketHostScreen({
                           seatPreference: 'any',
                           status: 'Confirmed',
                           ticketCount:
-                            modeKey === 'train' && Number(prev.ticketCount) > 3
-                              ? 3
+                            modeKey === 'train'
+                              ? Math.max(
+                                  1,
+                                  Math.min(
+                                    Number(prev.ticketCount) || 1,
+                                    currentUser?.id
+                                      ? Math.max(1, remainingTrainSlots)
+                                      : MAX_TRAIN_TICKETS_PER_ACCOUNT,
+                                  ),
+                                )
                               : prev.ticketCount,
                         }));
                       }}
@@ -1461,24 +1498,33 @@ function TicketHostScreen({
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="ticketCount">
                     {form.mode === 'train'
-                      ? 'tickets available (max 3)'
+                      ? currentUser?.id && activeTrainTicketsUsed > 0
+                        ? `tickets available (${remainingTrainSlots} left of 3/account)`
+                        : 'tickets available (max 3 per account)'
                       : 'tickets available'}
                   </label>
                   <div className="ticket-qty-row">
                     <div className="quick-chips-row ticket-qty-chips">
                       {(form.mode === 'train' ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(
-                        (qty) => (
-                          <button
-                            key={qty}
-                            type="button"
-                            className={`quick-chip ${
-                              Number(form.ticketCount) === qty ? 'is-selected' : ''
-                            }`}
-                            onClick={() => updateField('ticketCount', qty)}
-                          >
-                            {qty}
-                          </button>
-                        ),
+                        (qty) => {
+                          const isDisabled =
+                            form.mode === 'train' &&
+                            Boolean(currentUser?.id) &&
+                            qty > remainingTrainSlots;
+                          return (
+                            <button
+                              key={qty}
+                              type="button"
+                              disabled={isDisabled}
+                              className={`quick-chip ${
+                                Number(form.ticketCount) === qty ? 'is-selected' : ''
+                              }`}
+                              onClick={() => updateField('ticketCount', qty)}
+                            >
+                              {qty}
+                            </button>
+                          );
+                        },
                       )}
                     </div>
                     {form.mode !== 'train' ? (
@@ -1499,6 +1545,22 @@ function TicketHostScreen({
                       />
                     ) : null}
                   </div>
+                  {form.mode === 'train' &&
+                  currentUser?.id &&
+                  remainingTrainSlots === 0 ? (
+                    <p className="field-helper-limit">
+                      3/3 active train tickets used — mark a ticket sold or delete
+                      one in{' '}
+                      <button
+                        type="button"
+                        className="field-helper-link"
+                        onClick={() => setActiveTab('my-tickets')}
+                      >
+                        my tickets
+                      </button>{' '}
+                      to post more.
+                    </p>
+                  ) : null}
                 </div>
 
                 {form.mode === 'train' ? (
@@ -1966,6 +2028,9 @@ function TicketHostScreen({
               </div>
             ) : (
               <div className="my-tickets-list">
+                {myTicketsError ? (
+                  <p className="host-error my-tickets-error">{myTicketsError}</p>
+                ) : null}
                 {visibleTickets.map((ticket) => (
                   <div key={ticket.id} className="boarding-pass-card">
                     <div className="boarding-pass-body">

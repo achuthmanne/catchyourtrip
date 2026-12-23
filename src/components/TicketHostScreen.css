@@ -530,6 +530,37 @@
   color: #ffffff;
 }
 
+.quick-chip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background-color: #f4f4f5;
+  border-color: #e4e4e7;
+  color: #a1a1aa;
+}
+
+.field-helper-limit {
+  margin: 7px 0 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #ef233c;
+}
+
+.field-helper-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #0a0a0a;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.my-tickets-error {
+  margin: 0 0 4px;
+}
+
 .fare-toggle-row {
   display: flex;
 }

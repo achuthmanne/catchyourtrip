@@ -1,12 +1,8 @@
 import { supabase } from '../lib/supabaseClient';
-
-function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+import {
+  getTodayIsoDate,
+  validateTrainAccountPolicy,
+} from '../utils/trainLimits';
 
 function mapRowToTicket(row) {
   return {
@@ -89,6 +85,28 @@ export async function loadHostTickets(hostId) {
 }
 
 export async function addTicket(ticket) {
+  const today = getTodayIsoDate();
+
+  if (ticket.mode === 'train' && ticket.hostId) {
+    const { data: existingRows } = await supabase
+      .from('tickets')
+      .select(
+        'id, mode, train_number, service_name, origin, destination, journey_date, seat_class, ticket_count, availability',
+      )
+      .eq('host_id', ticket.hostId)
+      .eq('mode', 'train')
+      .gte('journey_date', today);
+
+    const policy = validateTrainAccountPolicy({
+      candidate: ticket,
+      existingTickets: Array.isArray(existingRows) ? existingRows : [],
+    });
+
+    if (!policy.ok) {
+      return { ok: false, error: policy.error };
+    }
+  }
+
   const payload = {
     host_id: ticket.hostId,
     mode: ticket.mode,
@@ -108,7 +126,10 @@ export async function addTicket(ticket) {
     ticket_status: ticket.status || 'Confirmed',
     price: ticket.price ? Number(ticket.price) : null,
     original_price: ticket.originalPrice ? Number(ticket.originalPrice) : null,
-    ticket_count: Math.max(1, Math.min(20, Number(ticket.ticketCount) || 1)),
+    ticket_count: Math.max(
+      1,
+      Math.min(ticket.mode === 'train' ? 3 : 20, Number(ticket.ticketCount) || 1),
+    ),
     is_negotiable: Boolean(ticket.isNegotiable),
     original_price_only: Boolean(ticket.originalPriceOnly),
     whatsapp_phone: ticket.phone,
@@ -125,6 +146,21 @@ export async function addTicket(ticket) {
     .single();
 
   if (error || !data) {
+    const errText = String(error?.message || '');
+    if (errText.includes('TRAIN_DUPLICATE_LISTING')) {
+      return {
+        ok: false,
+        error:
+          'duplicate listing — you already have an active ticket for this train, date & class in My Tickets.',
+      };
+    }
+    if (errText.includes('TRAIN_LIMIT_')) {
+      return {
+        ok: false,
+        error:
+          'account limit reached — max 3 active train tickets allowed per account.',
+      };
+    }
     return { ok: false, error: 'could not publish ticket — please try again.' };
   }
 
@@ -132,6 +168,39 @@ export async function addTicket(ticket) {
 }
 
 export async function updateTicketAvailability(id, availability) {
+  const today = getTodayIsoDate();
+
+  if (availability !== 'sold') {
+    const { data: currentRow } = await supabase
+      .from('tickets')
+      .select(
+        'id, host_id, mode, train_number, service_name, origin, destination, journey_date, seat_class, ticket_count, availability',
+      )
+      .eq('id', id)
+      .maybeSingle();
+
+    if (currentRow && currentRow.mode === 'train') {
+      const { data: existingRows } = await supabase
+        .from('tickets')
+        .select(
+          'id, mode, train_number, service_name, origin, destination, journey_date, seat_class, ticket_count, availability',
+        )
+        .eq('host_id', currentRow.host_id)
+        .eq('mode', 'train')
+        .gte('journey_date', today);
+
+      const policy = validateTrainAccountPolicy({
+        candidate: { ...currentRow, availability },
+        existingTickets: Array.isArray(existingRows) ? existingRows : [],
+        excludeTicketId: id,
+      });
+
+      if (!policy.ok) {
+        return { ok: false, error: policy.error };
+      }
+    }
+  }
+
   const { data, error } = await supabase
     .from('tickets')
     .update({ availability })
@@ -140,7 +209,22 @@ export async function updateTicketAvailability(id, availability) {
     .single();
 
   if (error || !data) {
-    return { ok: false };
+    const errText = String(error?.message || '');
+    if (errText.includes('TRAIN_DUPLICATE_LISTING')) {
+      return {
+        ok: false,
+        error:
+          'cannot reactivate — another active listing already exists for this train, date & class.',
+      };
+    }
+    if (errText.includes('TRAIN_LIMIT_')) {
+      return {
+        ok: false,
+        error:
+          'cannot reactivate — max 3 active train tickets allowed per account.',
+      };
+    }
+    return { ok: false, error: 'could not update ticket status.' };
   }
 
   return { ok: true, ticket: mapRowToTicket(data) };
