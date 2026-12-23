@@ -1528,30 +1528,50 @@
 
   .mode-selector {
     min-width: max-content;
-    grid-template-columns: repeat(var(--mode-count, 7), minmax(74px, 1fr));
+    grid-template-columns: repeat(var(--mode-count, 7), minmax(64px, 1fr));
   }
 
   .mode-tab {
-    padding: 2px 6px 11px;
-    font-size: 0.78rem;
-    gap: 5px;
+    padding: 2px 5px 10px;
+    font-size: 0.73rem;
+    gap: 4px;
   }
 
   .mode-icon-wrap svg {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .mode-active-bar {
-    width: 44px;
+    width: 40px;
   }
 
+  .smart-textarea,
   .field-input,
   .field-textarea,
   .split-dt-input {
     font-size: 1rem;
     min-width: 0;
     max-width: 100%;
+  }
+
+  .verify-seller-card {
+    padding: 12px 13px;
+  }
+
+  .verify-wa-open-btn,
+  .verify-wa-code-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bp-hidden-banner {
+    margin: 10px 10px 0;
+  }
+
+  .boarding-pass-body.is-no-route .bp-hidden-banner {
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .smart-paste-actions {
@@ -1722,7 +1742,7 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .split-datetime-box {
     grid-template-columns: 1fr;
   }

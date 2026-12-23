@@ -461,6 +461,14 @@
 }
 
 @media (max-width: 420px) {
+  .role-screen {
+    padding: 16px 14px 32px;
+  }
+
+  .role-title {
+    min-height: 4.1em;
+  }
+
   .role-card-top {
     margin-bottom: 14px;
     gap: 8px;
