@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { MailCheck } from 'lucide-react';
+import { supabase } from '../lib/supabaseClient';
 import {
+  resendSignupConfirmationEmail,
   sendPasswordResetEmail,
   signInWithEmailPassword,
   signInWithGoogle,
   signUpWithEmailPassword,
+  syncHostFromAuthUser,
   updateAccountPassword,
 } from '../data/authStore';
 import SharpArrow from './SharpArrow';
@@ -52,28 +56,105 @@ function HostAuthModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [pendingSignup, setPendingSignup] = useState(null);
+  const [resendingEmail, setResendingEmail] = useState(false);
   const [error, setError] = useState('');
   const [successNote, setSuccessNote] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const handleClose = useCallback(() => {
+    setPendingSignup(null);
+    setError('');
+    setSuccessNote('');
+    if (intent !== 'recovery') {
+      setMode('signup');
+    }
+    onClose();
+  }, [intent, onClose]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && !googleLoading && !submitting) {
-        onClose();
+        handleClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, googleLoading, submitting, onClose]);
+  }, [open, googleLoading, submitting, handleClose]);
+
+  const activeMode = intent === 'recovery' ? 'recovery' : mode;
+  const returnScreen = intent === 'vote' ? 'seeker' : 'host';
+
+  const checkConfirmedAccount = useCallback(async () => {
+    if (!pendingSignup) return false;
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (session?.user) {
+      const user = await syncHostFromAuthUser(
+        session.user,
+        pendingSignup.name,
+      );
+      if (user) {
+        onAuthenticated?.(user);
+        return true;
+      }
+    }
+
+    const res = await signInWithEmailPassword({
+      email: pendingSignup.email,
+      password: pendingSignup.password,
+    });
+
+    if (res.ok && res.user) {
+      onAuthenticated?.(res.user);
+      return true;
+    }
+    return false;
+  }, [pendingSignup, onAuthenticated]);
+
+  useEffect(() => {
+    if (!open || activeMode !== 'confirm_email' || !pendingSignup) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (cancelled || !session?.user) return;
+      const user = await syncHostFromAuthUser(
+        session.user,
+        pendingSignup.name,
+      );
+      if (!cancelled && user) {
+        onAuthenticated?.(user);
+      }
+    });
+
+    const intervalId = setInterval(async () => {
+      if (cancelled) return;
+      await checkConfirmedAccount();
+    }, 4000);
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+      clearInterval(intervalId);
+    };
+  }, [open, activeMode, pendingSignup, checkConfirmedAccount, onAuthenticated]);
 
   if (!open) return null;
 
-  const activeMode = intent === 'recovery' ? 'recovery' : mode;
-
   const switchMode = (nextMode) => {
     setMode(nextMode);
+    if (nextMode !== 'confirm_email') {
+      setPendingSignup(null);
+    }
     setError('');
     setSuccessNote('');
   };
@@ -165,8 +246,25 @@ function HostAuthModal({
     try {
       const result =
         activeMode === 'signup'
-          ? await signUpWithEmailPassword({ name, email, password })
+          ? await signUpWithEmailPassword({
+              name,
+              email,
+              password,
+              returnScreen,
+            })
           : await signInWithEmailPassword({ email, password });
+
+      if (result.needsEmailConfirm) {
+        setPendingSignup({
+          name: name.trim(),
+          email: result.email || email.trim().toLowerCase(),
+          password,
+        });
+        setMode('confirm_email');
+        setError('');
+        setSuccessNote('');
+        return;
+      }
 
       if (!result.ok) {
         setError(result.error);
@@ -187,7 +285,7 @@ function HostAuthModal({
       aria-labelledby="hostAuthModalTitle"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !googleLoading && !submitting) {
-          onClose();
+          handleClose();
         }
       }}
     >
@@ -197,6 +295,10 @@ function HostAuthModal({
             {activeMode === 'recovery' ? (
               <>
                 set a new <span className="ham-accent">password</span>
+              </>
+            ) : activeMode === 'confirm_email' ? (
+              <>
+                check your <span className="ham-accent">inbox</span>
               </>
             ) : activeMode === 'forgot' ? (
               <>
@@ -219,15 +321,96 @@ function HostAuthModal({
           <p className="ham-subtitle">
             {activeMode === 'recovery'
               ? 'choose a strong password you can remember for future logins.'
-              : activeMode === 'forgot'
-                ? 'enter your email and we will send you a secure reset link.'
-                : intent === 'publish'
-                  ? 'create an account or continue with google so seekers can trust your listing.'
-                  : intent === 'vote'
-                    ? 'sign in with 1 click so each account votes once and keeps listings genuine.'
-                    : 'access and manage your posted tickets anytime.'}
+              : activeMode === 'confirm_email'
+                ? `we sent a verification link to ${pendingSignup?.email || email.trim().toLowerCase()}. tap confirm in your email — this screen activates automatically.`
+                : activeMode === 'forgot'
+                  ? 'enter your email and we will send you a secure reset link.'
+                  : intent === 'publish'
+                    ? 'create an account or continue with google so seekers can trust your listing.'
+                    : intent === 'vote'
+                      ? 'sign in with 1 click so each account votes once and keeps listings genuine.'
+                      : 'access and manage your posted tickets anytime.'}
           </p>
         </div>
+
+        {activeMode === 'confirm_email' ? (
+          <div className="ham-confirm-box">
+            <div className="ham-confirm-status">
+              <MailCheck size={18} strokeWidth={2.2} />
+              <span>waiting for email confirmation...</span>
+            </div>
+
+            {error ? <p className="ham-error">{error}</p> : null}
+            {successNote ? <p className="ham-success">{successNote}</p> : null}
+
+            <button
+              type="button"
+              className="ham-submit-btn"
+              disabled={submitting}
+              onClick={async () => {
+                setError('');
+                setSubmitting(true);
+                const ok = await checkConfirmedAccount();
+                setSubmitting(false);
+                if (!ok) {
+                  setError(
+                    'not confirmed yet — open your email and click the confirmation link first.',
+                  );
+                }
+              }}
+            >
+              <span>
+                {submitting ? 'checking...' : 'i confirmed — continue'}
+              </span>
+              <span className="ham-arrow-circle" aria-hidden="true">
+                <SharpArrow className="ham-arrow ham-arrow-primary" />
+                <SharpArrow className="ham-arrow ham-arrow-secondary" />
+              </span>
+            </button>
+
+            <div className="ham-confirm-links">
+              <button
+                type="button"
+                className="ham-forgot-link"
+                disabled={resendingEmail || submitting}
+                onClick={async () => {
+                  setError('');
+                  setSuccessNote('');
+                  setResendingEmail(true);
+                  const res = await resendSignupConfirmationEmail(
+                    pendingSignup?.email || email,
+                  );
+                  setResendingEmail(false);
+                  if (res.ok) {
+                    setSuccessNote('confirmation email sent again.');
+                  } else {
+                    setError(res.error);
+                  }
+                }}
+              >
+                {resendingEmail ? 'sending...' : 'resend verification link'}
+              </button>
+              <button
+                type="button"
+                className="ham-forgot-link"
+                disabled={submitting}
+                onClick={() => switchMode('signup')}
+              >
+                use another email
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="ham-cancel-btn"
+              onClick={handleClose}
+              disabled={submitting}
+            >
+              cancel
+            </button>
+          </div>
+        ) : (
+          <>
 
         {activeMode === 'signup' || activeMode === 'signin' ? (
           <>
@@ -399,24 +582,28 @@ function HostAuthModal({
           </button>
         </form>
 
-        {activeMode === 'forgot' ? (
-          <button
-            type="button"
-            className="ham-cancel-btn"
-            onClick={() => switchMode('signin')}
-            disabled={submitting}
-          >
-            back to sign in
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="ham-cancel-btn"
-            onClick={onClose}
-            disabled={googleLoading || submitting}
-          >
-            cancel
-          </button>
+        {activeMode !== 'confirm_email' ? (
+          activeMode === 'forgot' ? (
+            <button
+              type="button"
+              className="ham-cancel-btn"
+              onClick={() => switchMode('signin')}
+              disabled={submitting}
+            >
+              back to sign in
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="ham-cancel-btn"
+              onClick={handleClose}
+              disabled={googleLoading || submitting}
+            >
+              cancel
+            </button>
+          )
+        ) : null}
+        </>
         )}
       </div>
     </div>

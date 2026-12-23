@@ -8,6 +8,7 @@ const LEGACY_KEYS = [
 ];
 
 const OAUTH_RETURN_KEY = 'cyt_oauth_return_screen';
+const EMAIL_CONFIRM_RETURN_KEY = 'cyt_email_confirm_screen';
 
 export function clearLegacyLocalStorage() {
   try {
@@ -22,8 +23,21 @@ export function consumePendingOAuthScreen() {
     const target = sessionStorage.getItem(OAUTH_RETURN_KEY);
     if (target) {
       sessionStorage.removeItem(OAUTH_RETURN_KEY);
+      return target;
     }
-    return target || '';
+
+    const rawEmailReturn = localStorage.getItem(EMAIL_CONFIRM_RETURN_KEY);
+    if (rawEmailReturn) {
+      localStorage.removeItem(EMAIL_CONFIRM_RETURN_KEY);
+      const parsed = JSON.parse(rawEmailReturn);
+      if (
+        parsed?.screen &&
+        Date.now() - Number(parsed.ts || 0) < 30 * 60 * 1000
+      ) {
+        return parsed.screen;
+      }
+    }
+    return '';
   } catch {
     return '';
   }
@@ -207,9 +221,23 @@ export async function syncHostFromAuthUser(authUser, fallbackName = '') {
   return promise;
 }
 
-export async function signUpWithEmailPassword({ name, email, password }) {
+export async function signUpWithEmailPassword({
+  name,
+  email,
+  password,
+  returnScreen = 'host',
+}) {
   const cleanName = name.trim();
   const cleanEmail = email.trim().toLowerCase();
+
+  try {
+    localStorage.setItem(
+      EMAIL_CONFIRM_RETURN_KEY,
+      JSON.stringify({ screen: returnScreen, ts: Date.now() }),
+    );
+  } catch {
+    // Ignore storage access errors
+  }
 
   const { data, error } = await supabase.auth.signUp({
     email: cleanEmail,
@@ -229,12 +257,22 @@ export async function signUpWithEmailPassword({ name, email, password }) {
     };
   }
 
+  if (
+    Array.isArray(data?.user?.identities) &&
+    data.user.identities.length === 0
+  ) {
+    return {
+      ok: false,
+      error:
+        'an account with this email already exists — switch to sign in or continue with google.',
+    };
+  }
+
   if (data?.user && !data?.session) {
     return {
       ok: false,
       needsEmailConfirm: true,
-      error:
-        'verification link sent to your email — confirm it to sign in, or continue with google for instant access.',
+      email: cleanEmail,
     };
   }
 
@@ -247,6 +285,30 @@ export async function signUpWithEmailPassword({ name, email, password }) {
 
   const user = await syncHostFromAuthUser(data.session.user, cleanName);
   return { ok: true, user };
+}
+
+export async function resendSignupConfirmationEmail(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) {
+    return { ok: false, error: 'missing email address.' };
+  }
+
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: cleanEmail,
+    options: {
+      emailRedirectTo: window.location.origin,
+    },
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      error: error.message || 'could not resend confirmation email.',
+    };
+  }
+
+  return { ok: true };
 }
 
 export async function signInWithEmailPassword({ email, password }) {
