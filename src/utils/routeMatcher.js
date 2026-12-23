@@ -125,6 +125,14 @@ export function getRouteCardLabels(mode) {
       waTo: 'Venue',
     };
   }
+  if (mode === 'hotel') {
+    return {
+      from: 'city / location',
+      to: 'property / area',
+      waFrom: 'City',
+      waTo: 'Area',
+    };
+  }
   return { from: 'from', to: 'to', waFrom: 'From', waTo: 'To' };
 }
 

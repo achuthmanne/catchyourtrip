@@ -107,9 +107,9 @@ const MODE_SEO_COPY = {
       'Find spare concert tickets, cricket match passes, educational workshops, community meets, summits, and live event entries directly on WhatsApp.',
   },
   hotel: {
-    title: 'Spare Hotel & Stay Bookings — catch your ticket',
+    title: 'Prepaid Hotel Rooms, Resorts, Villas & Airbnb Transfers — catch your ticket',
     description:
-      'Find transferable hotel rooms, hostel beds, and vacation stays directly from verified travelers on WhatsApp.',
+      'Find transferable non-refundable hotel rooms, resorts, villas, Airbnbs, and homestay bookings directly from verified hosts on WhatsApp.',
   },
 };
 

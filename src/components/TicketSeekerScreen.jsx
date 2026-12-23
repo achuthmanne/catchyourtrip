@@ -33,6 +33,7 @@ import {
   buildSeekerWhatsAppHref,
   formatDisplayDate,
   formatSeatPrefBadge,
+  getSeatPrefFieldLabel,
 } from '../utils/whatsappLinks';
 import { buildTicketPath } from '../utils/ticketSlug';
 import './TicketSeekerScreen.css';
@@ -77,10 +78,10 @@ const MODE_SEARCH_META = {
   },
   hotel: {
     label: 'hotels',
-    fromLabel: 'city / destination',
-    fromPlaceholder: 'e.g. Manali, Goa, Shimla',
+    fromLabel: 'city / location',
+    fromPlaceholder: 'e.g. Manali, Goa, Shimla, Jalandhar',
     toLabel: 'property / area',
-    toPlaceholder: 'e.g. Mall Road, North Goa',
+    toPlaceholder: 'e.g. Mall Road, North Goa, Old Manali',
   },
 };
 
@@ -660,7 +661,8 @@ function TicketSeekerScreen({
                     const unitLabel = getUnitLabel(ticket.mode);
                     const routeLabels = getRouteCardLabels(ticket.mode);
                     const showSeatClass = showsSeatClass(ticket.mode);
-                    const seatPref = formatSeatPrefBadge(ticket.seatPreference);
+                    const seatPref = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
+                    const seatPrefLabel = getSeatPrefFieldLabel(ticket.mode);
                     return (
                     <article key={ticket.id} className="seeker-ticket-card">
                       <div
@@ -778,7 +780,7 @@ function TicketSeekerScreen({
                               </div>
                               {seatPref ? (
                                 <div className="st-detail-full">
-                                  <span className="st-label">seat allowed for</span>
+                                  <span className="st-label">{seatPrefLabel}</span>
                                   <p className="st-val">{seatPref}</p>
                                 </div>
                               ) : null}
@@ -791,7 +793,7 @@ function TicketSeekerScreen({
                               </div>
                               {seatPref ? (
                                 <div>
-                                  <span className="st-label">seat allowed for</span>
+                                  <span className="st-label">{seatPrefLabel}</span>
                                   <p className="st-val">{seatPref}</p>
                                 </div>
                               ) : null}

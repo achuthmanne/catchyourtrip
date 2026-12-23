@@ -43,8 +43,13 @@ import {
   getSeatClassLabel,
   getTicketPricing,
   getUnitLabel,
+  getWhatsAppSeatLabel,
   showsSeatClass,
 } from '../utils/pricing';
+import {
+  formatSeatPrefBadge,
+  getSeatPrefFieldLabel,
+} from '../utils/whatsappLinks';
 import {
   buildShortTicketUrl,
   buildTicketAbsoluteUrl,
@@ -131,13 +136,17 @@ const MODE_LABELS = {
     tabLabel: 'hotels',
     fromLabel: 'city / location',
     toLabel: 'property / area',
-    serviceLabel: 'hotel / villa name',
-    servicePlaceholder: 'e.g. Zostel Manali / 3BHK Pool Villa',
-    fromPlaceholder: 'e.g. Manali, Goa, Shimla',
-    toPlaceholder: 'e.g. Old Manali / Baga Beach',
+    serviceLabel: 'hotel, resort, villa or airbnb booking',
+    servicePlaceholder: 'e.g. OYO / Treebo Room, Goa Villa, Manali Resort, Airbnb',
+    serviceHelper:
+      'transfer prepaid or non-refundable hotel rooms, resorts, villas, Airbnbs, or camp stay bookings.',
+    fromPlaceholder: 'e.g. Manali, Goa, Shimla, Delhi',
+    toPlaceholder: 'e.g. Old Manali / Baga Beach / Mall Road',
     classPlaceholder: 'e.g. Deluxe Room · 2 Nights (2 Guests)',
-    notesPlaceholder: 'e.g. check-in/out time, ID transfer / booking confirmation',
-    quickClasses: ['Standard Room', 'Deluxe', 'Suite', 'Private Villa', 'Hostel Bed'],
+    notesPlaceholder: 'e.g. check-out date, nights included, guest name transfer ready',
+    originalPricePlaceholder: 'e.g. 2800',
+    pricePlaceholder: 'e.g. 1800',
+    quickClasses: ['Standard Room', 'Deluxe Room', 'Suite', 'Private Villa', 'Homestay / Camp'],
   },
 };
 
@@ -146,12 +155,6 @@ const SEAT_PREF_LABELS = {
   female: 'female only',
   male: 'male only',
 };
-
-function formatSeatPrefBadge(pref) {
-  if (pref === 'female') return 'female seat only';
-  if (pref === 'male') return 'male seat only';
-  return '';
-}
 
 function formatDisplayDate(dateStr) {
   if (!dateStr) return '—';
@@ -182,7 +185,7 @@ function buildWhatsAppShareText(ticket) {
       }`
     : null;
 
-  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
+  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
 
   return [
     `${modeTitle} ${unitLabel.toUpperCase()} AVAILABLE (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
@@ -196,9 +199,11 @@ function buildWhatsAppShareText(ticket) {
     `Date: ${formatDisplayDate(ticket.date)}`,
     timingLine,
     showsSeatClass(ticket.mode) && ticket.seatClass
-      ? `Class / Seat: ${ticket.seatClass}`
+      ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass}`
       : null,
-    seatPrefBadge ? `Seat For: ${seatPrefBadge}` : null,
+    seatPrefBadge
+      ? `${ticket.mode === 'hotel' ? 'Guests' : 'Seat For'}: ${seatPrefBadge}`
+      : null,
     ticket.mode === 'train' && ticket.status ? `Status: ${ticket.status}` : null,
     priceLine,
     ticket.notes ? `Notes: ${ticket.notes}` : null,
@@ -315,7 +320,8 @@ function HostRouteBox({ ticket }) {
 function HostDetailsGrid({ ticket, currentUser }) {
   const isRoute = isSwappableRouteMode(ticket.mode);
   const showSeatClass = showsSeatClass(ticket.mode);
-  const seatPref = formatSeatPrefBadge(ticket.seatPreference);
+  const seatPref = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
+  const seatPrefLabel = getSeatPrefFieldLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
   const scheduleLabels = getScheduleLabels(ticket.mode);
 
@@ -378,7 +384,7 @@ function HostDetailsGrid({ ticket, currentUser }) {
           {seatPref ? (
             <>
               <div>
-                <span className="bp-label">seat allowed for</span>
+                <span className="bp-label">{seatPrefLabel}</span>
                 <p className="bp-val">{seatPref}</p>
               </div>
               <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} />
@@ -400,7 +406,7 @@ function HostDetailsGrid({ ticket, currentUser }) {
             <p className="bp-val">{ticket.seatClass}</p>
           </div>
           <div>
-            <span className="bp-label">seat allowed for</span>
+            <span className="bp-label">{seatPrefLabel}</span>
             <p className="bp-val">{seatPref}</p>
           </div>
           <div>
@@ -1808,11 +1814,11 @@ function TicketHostScreen({
                   </div>
                 ) : form.mode === 'bus' || form.mode === 'cab' ? (
                   <div className="field-wrap seat-pref-field">
-                    <span className="field-label">seat allowed for</span>
+                    <span className="field-label">{getSeatPrefFieldLabel(form.mode)}</span>
                     <div
                       className="radio-row"
                       role="radiogroup"
-                      aria-label="Seat allowed for"
+                      aria-label={getSeatPrefFieldLabel(form.mode)}
                     >
                       {(['any', 'female', 'male']).map((prefKey) => (
                         <label key={prefKey} className="radio-option">

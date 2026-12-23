@@ -19,7 +19,15 @@ function formatHumanDate(dateStr) {
 }
 
 function getUnit(mode) {
-  return mode === 'cab' ? 'seat' : 'ticket';
+  if (mode === 'cab') return 'seat';
+  if (mode === 'hotel') return 'room';
+  return 'ticket';
+}
+
+function getSeatDescLabel(mode) {
+  if (mode === 'event') return 'Pass / Tier';
+  if (mode === 'hotel') return 'Room / Stay';
+  return 'Class / Seat';
 }
 
 export default async function handler(req, res) {
@@ -67,8 +75,9 @@ export default async function handler(req, res) {
 
   const showSeatClass =
     ticket.mode !== 'cab' && ticket.mode !== 'movie';
+  const seatDescLabel = getSeatDescLabel(ticket.mode);
   const title = `${ticket.service_name} · ${titlePlace} (${humanDate}) ${priceText ? `— ${priceText} ` : ''}| catch your ticket`;
-  const description = `${qtyText} available (${modeLabel}) ${descPlace} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}.${showSeatClass ? ` Class/Seat: ${ticket.seat_class || 'Standard'}.` : ''} Connect directly on WhatsApp via catch your ticket.`;
+  const description = `${qtyText} available (${modeLabel}) ${descPlace} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}.${showSeatClass ? ` ${seatDescLabel}: ${ticket.seat_class || 'Standard'}.` : ''} Connect directly on WhatsApp via catch your ticket.`;
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -123,7 +132,7 @@ export default async function handler(req, res) {
         <li>Date: ${escapeXml(humanDate)}</li>
         ${ticket.departure_time ? `<li>Time: ${escapeXml(ticket.departure_time)}</li>` : ''}
         <li>Available: ${escapeXml(qtyText)}</li>
-        ${showSeatClass ? `<li>Class / Seat: ${escapeXml(ticket.seat_class || 'Standard')}</li>` : ''}
+        ${showSeatClass ? `<li>${seatDescLabel}: ${escapeXml(ticket.seat_class || 'Standard')}</li>` : ''}
         ${priceText ? `<li>Fare: ${escapeXml(priceText)}</li>` : ''}
         ${ticket.whatsapp_verified ? '<li>Seller WhatsApp Verified</li>' : ''}
       </ul>

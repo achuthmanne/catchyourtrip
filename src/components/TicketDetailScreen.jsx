@@ -23,6 +23,7 @@ import {
   buildSeekerWhatsAppHref,
   formatDisplayDate,
   formatSeatPrefBadge,
+  getSeatPrefFieldLabel,
 } from '../utils/whatsappLinks';
 import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
 import { applyDocumentSeo } from '../utils/router';
@@ -80,7 +81,8 @@ function TicketDetailScreen({
   const pricing = ticket ? getTicketPricing(ticket) : null;
   const unitLabel = ticket ? getUnitLabel(ticket.mode) : 'ticket';
   const showSeatClass = ticket ? showsSeatClass(ticket.mode) : true;
-  const seatPref = ticket ? formatSeatPrefBadge(ticket.seatPreference) : '';
+  const seatPref = ticket ? formatSeatPrefBadge(ticket.seatPreference, ticket.mode) : '';
+  const seatPrefLabel = ticket ? getSeatPrefFieldLabel(ticket.mode) : 'seat allowed for';
   const routeLabels = ticket ? getRouteCardLabels(ticket.mode) : { from: 'from', to: 'to' };
 
   return (
@@ -258,7 +260,7 @@ function TicketDetailScreen({
                       </div>
                       {seatPref ? (
                         <div className="st-detail-full">
-                          <span className="st-label">seat allowed for</span>
+                          <span className="st-label">{seatPrefLabel}</span>
                           <p className="st-val">{seatPref}</p>
                         </div>
                       ) : null}
@@ -273,7 +275,7 @@ function TicketDetailScreen({
                       </div>
                       {seatPref ? (
                         <div>
-                          <span className="st-label">seat allowed for</span>
+                          <span className="st-label">{seatPrefLabel}</span>
                           <p className="st-val">{seatPref}</p>
                         </div>
                       ) : null}

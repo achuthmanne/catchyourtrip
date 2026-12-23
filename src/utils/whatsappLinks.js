@@ -2,6 +2,7 @@ import {
   formatTicketCount,
   getTicketPricing,
   getUnitLabel,
+  getWhatsAppSeatLabel,
   showsSeatClass,
 } from './pricing';
 import { getRouteCardLabels, isSwappableRouteMode } from './routeMatcher';
@@ -22,14 +23,19 @@ export function formatDisplayDate(dateStr) {
   });
 }
 
-export function formatSeatPrefBadge(pref) {
-  if (pref === 'female') return 'female seat only';
-  if (pref === 'male') return 'male seat only';
+export function getSeatPrefFieldLabel(mode) {
+  return mode === 'hotel' ? 'guest allowed for' : 'seat allowed for';
+}
+
+export function formatSeatPrefBadge(pref, mode = 'bus') {
+  const noun = mode === 'hotel' ? 'guests' : 'seat';
+  if (pref === 'female') return `female ${noun} only`;
+  if (pref === 'male') return `male ${noun} only`;
   return '';
 }
 
 export function buildSeekerWhatsAppHref(ticket) {
-  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference);
+  const seatPrefBadge = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
   const pricing = getTicketPricing(ticket);
   const unitLabel = getUnitLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
@@ -41,7 +47,7 @@ export function buildSeekerWhatsAppHref(ticket) {
   const qtyText = formatTicketCount(pricing.ticketCount, ticket.mode);
   const seatPart =
     showsSeatClass(ticket.mode) && ticket.seatClass
-      ? `Class / Seat: ${ticket.seatClass} · ${qtyText}`
+      ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass} · ${qtyText}`
       : `Available: ${qtyText}`;
   const text = [
     `Hi ${ticket.hostName || 'there'},`,
@@ -95,7 +101,7 @@ export function buildPublicShareMessage(ticket) {
       ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
     }`,
     showsSeatClass(ticket.mode) && ticket.seatClass
-      ? `Class / Seat: ${ticket.seatClass}`
+      ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass}`
       : null,
     pricing.sellingPrice
       ? `Fare: *₹${pricing.sellingPrice} / ${unitLabel}*${

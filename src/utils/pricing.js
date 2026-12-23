@@ -22,13 +22,23 @@ export function getTicketPricing(ticket) {
 }
 
 export function getUnitLabel(mode) {
-  return mode === 'cab' ? 'seat' : 'ticket';
+  if (mode === 'cab') return 'seat';
+  if (mode === 'hotel') return 'room';
+  return 'ticket';
 }
 
 export function getSeatClassLabel(mode) {
   if (mode === 'cab') return 'seat & cab type';
   if (mode === 'event') return 'pass tier & seat';
+  if (mode === 'hotel') return 'room / stay type';
   return 'class & seat';
+}
+
+export function getWhatsAppSeatLabel(mode) {
+  if (mode === 'cab') return 'Seat / Type';
+  if (mode === 'event') return 'Pass / Tier';
+  if (mode === 'hotel') return 'Room / Stay';
+  return 'Class / Seat';
 }
 
 export function showsSeatClass(mode) {
@@ -36,7 +46,9 @@ export function showsSeatClass(mode) {
 }
 
 export function getDefaultSeatClass(mode) {
-  return mode === 'cab' ? 'Shared Seat' : 'Standard';
+  if (mode === 'cab') return 'Shared Seat';
+  if (mode === 'hotel') return 'Standard Room';
+  return 'Standard';
 }
 
 export function getScheduleLabels(mode) {
@@ -45,6 +57,9 @@ export function getScheduleLabels(mode) {
   }
   if (mode === 'event') {
     return { dateLabel: 'event date', timeLabel: 'event time' };
+  }
+  if (mode === 'hotel') {
+    return { dateLabel: 'check-in date', timeLabel: 'check-in time' };
   }
   return { dateLabel: 'journey date', timeLabel: 'journey time' };
 }
