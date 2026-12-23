@@ -1060,6 +1060,10 @@
   color: #ef233c;
 }
 
+.verify-seller-hint.is-info {
+  color: #0a0a0a;
+}
+
 .verify-wa-panel {
   display: flex;
   flex-direction: column;

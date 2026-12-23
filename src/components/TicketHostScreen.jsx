@@ -402,7 +402,7 @@ function VerifySellerCard({
       return;
     }
 
-    if (expanded && challenge) {
+    if (expanded && (challenge || errorMsg)) {
       onToggle();
       return;
     }
@@ -425,7 +425,12 @@ function VerifySellerCard({
     if (!res?.ok) {
       setErrorState({
         phone: cleanPhone,
-        message: res?.error || 'Could not start verification right now.',
+        isInfo: Boolean(res?.notConfigured),
+        message: res?.notConfigured
+          ? 'whatsapp verification is rolling out shortly — once enabled, verifying +91 ' +
+            cleanPhone +
+            ' will unlock your Verified Seller badge.'
+          : res?.error || 'Could not start verification right now.',
       });
       if (!expanded) onToggle();
       return;
@@ -495,7 +500,7 @@ function VerifySellerCard({
           >
             {loading
               ? 'starting...'
-              : expanded && challenge
+              : expanded && (challenge || errorMsg)
                 ? 'hide'
                 : 'verify number'}
           </button>
@@ -546,7 +551,17 @@ function VerifySellerCard({
             </>
           ) : null}
 
-          {errorMsg ? <p className="verify-seller-hint">{errorMsg}</p> : null}
+          {errorMsg ? (
+            <p
+              className={
+                errorState?.isInfo
+                  ? 'verify-seller-hint is-info'
+                  : 'verify-seller-hint'
+              }
+            >
+              {errorMsg}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>
