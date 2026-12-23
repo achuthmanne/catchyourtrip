@@ -181,7 +181,7 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
 
               <div className="role-card-meta">
                 <span className="role-chip">trains · cabs · shows · stays · vouchers</span>
-                <span className="role-chip">instant whatsapp dm</span>
+                <span className="role-chip">verified sellers · scam flags</span>
               </div>
             </div>
 
@@ -251,7 +251,7 @@ function RoleSelectScreen({ onBack, onSelectRole }) {
 
               <div className="role-card-meta">
                 <span className="role-chip">trains · cabs · shows · stays · vouchers</span>
-                <span className="role-chip">direct whatsapp connect</span>
+                <span className="role-chip">verified seller badge · zero fees</span>
               </div>
             </div>
 

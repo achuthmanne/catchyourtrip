@@ -166,14 +166,14 @@ export const HOST_SEO_COPY = {
 
 export const PAGE_SEO_COPY = {
   home: {
-    title: 'catch your ticket — Buy, Sell or Transfer Unused Train, Bus, Cab, Movie, Event, Hotel & Voucher Tickets in India',
+    title: 'catch your ticket — Verified Spare Tickets, Rides, Stays & Vouchers',
     description:
-      'Free peer-to-peer portal in India to sell, transfer, or catch spare train tickets, bus seats, shared cabs, movie & concert passes, prepaid hotel stays, and unused gift vouchers directly on WhatsApp.',
+      'India’s transparent marketplace for spare train, bus, cab, movie, event, hotel & voucher deals — check verified sellers, scam flags & chat on WhatsApp.',
     keywords:
-      'catch your ticket, catchyourticket, sell unused ticket online india, where can i sell my ticket in india, spare train tickets india, last minute bus tickets, shared cab carpool india, resell movie concert tickets, transfer hotel booking, sell unused gift vouchers',
-    heading: 'Buy, Sell or Transfer Unused Tickets, Cab Seats, Stays & Vouchers in India',
+      'catch your ticket, verified ticket seller india, scam safe spare ticket marketplace, sell unused ticket online india, where can i sell my ticket in india, spare train tickets india, shared cab carpool india, resell movie concert tickets, transfer hotel booking, gift vouchers',
+    heading: 'Transparent Peer-to-Peer Spare Tickets, Rides, Stays & Vouchers in India',
     intro:
-      'Plans changed or need a last-minute ticket? List your spare train, bus, cab, movie, concert, hotel booking, or unused voucher free in 30 seconds — or browse live listings and connect directly on WhatsApp.',
+      'See who posted every listing, whether the seller is WhatsApp-verified, live community helpful/scam-flag counts, and original vs selling price upfront. List or catch spare train, bus, cab, movie, concert, hotel, or voucher deals directly on WhatsApp.',
   },
   choose: {
     title: 'Find a Ticket or Post a Spare Listing — catch your ticket',
@@ -198,6 +198,10 @@ export const PAGE_SEO_COPY = {
 };
 
 export const PLATFORM_FAQS = [
+  {
+    q: 'How does catch your ticket check if a seller is verified and protect against scammers?',
+    a: 'Every card clearly displays who posted the listing, whether the host completed live WhatsApp number verification (Verified Seller stamp), and transparent community feedback — live Helpful (like) counts and Flag/Report (dislike) counts with specific reasons (wrong details, overpriced, suspected scammer) plus automated threshold moderation.',
+  },
   {
     q: 'Where can I sell or transfer my unused tickets in India for free?',
     a: 'You can list and transfer unused train, bus, movie, concert, match, prepaid hotel stays, shared cab seats, and gift vouchers for free on catch your ticket (catchyourticket.in). Buyers message you directly on WhatsApp with zero commission or middleman fees.',
