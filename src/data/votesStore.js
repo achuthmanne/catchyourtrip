@@ -1,10 +1,26 @@
 import { supabase } from '../lib/supabaseClient';
 
 export const DISLIKE_REASONS = [
-  { key: 'wrong_details', label: 'wrong ticket / details' },
-  { key: 'high_price', label: 'high / unfair price' },
-  { key: 'no_response', label: 'already sold / no reply' },
-  { key: 'scam_suspect', label: 'suspected scam' },
+  {
+    key: 'wrong_details',
+    label: 'wrong ticket / details',
+    hint: 'route, date, train or seat info looks incorrect',
+  },
+  {
+    key: 'high_price',
+    label: 'high / unfair price',
+    hint: 'priced unreasonably or above ticket rules',
+  },
+  {
+    key: 'no_response',
+    label: 'already sold / no reply',
+    hint: 'host unreachable or ticket already taken',
+  },
+  {
+    key: 'scam_suspect',
+    label: 'suspected scam',
+    hint: 'asking advance money or suspicious behavior',
+  },
 ];
 
 export async function loadMyTicketVotes(authUserId) {

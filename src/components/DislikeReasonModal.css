@@ -1,0 +1,261 @@
+.drm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  animation: drmFadeIn 0.18s ease forwards;
+}
+
+.drm-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 24px;
+  padding: 26px 24px 22px;
+  box-shadow: 0 24px 60px rgba(10, 10, 10, 0.16);
+  animation: drmSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.drm-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.drm-title {
+  margin: 0 0 6px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #0a0a0a;
+}
+
+.drm-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #ef233c;
+  padding: 0 3px;
+}
+
+.drm-subtitle {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+.drm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drm-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drm-option {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.drm-option:hover {
+  border-color: #0a0a0a;
+  background-color: #fafafa;
+}
+
+.drm-option.is-selected {
+  border-color: #ef233c;
+  background-color: #fff5f6;
+}
+
+.drm-radio-dot {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 999px;
+  border: 1.5px solid #a1a1aa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+}
+
+.drm-option.is-selected .drm-radio-dot {
+  border-color: #ef233c;
+}
+
+.drm-radio-inner {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background-color: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.drm-option.is-selected .drm-radio-inner {
+  background-color: #ef233c;
+}
+
+.drm-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.drm-option-label {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.drm-option-hint {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.77rem;
+  color: #71717a;
+}
+
+.drm-note-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drm-note-label {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #52525b;
+}
+
+.drm-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+}
+
+.drm-note-input:focus {
+  outline: none;
+  border-color: #0a0a0a;
+}
+
+.drm-error {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ef233c;
+}
+
+.drm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.drm-cancel-btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.drm-cancel-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+}
+
+.drm-submit-btn {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.drm-submit-btn:hover:not(:disabled) {
+  background-color: #ef233c;
+  border-color: #ef233c;
+}
+
+.drm-submit-btn:disabled,
+.drm-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@keyframes drmFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drmSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .drm-card {
+    padding: 22px 18px 18px;
+    border-radius: 20px;
+  }
+
+  .drm-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

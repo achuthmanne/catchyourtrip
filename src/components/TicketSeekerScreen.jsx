@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
+import DislikeReasonModal from './DislikeReasonModal';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import { loadActivePublicTickets } from '../data/ticketsStore';
 import {
-  DISLIKE_REASONS,
   loadMyTicketVotes,
   removeTicketVote,
   submitTicketVote,
@@ -174,10 +174,7 @@ function TicketSeekerScreen({
   const [loading, setLoading] = useState(true);
   const [userVotes, setUserVotes] = useState({});
   const [loadedVoteUserId, setLoadedVoteUserId] = useState('');
-  const [dislikeTargetId, setDislikeTargetId] = useState('');
-  const [dislikeReason, setDislikeReason] = useState('');
-  const [dislikeNote, setDislikeNote] = useState('');
-  const [voteError, setVoteError] = useState('');
+  const [dislikeTicket, setDislikeTicket] = useState(null);
   const [votingTicketId, setVotingTicketId] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [pendingVote, setPendingVote] = useState(null);
@@ -229,7 +226,6 @@ function TicketSeekerScreen({
   const applyLikeToggle = async (ticketId, voterAuthId) => {
     const prevVote = effectiveUserVotes[ticketId]?.voteType || null;
     setVotingTicketId(ticketId);
-    setVoteError('');
 
     if (prevVote === 'like') {
       const res = await removeTicketVote({ ticketId, authUserId: voterAuthId });
@@ -257,15 +253,10 @@ function TicketSeekerScreen({
       voteType: 'like',
     });
     setVotingTicketId('');
-    if (!res.ok) {
-      setVoteError(res.error || 'could not save your vote.');
-      return;
-    }
+    if (!res.ok) return;
 
-    if (dislikeTargetId === ticketId) {
-      setDislikeTargetId('');
-      setDislikeReason('');
-      setDislikeNote('');
+    if (dislikeTicket?.id === ticketId) {
+      setDislikeTicket(null);
     }
 
     setUserVotes((prev) => ({
@@ -289,7 +280,7 @@ function TicketSeekerScreen({
 
   const handleLikeClick = (ticket) => {
     if (!authUserId) {
-      setPendingVote({ ticketId: ticket.id, voteType: 'like' });
+      setPendingVote({ ticket, voteType: 'like' });
       setShowAuthModal(true);
       return;
     }
@@ -298,7 +289,7 @@ function TicketSeekerScreen({
 
   const handleDislikeClick = async (ticket) => {
     if (!authUserId) {
-      setPendingVote({ ticketId: ticket.id, voteType: 'dislike' });
+      setPendingVote({ ticket, voteType: 'dislike' });
       setShowAuthModal(true);
       return;
     }
@@ -331,52 +322,37 @@ function TicketSeekerScreen({
       return;
     }
 
-    if (dislikeTargetId === ticket.id) {
-      setDislikeTargetId('');
-      setDislikeReason('');
-      setDislikeNote('');
-      setVoteError('');
-      return;
-    }
-
-    setDislikeTargetId(ticket.id);
-    setDislikeReason('');
-    setDislikeNote('');
-    setVoteError('');
+    setDislikeTicket(ticket);
   };
 
-  const handleSubmitDislike = async (ticket) => {
-    if (!authUserId) {
-      setPendingVote({ ticketId: ticket.id, voteType: 'dislike' });
-      setShowAuthModal(true);
-      return;
-    }
-    if (!dislikeReason) {
-      setVoteError('please choose a reason before submitting.');
-      return;
+  const handleSubmitDislike = async (selectedReason, noteText) => {
+    if (!dislikeTicket || !authUserId) {
+      return { ok: false, error: 'sign in required to submit feedback.' };
     }
 
+    const ticket = dislikeTicket;
     const prevVote = effectiveUserVotes[ticket.id]?.voteType || null;
     setVotingTicketId(ticket.id);
-    setVoteError('');
 
     const res = await submitTicketVote({
       ticketId: ticket.id,
       authUserId,
       voteType: 'dislike',
-      reason: dislikeReason,
-      note: dislikeNote,
+      reason: selectedReason,
+      note: noteText,
     });
     setVotingTicketId('');
 
     if (!res.ok) {
-      setVoteError(res.error || 'could not submit feedback.');
-      return;
+      return {
+        ok: false,
+        error: res.error || 'could not submit feedback.',
+      };
     }
 
     setUserVotes((prev) => ({
       ...prev,
-      [ticket.id]: { voteType: 'dislike', reason: dislikeReason },
+      [ticket.id]: { voteType: 'dislike', reason: selectedReason },
     }));
     setTickets((prev) =>
       prev.map((item) => {
@@ -391,9 +367,8 @@ function TicketSeekerScreen({
         };
       }),
     );
-    setDislikeTargetId('');
-    setDislikeReason('');
-    setDislikeNote('');
+    setDislikeTicket(null);
+    return { ok: true };
   };
 
   const handleStationInput = async (field, value) => {
@@ -875,71 +850,6 @@ function TicketSeekerScreen({
                           </div>
                         </div>
                       </div>
-
-                      {dislikeTargetId === ticket.id ? (
-                        <div className="st-dislike-drawer" role="region" aria-label="Dislike reason">
-                          <div className="st-dislike-head">
-                            <span className="st-dislike-title">
-                              why are you disliking this listing?
-                            </span>
-                            <button
-                              type="button"
-                              className="st-dislike-cancel"
-                              onClick={() => {
-                                setDislikeTargetId('');
-                                setDislikeReason('');
-                                setDislikeNote('');
-                                setVoteError('');
-                              }}
-                            >
-                              cancel
-                            </button>
-                          </div>
-
-                          <div className="st-reason-chips">
-                            {DISLIKE_REASONS.map((opt) => (
-                              <button
-                                key={opt.key}
-                                type="button"
-                                className={`st-reason-chip ${
-                                  dislikeReason === opt.key ? 'is-selected' : ''
-                                }`}
-                                onClick={() => {
-                                  setDislikeReason(opt.key);
-                                  if (voteError) setVoteError('');
-                                }}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-
-                          <div className="st-dislike-foot">
-                            <input
-                              type="text"
-                              maxLength={140}
-                              className="st-dislike-note"
-                              value={dislikeNote}
-                              onChange={(e) => setDislikeNote(e.target.value)}
-                              placeholder="optional note (e.g. asked advance, wrong date)..."
-                            />
-                            <button
-                              type="button"
-                              className="st-dislike-submit"
-                              disabled={votingTicketId === ticket.id}
-                              onClick={() => handleSubmitDislike(ticket)}
-                            >
-                              {votingTicketId === ticket.id
-                                ? 'saving...'
-                                : 'submit'}
-                            </button>
-                          </div>
-
-                          {voteError ? (
-                            <p className="st-dislike-error">{voteError}</p>
-                          ) : null}
-                        </div>
-                      ) : null}
                     </article>
                     );
                   })}
@@ -962,16 +872,21 @@ function TicketSeekerScreen({
           const nextAuthId = user?.authUserId || '';
           if (pendingVote && nextAuthId) {
             if (pendingVote.voteType === 'like') {
-              applyLikeToggle(pendingVote.ticketId, nextAuthId);
+              applyLikeToggle(pendingVote.ticket.id, nextAuthId);
             } else {
-              setDislikeTargetId(pendingVote.ticketId);
-              setDislikeReason('');
-              setDislikeNote('');
-              setVoteError('');
+              setDislikeTicket(pendingVote.ticket);
             }
           }
           setPendingVote(null);
         }}
+      />
+
+      <DislikeReasonModal
+        key={dislikeTicket?.id || 'closed'}
+        ticket={dislikeTicket}
+        submitting={Boolean(dislikeTicket && votingTicketId === dislikeTicket.id)}
+        onClose={() => setDislikeTicket(null)}
+        onSubmit={handleSubmitDislike}
       />
     </div>
   );
