@@ -112,9 +112,17 @@ export function getRouteCardLabels(mode) {
   if (mode === 'movie') {
     return {
       from: 'city / area',
-      to: 'theatre / mall',
+      to: 'theatre / mall / screen',
       waFrom: 'City',
       waTo: 'Theatre',
+    };
+  }
+  if (mode === 'event') {
+    return {
+      from: 'city / area',
+      to: 'venue / arena / hall',
+      waFrom: 'City',
+      waTo: 'Venue',
     };
   }
   return { from: 'from', to: 'to', waFrom: 'From', waTo: 'To' };

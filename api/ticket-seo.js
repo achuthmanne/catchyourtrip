@@ -56,14 +56,14 @@ export default async function handler(req, res) {
   const priceText = ticket.price ? `₹${ticket.price}/${unit}` : '';
   const modeLabel = ticket.mode ? ticket.mode.toUpperCase() : 'TICKET';
 
-  const titlePlace =
-    ticket.mode === 'movie'
-      ? `${ticket.destination}, ${ticket.origin}`
-      : `${ticket.origin} to ${ticket.destination}`;
-  const descPlace =
-    ticket.mode === 'movie'
-      ? `at ${ticket.destination}, ${ticket.origin}`
-      : `from ${ticket.origin} to ${ticket.destination}`;
+  const isRouteMode =
+    ticket.mode === 'train' || ticket.mode === 'bus' || ticket.mode === 'cab';
+  const titlePlace = isRouteMode
+    ? `${ticket.origin} to ${ticket.destination}`
+    : `${ticket.destination}, ${ticket.origin}`;
+  const descPlace = isRouteMode
+    ? `from ${ticket.origin} to ${ticket.destination}`
+    : `at ${ticket.destination}, ${ticket.origin}`;
 
   const showSeatClass =
     ticket.mode !== 'cab' && ticket.mode !== 'movie';

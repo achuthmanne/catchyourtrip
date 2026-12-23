@@ -88,9 +88,9 @@ export function buildPublicShareMessage(ticket) {
   return [
     `Check out this *${ticket.mode} ${unitLabel}* on *catch your ticket*:`,
     `*${ticket.serviceName}* (${formatTicketCount(pricing.ticketCount, ticket.mode)})`,
-    ticket.mode === 'movie'
-      ? `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`
-      : `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`,
+    isSwappableRouteMode(ticket.mode)
+      ? `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`
+      : `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`,
     `Date: ${formatDisplayDate(ticket.date)}${
       ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
     }`,

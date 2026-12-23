@@ -100,13 +100,15 @@ const MODE_LABELS = {
   movie: {
     tabLabel: 'movies',
     fromLabel: 'city / area',
-    toLabel: 'theatre / mall',
-    serviceLabel: 'movie title & language',
-    servicePlaceholder: 'e.g. Pushpa 2 · Hindi 2D',
+    toLabel: 'theatre / mall / screen',
+    serviceLabel: 'movie, fan show, screening or theatre show',
+    servicePlaceholder: 'e.g. Pushpa 2 Hindi 2D, FDFS Fan Show, IPL Theatre Screening',
+    serviceHelper:
+      'list regular shows, FDFS / fan club shows, re-releases, live match screenings, theatre plays, or special cinema passes.',
     fromPlaceholder: 'e.g. Jalandhar, Phagwara',
-    toPlaceholder: 'e.g. PVR Curo, MBD Neopolis',
+    toPlaceholder: 'e.g. PVR Curo, MBD Neopolis, Auditorium',
     classPlaceholder: 'e.g. Recliner · G12, G13',
-    notesPlaceholder: 'e.g. QR code screenshot / BookMyShow transfer ready',
+    notesPlaceholder: 'e.g. seat numbers (G12, G13), QR / BookMyShow M-ticket transfer ready',
     originalPricePlaceholder: 'e.g. 450',
     pricePlaceholder: 'e.g. 320',
     quickClasses: ['Classic', 'Prime', 'Recliner', 'IMAX', '4DX'],
@@ -114,14 +116,16 @@ const MODE_LABELS = {
   event: {
     tabLabel: 'events',
     fromLabel: 'city / area',
-    toLabel: 'venue / arena',
-    serviceLabel: 'event / match / tournament',
-    servicePlaceholder: 'e.g. Diljit Live, IPL Match, BGMI LAN',
-    fromPlaceholder: 'e.g. Chandigarh, Delhi NCR',
-    toPlaceholder: 'e.g. Sector 34 Ground / Mohali Stadium',
-    classPlaceholder: 'e.g. Fan Pit / VIP Pass / East Stand',
-    notesPlaceholder: 'e.g. wristband pickup or digital pass transfer',
-    quickClasses: ['VIP Pass', 'Fan Pit', 'General', 'Platinum', 'Esports'],
+    toLabel: 'venue / arena / hall',
+    serviceLabel: 'event, concert, match, workshop, summit or live pass',
+    servicePlaceholder: 'e.g. Concert, IPL Match, Seminar, Tech Fest, Community Meet, Rally',
+    serviceHelper:
+      'post any valid ticketed pass — concerts, sports matches, educational workshops, community meets, fests, or public summits.',
+    fromPlaceholder: 'e.g. Chandigarh, Delhi NCR, Jalandhar',
+    toPlaceholder: 'e.g. Sector 34 Ground / Mohali Stadium / Auditorium',
+    classPlaceholder: 'e.g. VIP Pass / Fan Pit / Delegate / East Stand',
+    notesPlaceholder: 'e.g. QR / wristband pickup, educational or community pass transfer',
+    quickClasses: ['General', 'VIP Pass', 'Fan Pit', 'Delegate Pass', 'Student Pass'],
   },
   hotel: {
     tabLabel: 'hotels',
@@ -1481,6 +1485,9 @@ function TicketHostScreen({
                     onChange={(e) => updateField('serviceName', e.target.value)}
                     placeholder={modeMeta.servicePlaceholder}
                   />
+                  {modeMeta.serviceHelper ? (
+                    <p className="field-helper-note">{modeMeta.serviceHelper}</p>
+                  ) : null}
                 </div>
               )}
 

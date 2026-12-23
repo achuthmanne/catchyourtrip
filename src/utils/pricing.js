@@ -26,7 +26,9 @@ export function getUnitLabel(mode) {
 }
 
 export function getSeatClassLabel(mode) {
-  return mode === 'cab' ? 'seat & cab type' : 'class & seat';
+  if (mode === 'cab') return 'seat & cab type';
+  if (mode === 'event') return 'pass tier & seat';
+  return 'class & seat';
 }
 
 export function showsSeatClass(mode) {
@@ -40,6 +42,9 @@ export function getDefaultSeatClass(mode) {
 export function getScheduleLabels(mode) {
   if (mode === 'movie') {
     return { dateLabel: 'show date', timeLabel: 'show time' };
+  }
+  if (mode === 'event') {
+    return { dateLabel: 'event date', timeLabel: 'event time' };
   }
   return { dateLabel: 'journey date', timeLabel: 'journey time' };
 }

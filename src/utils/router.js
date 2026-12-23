@@ -97,14 +97,14 @@ const MODE_SEO_COPY = {
       'Find available shared cab rides, LPU campus to Delhi Airport drops, Chandigarh cabs, and spare car seats with direct WhatsApp contact.',
   },
   movie: {
-    title: 'Spare Movie Tickets & Passes — catch your ticket',
+    title: 'Spare Movie, Fan Show & Theatre Screening Tickets — catch your ticket',
     description:
-      'Catch last-minute movie tickets and multiplex seats at face value or discounted rates directly from verified hosts on WhatsApp.',
+      'Catch last-minute movie tickets, FDFS fan shows, live match cinema screenings, and theatre passes directly from verified hosts on WhatsApp.',
   },
   event: {
-    title: 'Concert, Match & Event Passes — catch your ticket',
+    title: 'Concert, Match, Workshop, Summit & Event Passes — catch your ticket',
     description:
-      'Find spare concert passes, cricket match tickets, and live event entries directly from verified sellers on WhatsApp.',
+      'Find spare concert tickets, cricket match passes, educational workshops, community meets, summits, and live event entries directly on WhatsApp.',
   },
   hotel: {
     title: 'Spare Hotel & Stay Bookings — catch your ticket',
