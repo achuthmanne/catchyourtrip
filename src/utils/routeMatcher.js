@@ -133,6 +133,14 @@ export function getRouteCardLabels(mode) {
       waTo: 'Area',
     };
   }
+  if (mode === 'voucher') {
+    return {
+      from: 'brand / platform',
+      to: 'valid where / online',
+      waFrom: 'Platform',
+      waTo: 'Valid At',
+    };
+  }
   return { from: 'from', to: 'to', waFrom: 'From', waTo: 'To' };
 }
 

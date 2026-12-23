@@ -6,6 +6,72 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/page-seo?page=home"
+    },
+    {
+      "source": "/choose",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/page-seo?page=choose"
+    },
+    {
+      "source": "/seeker",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/page-seo?page=seeker"
+    },
+    {
+      "source": "/seeker/:mode",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/page-seo?page=seeker&mode=:mode"
+    },
+    {
+      "source": "/host",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/page-seo?page=host"
+    },
+    {
+      "source": "/host/:mode",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|DuckDuckBot|Yandex|Baiduspider|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|TelegramBot|Applebot|LinkedInBot).*"
+        }
+      ],
+      "destination": "/api/page-seo?page=host&mode=:mode"
+    },
+    {
       "source": "/ticket/:slug",
       "has": [
         {

@@ -16,6 +16,7 @@ import {
   getUnitLabel,
   showsSeatClass,
   showsTicketCount,
+  showsTimeField,
 } from '../utils/pricing';
 import {
   getRouteCardLabels,
@@ -91,6 +92,7 @@ function TicketDetailScreen({
   const unitLabel = ticket ? getUnitLabel(ticket.mode) : 'ticket';
   const showSeatClass = ticket ? showsSeatClass(ticket.mode) : true;
   const showCount = ticket ? showsTicketCount(ticket.mode) : true;
+  const showTime = ticket ? showsTimeField(ticket.mode) : true;
   const fareLabel = ticket ? getFareLabel(ticket.mode) : 'fare (per ticket)';
   const fareSuffix = ticket ? getFarePerSuffix(ticket.mode) : '/ ticket';
   const seatPref = ticket ? formatSeatPrefBadge(ticket.seatPreference, ticket.mode) : '';
@@ -228,14 +230,16 @@ function TicketDetailScreen({
                     </span>
                     <p className="st-val">{formatDisplayDate(ticket.date)}</p>
                   </div>
-                  <div>
-                    <span className="st-label">
-                      {getScheduleLabels(ticket.mode).timeLabel}
-                    </span>
-                    <p className="st-val">
-                      {formatDisplayTime(ticket.departureTime)}
-                    </p>
-                  </div>
+                  {showTime ? (
+                    <div>
+                      <span className="st-label">
+                        {getScheduleLabels(ticket.mode).timeLabel}
+                      </span>
+                      <p className="st-val">
+                        {formatDisplayTime(ticket.departureTime)}
+                      </p>
+                    </div>
+                  ) : null}
                   {ticket.mode === 'train' ? (
                     <div>
                       <span className="st-label">ticket status</span>
@@ -297,7 +301,10 @@ function TicketDetailScreen({
                       ) : null}
                       <div
                         className={
-                          ticket.mode === 'train' || seatPref || !showCount
+                          ticket.mode === 'train' ||
+                          seatPref ||
+                          !showCount ||
+                          !showTime
                             ? undefined
                             : 'st-detail-full'
                         }

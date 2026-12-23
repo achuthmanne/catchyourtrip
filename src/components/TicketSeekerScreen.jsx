@@ -30,6 +30,7 @@ import {
   getUnitLabel,
   showsSeatClass,
   showsTicketCount,
+  showsTimeField,
 } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
 import {
@@ -41,7 +42,7 @@ import {
 import { buildTicketPath } from '../utils/ticketSlug';
 import './TicketSeekerScreen.css';
 
-const SEEKER_FILTER_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
+const SEEKER_FILTER_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'];
 
 const MODE_SEARCH_META = {
   train: {
@@ -61,9 +62,9 @@ const MODE_SEARCH_META = {
   cab: {
     label: 'cabs',
     fromLabel: 'pickup point / city',
-    fromPlaceholder: 'e.g. LPU Gate, Jalandhar',
+    fromPlaceholder: 'e.g. Delhi, Mumbai, Bengaluru',
     toLabel: 'drop city / airport',
-    toPlaceholder: 'e.g. Delhi Airport, Chandigarh',
+    toPlaceholder: 'e.g. Jaipur, Pune, Delhi Airport',
   },
   movie: {
     label: 'movies',
@@ -85,6 +86,13 @@ const MODE_SEARCH_META = {
     fromPlaceholder: 'e.g. Manali, Goa, Shimla, Jalandhar',
     toLabel: 'property / area',
     toPlaceholder: 'e.g. Mall Road, North Goa, Old Manali',
+  },
+  voucher: {
+    label: 'vouchers',
+    fromLabel: 'brand / platform',
+    fromPlaceholder: 'e.g. BookMyShow, Amazon, Google Play',
+    toLabel: 'valid where / online',
+    toPlaceholder: 'e.g. Pan-India Online, PVR, Chandigarh',
   },
 };
 
@@ -433,7 +441,7 @@ function TicketSeekerScreen({
           </div>
 
             <div className="search-system-wrap">
-              <div className="search-mode-dock is-six-modes">
+              <div className="search-mode-dock is-seven-modes">
                 <div
                   className="search-mode-bar"
                   role="tablist"
@@ -667,6 +675,7 @@ function TicketSeekerScreen({
                     const routeLabels = getRouteCardLabels(ticket.mode);
                     const showSeatClass = showsSeatClass(ticket.mode);
                     const showCount = showsTicketCount(ticket.mode);
+                    const showTime = showsTimeField(ticket.mode);
                     const fareLabel = getFareLabel(ticket.mode);
                     const seatPref = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
                     const seatPrefLabel = getSeatPrefFieldLabel(ticket.mode);
@@ -759,14 +768,16 @@ function TicketSeekerScreen({
                             </span>
                             <p className="st-val">{formatDisplayDate(ticket.date)}</p>
                           </div>
-                          <div>
-                            <span className="st-label">
-                              {getScheduleLabels(ticket.mode).timeLabel}
-                            </span>
-                            <p className="st-val">
-                              {formatDisplayTime(ticket.departureTime)}
-                            </p>
-                          </div>
+                          {showTime ? (
+                            <div>
+                              <span className="st-label">
+                                {getScheduleLabels(ticket.mode).timeLabel}
+                              </span>
+                              <p className="st-val">
+                                {formatDisplayTime(ticket.departureTime)}
+                              </p>
+                            </div>
+                          ) : null}
                           {ticket.mode === 'train' ? (
                             <div>
                               <span className="st-label">ticket status</span>
@@ -808,7 +819,10 @@ function TicketSeekerScreen({
                               ) : null}
                               <div
                                 className={
-                                  ticket.mode === 'train' || seatPref || !showCount
+                                  ticket.mode === 'train' ||
+                                  seatPref ||
+                                  !showCount ||
+                                  !showTime
                                     ? undefined
                                     : 'st-detail-full'
                                 }

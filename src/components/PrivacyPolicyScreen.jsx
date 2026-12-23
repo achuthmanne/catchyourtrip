@@ -56,7 +56,7 @@ function PrivacyPolicyScreen({ onBackHome }) {
               <strong>catch your ticket</strong> (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or
               &ldquo;the Platform&rdquo;) operates a peer-to-peer ticket and booking
               transfer discovery service across Trains, Buses, Cabs, Movies,
-              Events &amp; Gaming, and Hotels &amp; Villas. This Privacy Policy
+              Events, Hotels &amp; Villas, and Brand/Game Gift Vouchers. This Privacy Policy
               explains clearly how we collect, protect, use, and limit personal
               information for both <strong>Sellers (Hosts)</strong> and{' '}
               <strong>Seekers (Travelers &amp; Buyers)</strong>.

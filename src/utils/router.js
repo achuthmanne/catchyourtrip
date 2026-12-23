@@ -2,8 +2,21 @@ import {
   SITE_ORIGIN,
   extractTicketIdFromSlug,
 } from './ticketSlug';
+import {
+  HOST_SEO_COPY,
+  PAGE_SEO_COPY,
+  SEEKER_SEO_COPY,
+} from './seoCatalog.js';
 
-export const VALID_ROUTE_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
+export const VALID_ROUTE_MODES = [
+  'train',
+  'bus',
+  'cab',
+  'movie',
+  'event',
+  'hotel',
+  'voucher',
+];
 
 export function normalizeRouteMode(rawMode) {
   const clean = String(rawMode || '').trim().toLowerCase();
@@ -30,19 +43,23 @@ export function parseRoute(pathname = '/') {
     return { screen: 'host', hostTab: 'my-tickets', mode: 'train', known: true };
   }
   if (head === 'host') {
+    const hasExplicitMode = VALID_ROUTE_MODES.includes(secondLower);
     return {
       screen: 'host',
       hostTab: 'host',
       mode: normalizeRouteMode(secondLower),
-      known: !secondLower || VALID_ROUTE_MODES.includes(secondLower),
+      hasExplicitMode,
+      known: !secondLower || hasExplicitMode,
     };
   }
   if (head === 'seeker') {
+    const hasExplicitMode = VALID_ROUTE_MODES.includes(secondLower);
     return {
       screen: 'seeker',
       hostTab: 'host',
       mode: normalizeRouteMode(secondLower),
-      known: !secondLower || VALID_ROUTE_MODES.includes(secondLower),
+      hasExplicitMode,
+      known: !secondLower || hasExplicitMode,
     };
   }
   if (head === 'ticket' && second) {
@@ -80,77 +97,44 @@ export function buildRoutePath(route) {
   return '/';
 }
 
-const MODE_SEO_COPY = {
-  train: {
-    title: 'Available Spare Train Tickets — catch your ticket',
-    description:
-      'Browse live available train tickets across India (Confirmed, RAC, Waitlist) with direct WhatsApp seller contact and verified listings.',
-  },
-  bus: {
-    title: 'Available Spare Bus Tickets — catch your ticket',
-    description:
-      'Find spare AC sleeper, Volvo, and intercity bus tickets posted by verified travelers with instant WhatsApp contact.',
-  },
-  cab: {
-    title: 'Shared Cabs & Spare Cab Seats — catch your ticket',
-    description:
-      'Find available shared cab rides, LPU campus to Delhi Airport drops, Chandigarh cabs, and spare car seats with direct WhatsApp contact.',
-  },
-  movie: {
-    title: 'Spare Movie, Fan Show & Theatre Screening Tickets — catch your ticket',
-    description:
-      'Catch last-minute movie tickets, FDFS fan shows, live match cinema screenings, and theatre passes directly from verified hosts on WhatsApp.',
-  },
-  event: {
-    title: 'Concert, Match, Workshop, Summit & Event Passes — catch your ticket',
-    description:
-      'Find spare concert tickets, cricket match passes, educational workshops, community meets, summits, and live event entries directly on WhatsApp.',
-  },
-  hotel: {
-    title: 'Prepaid Hotel Rooms, Resorts, Villas & Airbnb Transfers — catch your ticket',
-    description:
-      'Find transferable non-refundable hotel rooms, resorts, villas, Airbnbs, and homestay bookings directly from verified hosts on WhatsApp.',
-  },
-};
-
 export function getRouteSeoMeta(route) {
-  const path = buildRoutePath(route);
+  const canonicalPath =
+    route?.hasExplicitMode && (route?.screen === 'seeker' || route?.screen === 'host')
+      ? `/${route.screen}/${normalizeRouteMode(route.mode)}`
+      : buildRoutePath(route);
   const mode = normalizeRouteMode(route?.mode);
 
   if (route?.screen === 'seeker') {
-    const copy = MODE_SEO_COPY[mode] || MODE_SEO_COPY.train;
-    return { ...copy, canonical: `${SITE_ORIGIN}${path}`, robots: 'index, follow' };
+    const copy =
+      route?.hasExplicitMode || route?.mode !== 'train'
+        ? SEEKER_SEO_COPY[mode] || SEEKER_SEO_COPY.all
+        : SEEKER_SEO_COPY.all;
+    return { ...copy, canonical: `${SITE_ORIGIN}${canonicalPath}`, robots: 'index, follow' };
   }
   if (route?.screen === 'host') {
     if (route?.hostTab === 'my-tickets') {
       return {
-        title: 'My Hosted Tickets — catch your ticket',
-        description: 'Manage your live spare ticket listings on catch your ticket.',
+        ...PAGE_SEO_COPY['my-tickets'],
         canonical: `${SITE_ORIGIN}/my-tickets`,
         robots: 'noindex, nofollow',
       };
     }
-    return {
-      title: 'Host a Spare Ticket or Seat — catch your ticket',
-      description:
-        'List your spare train, bus, cab, movie, event, or hotel ticket in seconds and connect directly with seekers on WhatsApp.',
-      canonical: `${SITE_ORIGIN}${path}`,
-      robots: 'index, follow',
-    };
+    const copy =
+      route?.hasExplicitMode || route?.mode !== 'train'
+        ? HOST_SEO_COPY[mode] || HOST_SEO_COPY.all
+        : HOST_SEO_COPY.all;
+    return { ...copy, canonical: `${SITE_ORIGIN}${canonicalPath}`, robots: 'index, follow' };
   }
-  if (route?.screen === 'choose') {
+  if (route?.screen === 'role' || route?.screen === 'choose') {
     return {
-      title: 'Find or Host Spare Tickets — catch your ticket',
-      description:
-        'Choose whether you want to catch an available spare ticket or list your unused ticket for trains, buses, cabs, movies, events, and hotels.',
+      ...PAGE_SEO_COPY.choose,
       canonical: `${SITE_ORIGIN}/choose`,
       robots: 'index, follow',
     };
   }
   if (route?.screen === 'privacy') {
     return {
-      title: 'Privacy Policy — catch your ticket',
-      description: 'Privacy Policy for catch your ticket peer-to-peer ticket transfer platform.',
+      ...PAGE_SEO_COPY.privacy,
       canonical: `${SITE_ORIGIN}/privacy`,
       robots: 'index, follow',
     };
@@ -159,16 +143,14 @@ export function getRouteSeoMeta(route) {
     return {
       title: 'Available Ticket Details — catch your ticket',
       description:
-        'View live spare ticket or shared cab seat availability and message the seller directly on WhatsApp.',
-      canonical: `${SITE_ORIGIN}${path}`,
+        'View live spare ticket, cab seat, hotel transfer, or voucher availability and message the seller directly on WhatsApp.',
+      canonical: `${SITE_ORIGIN}${canonicalPath}`,
       robots: 'index, follow',
     };
   }
 
   return {
-    title: 'catch your ticket — Spare Train, Bus, Cab, Movie & Event Tickets',
-    description:
-      'Peer-to-peer marketplace to discover and transfer spare train, bus, shared cab, movie, event, and hotel tickets directly on WhatsApp.',
+    ...PAGE_SEO_COPY.home,
     canonical: `${SITE_ORIGIN}/`,
     robots: 'index, follow',
   };

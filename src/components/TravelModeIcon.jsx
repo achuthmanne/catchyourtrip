@@ -5,6 +5,7 @@ import {
   Clapperboard,
   Globe,
   Sparkles,
+  TicketPercent,
   TrainFront,
 } from 'lucide-react';
 
@@ -374,6 +375,48 @@ export function TravelModeIllustration({ mode, active = false, className = '' })
     );
   }
 
+  if (mode === 'voucher') {
+    return (
+      <svg
+        className={className}
+        width="44"
+        height="44"
+        viewBox="0 0 48 48"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M8 34.5L18.5 39.8L41 28.5L30.5 23.2Z" fill="#e4e4e7" />
+        <path
+          d="M9 21L29.5 10.75L39.5 15.75V25.5L19 35.75L9 30.75V21Z"
+          fill="#ffffff"
+          stroke={stroke}
+          strokeWidth="1.55"
+          strokeLinejoin="round"
+        />
+        <path d="M29.5 10.75L39.5 15.75V20.5L26 27.25L20 24.25L29.5 10.75Z" fill={accent} />
+        <path
+          d="M9 21L19 26L39.5 15.75M19 26V35.75"
+          stroke={stroke}
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M27.2 14.5L34.5 18.15"
+          stroke="#ffffff"
+          strokeWidth="1.3"
+          strokeDasharray="1.8 1.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M11.6 25.4L16.6 27.9M11.6 28.2L15 29.9"
+          stroke={stroke}
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg
       className={className}
@@ -454,6 +497,17 @@ function TravelModeIcon({ mode, className = '', size = 17, strokeWidth = 1.75 })
   if (mode === 'hotel') {
     return (
       <Building2
+        className={className}
+        size={size}
+        strokeWidth={strokeWidth}
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (mode === 'voucher') {
+    return (
+      <TicketPercent
         className={className}
         size={size}
         strokeWidth={strokeWidth}

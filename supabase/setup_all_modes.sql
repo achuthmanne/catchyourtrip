@@ -17,7 +17,7 @@ begin
 
   alter table public.tickets
     add constraint tickets_mode_check
-    check (mode in ('train', 'bus', 'cab', 'movie', 'event', 'hotel'));
+    check (mode in ('train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'));
 
   if to_regclass('public.urgent_requests') is not null then
     for r in
@@ -32,6 +32,6 @@ begin
 
     alter table public.urgent_requests
       add constraint urgent_requests_mode_check
-      check (mode in ('train', 'bus', 'cab', 'movie', 'event', 'hotel'));
+      check (mode in ('train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'));
   end if;
 end $$;

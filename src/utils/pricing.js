@@ -25,9 +25,14 @@ export function showsTicketCount(mode) {
   return mode !== 'hotel';
 }
 
+export function showsTimeField(mode) {
+  return mode !== 'voucher';
+}
+
 export function getUnitLabel(mode) {
   if (mode === 'cab') return 'seat';
   if (mode === 'hotel') return 'booking';
+  if (mode === 'voucher') return 'voucher';
   return 'ticket';
 }
 
@@ -43,6 +48,7 @@ export function getSeatClassLabel(mode) {
   if (mode === 'cab') return 'seat & cab type';
   if (mode === 'event') return 'pass tier & seat';
   if (mode === 'hotel') return 'room / stay type';
+  if (mode === 'voucher') return 'voucher type';
   return 'class & seat';
 }
 
@@ -50,6 +56,7 @@ export function getWhatsAppSeatLabel(mode) {
   if (mode === 'cab') return 'Seat / Type';
   if (mode === 'event') return 'Pass / Tier';
   if (mode === 'hotel') return 'Room / Stay';
+  if (mode === 'voucher') return 'Voucher Type';
   return 'Class / Seat';
 }
 
@@ -60,6 +67,7 @@ export function showsSeatClass(mode) {
 export function getDefaultSeatClass(mode) {
   if (mode === 'cab') return 'Shared Seat';
   if (mode === 'hotel') return 'Standard Room';
+  if (mode === 'voucher') return 'Gift Voucher';
   return 'Standard';
 }
 
@@ -72,6 +80,9 @@ export function getScheduleLabels(mode) {
   }
   if (mode === 'hotel') {
     return { dateLabel: 'check-in date', timeLabel: 'check-in time' };
+  }
+  if (mode === 'voucher') {
+    return { dateLabel: 'valid till', timeLabel: 'valid till' };
   }
   return { dateLabel: 'journey date', timeLabel: 'journey time' };
 }

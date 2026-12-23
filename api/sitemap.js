@@ -17,6 +17,7 @@ const STATIC_URLS = [
   { path: '/seeker/movie', changefreq: 'hourly', priority: '0.9' },
   { path: '/seeker/event', changefreq: 'hourly', priority: '0.9' },
   { path: '/seeker/hotel', changefreq: 'hourly', priority: '0.9' },
+  { path: '/seeker/voucher', changefreq: 'hourly', priority: '0.9' },
   { path: '/host', changefreq: 'weekly', priority: '0.8' },
   { path: '/host/train', changefreq: 'weekly', priority: '0.75' },
   { path: '/host/bus', changefreq: 'weekly', priority: '0.75' },
@@ -24,6 +25,7 @@ const STATIC_URLS = [
   { path: '/host/movie', changefreq: 'weekly', priority: '0.75' },
   { path: '/host/event', changefreq: 'weekly', priority: '0.75' },
   { path: '/host/hotel', changefreq: 'weekly', priority: '0.75' },
+  { path: '/host/voucher', changefreq: 'weekly', priority: '0.75' },
   { path: '/choose', changefreq: 'weekly', priority: '0.7' },
   { path: '/privacy', changefreq: 'monthly', priority: '0.3' },
 ];

@@ -93,7 +93,7 @@ export async function loadActiveUrgentRequests() {
   return data.map(mapRowToRequest);
 }
 
-const ALLOWED_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
+const ALLOWED_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'];
 
 export async function addUrgentRequest({
   hostId,

@@ -48,6 +48,7 @@ import {
   getWhatsAppSeatLabel,
   showsSeatClass,
   showsTicketCount,
+  showsTimeField,
 } from '../utils/pricing';
 import {
   formatSeatPrefBadge,
@@ -66,11 +67,14 @@ import {
 } from '../utils/trainLimits';
 import './TicketHostScreen.css';
 
-const HOST_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel'];
+const HOST_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'];
 
 const MODE_LABELS = {
   train: {
     tabLabel: 'trains',
+    heroLead: 'host your',
+    heroAccent: 'spare ticket',
+    heroSubtitle: 'enter your journey details cleanly below to list your train ticket.',
     fromLabel: 'from',
     toLabel: 'to',
     serviceLabel: 'train name',
@@ -83,6 +87,9 @@ const MODE_LABELS = {
   },
   bus: {
     tabLabel: 'buses',
+    heroLead: 'host your',
+    heroAccent: 'spare ticket',
+    heroSubtitle: 'enter your journey details cleanly below to list your bus ticket.',
     fromLabel: 'from',
     toLabel: 'to',
     serviceLabel: 'bus operator & coach',
@@ -95,18 +102,26 @@ const MODE_LABELS = {
   },
   cab: {
     tabLabel: 'cabs',
+    heroLead: 'share your',
+    heroAccent: 'cab seat',
+    heroSubtitle: 'enter your pickup & drop details below to share your ride.',
     fromLabel: 'pickup',
     toLabel: 'drop',
-    serviceLabel: 'cab model & trip type',
-    servicePlaceholder: 'e.g. Maruti Dzire AC · Airport Drop',
-    fromPlaceholder: 'e.g. LPU Main Gate / Jalandhar',
-    toPlaceholder: 'e.g. Delhi Airport T3 / Chandigarh',
+    serviceLabel: 'cab, carpool or tempo traveller',
+    servicePlaceholder: 'e.g. Maruti Dzire AC, Innova Group Trip, Own Car Carpool',
+    serviceHelper:
+      'list shared cabs, personal carpool seats, airport drops, or spare seats in group trips (suv / tempo traveller) anywhere across india.',
+    fromPlaceholder: 'e.g. Delhi / Connaught Place',
+    toPlaceholder: 'e.g. Jaipur / IGI Airport T3',
     classPlaceholder: 'e.g. Back Window · AC Shared',
     notesPlaceholder: 'e.g. luggage space, split toll charges, pickup landmark',
     quickClasses: ['Front Seat', 'Back Window', 'Back Seat', 'Shared Cab', 'Full Cab'],
   },
   movie: {
     tabLabel: 'movies',
+    heroLead: 'list your',
+    heroAccent: 'movie ticket',
+    heroSubtitle: 'enter your show & theatre details below to pass on your ticket.',
     fromLabel: 'city / area',
     toLabel: 'theatre / mall / screen',
     serviceLabel: 'movie, fan show, screening or theatre show',
@@ -123,6 +138,9 @@ const MODE_LABELS = {
   },
   event: {
     tabLabel: 'events',
+    heroLead: 'list your',
+    heroAccent: 'event pass',
+    heroSubtitle: 'enter your event & venue details below to share your pass.',
     fromLabel: 'city / area',
     toLabel: 'venue / arena / hall',
     serviceLabel: 'event, concert, match, workshop, summit or live pass',
@@ -137,6 +155,9 @@ const MODE_LABELS = {
   },
   hotel: {
     tabLabel: 'hotels',
+    heroLead: 'transfer your',
+    heroAccent: 'hotel stay',
+    heroSubtitle: 'enter your stay & check-in details below to list your booking.',
     fromLabel: 'city / location',
     toLabel: 'property / area',
     serviceLabel: 'hotel, resort, villa or airbnb booking',
@@ -150,6 +171,31 @@ const MODE_LABELS = {
     originalPricePlaceholder: 'e.g. 2800',
     pricePlaceholder: 'e.g. 1800',
     quickClasses: ['Standard Room', 'Deluxe Room', 'Suite', 'Private Villa', 'Homestay / Camp'],
+  },
+  voucher: {
+    tabLabel: 'vouchers',
+    heroLead: 'list your',
+    heroAccent: 'unused voucher',
+    heroSubtitle: 'enter your voucher, coupon, or redeem code details below.',
+    fromLabel: 'brand / platform',
+    toLabel: 'valid where / online',
+    serviceLabel: 'voucher, gift card, coupon, game code or deal pass',
+    servicePlaceholder: 'e.g. BookMyShow ₹500 Voucher, Zomato Gold, Google Play Redeem Code',
+    serviceHelper:
+      'post any unused gift card, BOGO movie/dining coupon, travel/lounge pass, park/deal pass, or official game redeem code (Google Play, Steam, BGMI/Free Fire top-up codes — no account/ID selling).',
+    fromPlaceholder: 'e.g. BookMyShow, Amazon Pay, Google Play, Zomato',
+    toPlaceholder: 'e.g. Pan-India Online, PVR / INOX, Chandigarh',
+    classPlaceholder: 'e.g. Gift Card / BOGO / Official Top-Up Code',
+    notesPlaceholder: 'e.g. expiry terms, minimum order value, instant code on WhatsApp',
+    originalPricePlaceholder: 'e.g. 500',
+    pricePlaceholder: 'e.g. 380',
+    quickClasses: [
+      'Brand Gift Card',
+      'Movie / Dining',
+      'Game Redeem Code',
+      'Travel / Lounge',
+      'Discount Coupon',
+    ],
   },
 };
 
@@ -203,8 +249,8 @@ function buildWhatsAppShareText(ticket) {
     ticket.droppingPoint
       ? `${toCap}: ${ticket.to} (Dropping: ${ticket.droppingPoint})`
       : `${toCap}: ${ticket.to}`,
-    `Date: ${formatDisplayDate(ticket.date)}`,
-    timingLine,
+    `${ticket.mode === 'voucher' ? 'Valid till' : 'Date'}: ${formatDisplayDate(ticket.date)}`,
+    showsTimeField(ticket.mode) ? timingLine : null,
     showsSeatClass(ticket.mode) && ticket.seatClass
       ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass}`
       : null,
@@ -337,6 +383,7 @@ function HostDetailsGrid({ ticket, currentUser }) {
   const isRoute = isSwappableRouteMode(ticket.mode);
   const showSeatClass = showsSeatClass(ticket.mode);
   const showCount = showsTicketCount(ticket.mode);
+  const showTime = showsTimeField(ticket.mode);
   const seatPref = formatSeatPrefBadge(ticket.seatPreference, ticket.mode);
   const seatPrefLabel = getSeatPrefFieldLabel(ticket.mode);
   const routeLabels = getRouteCardLabels(ticket.mode);
@@ -361,10 +408,12 @@ function HostDetailsGrid({ ticket, currentUser }) {
         <span className="bp-label">{scheduleLabels.dateLabel}</span>
         <p className="bp-val">{formatDisplayDate(ticket.date)}</p>
       </div>
-      <div>
-        <span className="bp-label">{scheduleLabels.timeLabel}</span>
-        <p className="bp-val">{formatDisplayTime(ticket.departureTime)}</p>
-      </div>
+      {showTime ? (
+        <div>
+          <span className="bp-label">{scheduleLabels.timeLabel}</span>
+          <p className="bp-val">{formatDisplayTime(ticket.departureTime)}</p>
+        </div>
+      ) : null}
       {ticket.mode === 'train' ? (
         <>
           <div>
@@ -373,6 +422,24 @@ function HostDetailsGrid({ ticket, currentUser }) {
           </div>
           <div>
             <span className="bp-label">tickets available</span>
+            <p className="bp-val">
+              {formatTicketCount(ticket.ticketCount, ticket.mode)}
+            </p>
+          </div>
+          <div>
+            <span className="bp-label">{getSeatClassLabel(ticket.mode)}</span>
+            <p className="bp-val">{ticket.seatClass}</p>
+          </div>
+          <div>
+            <span className="bp-label">{fareLabel}</span>
+            <HostFareSummary ticket={ticket} />
+          </div>
+          <TicketWhatsAppStatus ticket={ticket} currentUser={currentUser} fullWidth />
+        </>
+      ) : !showTime ? (
+        <>
+          <div>
+            <span className="bp-label">{getUnitLabel(ticket.mode)}s available</span>
             <p className="bp-val">
               {formatTicketCount(ticket.ticketCount, ticket.mode)}
             </p>
@@ -1360,6 +1427,76 @@ function TicketHostScreen({
   };
 
   const availableClasses = getAvailableClasses();
+  const showTimeInput = showsTimeField(form.mode);
+  const showCountInput = showsTicketCount(form.mode);
+  const countInScheduleRow = !showTimeInput && showCountInput;
+
+  const ticketCountField = (
+    <div className="field-wrap">
+      <label className="field-label" htmlFor="ticketCount">
+        {form.mode === 'train'
+          ? currentUser?.id && activeTrainTicketsUsed > 0
+            ? `tickets available (${remainingTrainSlots} left of 3/account)`
+            : 'tickets available (max 3 per account)'
+          : `${getUnitLabel(form.mode)}s available`}
+      </label>
+      <div className="ticket-qty-row">
+        <div className="quick-chips-row ticket-qty-chips">
+          {(form.mode === 'train' ? [1, 2, 3] : [1, 2, 3, 4, 5]).map((qty) => {
+            const isDisabled =
+              form.mode === 'train' &&
+              Boolean(currentUser?.id) &&
+              qty > remainingTrainSlots;
+            return (
+              <button
+                key={qty}
+                type="button"
+                disabled={isDisabled}
+                className={`quick-chip ${
+                  Number(form.ticketCount) === qty ? 'is-selected' : ''
+                }`}
+                onClick={() => updateField('ticketCount', qty)}
+              >
+                {qty}
+              </button>
+            );
+          })}
+        </div>
+        {form.mode !== 'train' ? (
+          <input
+            id="ticketCount"
+            type="number"
+            min="1"
+            max="20"
+            className="field-input ticket-qty-input"
+            aria-label={`Custom number of ${getUnitLabel(form.mode)}s`}
+            value={form.ticketCount}
+            onChange={(e) =>
+              updateField(
+                'ticketCount',
+                e.target.value.replace(/\D/g, '').slice(0, 2),
+              )
+            }
+          />
+        ) : null}
+      </div>
+      {form.mode === 'train' &&
+      currentUser?.id &&
+      remainingTrainSlots === 0 ? (
+        <p className="field-helper-limit">
+          3/3 active train tickets used — mark a ticket sold or delete one in{' '}
+          <button
+            type="button"
+            className="field-helper-link"
+            onClick={() => onTabChange?.('my-tickets', form.mode)}
+          >
+            my tickets
+          </button>{' '}
+          to post more.
+        </p>
+      ) : null}
+    </div>
+  );
 
   return (
     <div className="host-screen">
@@ -1387,10 +1524,14 @@ function TicketHostScreen({
           <div className="host-flow">
             <div className="host-page-head">
               <h1 className="host-title">
-                host your <span className="host-title-accent">spare seat</span>
+                {modeMeta.heroLead || 'host your'}{' '}
+                <span className="host-title-accent">
+                  {modeMeta.heroAccent || 'spare seat'}
+                </span>
               </h1>
               <p className="host-subtitle">
-                enter your journey details cleanly below to list your ticket.
+                {modeMeta.heroSubtitle ||
+                  'enter your details cleanly below to list on catch your ticket.'}
               </p>
             </div>
 
@@ -1651,7 +1792,7 @@ function TicketHostScreen({
                       className="field-input"
                       value={form.boardingPoint}
                       onChange={(e) => updateField('boardingPoint', e.target.value)}
-                      placeholder="e.g. LPU Main Gate / PAP Chowk"
+                      placeholder="e.g. Kashmere Gate ISBT / Miyapur"
                     />
                   </div>
 
@@ -1671,7 +1812,11 @@ function TicketHostScreen({
                 </div>
               ) : null}
 
-              <div className="two-col-grid">
+              <div
+                className={
+                  showTimeInput || countInScheduleRow ? 'two-col-grid' : undefined
+                }
+              >
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="journeyDate">
                     {getScheduleLabels(form.mode).dateLabel}
@@ -1686,26 +1831,32 @@ function TicketHostScreen({
                   />
                 </div>
 
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor="journeyTime">
-                    {getScheduleLabels(form.mode).timeLabel}
-                  </label>
-                  <input
-                    id="journeyTime"
-                    type="time"
-                    className="field-input"
-                    value={form.departureTime}
-                    onChange={(e) => updateField('departureTime', e.target.value)}
-                  />
-                </div>
+                {showTimeInput ? (
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor="journeyTime">
+                      {getScheduleLabels(form.mode).timeLabel}
+                    </label>
+                    <input
+                      id="journeyTime"
+                      type="time"
+                      className="field-input"
+                      value={form.departureTime}
+                      onChange={(e) => updateField('departureTime', e.target.value)}
+                    />
+                  </div>
+                ) : countInScheduleRow ? (
+                  ticketCountField
+                ) : null}
               </div>
 
               <div className="two-col-grid">
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="originalPrice">
-                    {showsTicketCount(form.mode)
-                      ? `original price (₹ / ${getUnitLabel(form.mode)}, optional)`
-                      : 'original price (₹, optional)'}
+                    {form.mode === 'voucher'
+                      ? 'voucher value (₹ / voucher, optional)'
+                      : showsTicketCount(form.mode)
+                        ? `original price (₹ / ${getUnitLabel(form.mode)}, optional)`
+                        : 'original price (₹, optional)'}
                   </label>
                   <input
                     id="originalPrice"
@@ -1757,7 +1908,7 @@ function TicketHostScreen({
                 </div>
               ) : null}
 
-              {showsTicketCount(form.mode) ? (
+              {showCountInput && !countInScheduleRow ? (
                 <div
                   className={
                     form.mode === 'train' ||
@@ -1767,73 +1918,7 @@ function TicketHostScreen({
                       : undefined
                   }
                 >
-                  <div className="field-wrap">
-                    <label className="field-label" htmlFor="ticketCount">
-                      {form.mode === 'train'
-                        ? currentUser?.id && activeTrainTicketsUsed > 0
-                          ? `tickets available (${remainingTrainSlots} left of 3/account)`
-                          : 'tickets available (max 3 per account)'
-                        : `${getUnitLabel(form.mode)}s available`}
-                    </label>
-                    <div className="ticket-qty-row">
-                      <div className="quick-chips-row ticket-qty-chips">
-                        {(form.mode === 'train' ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(
-                          (qty) => {
-                            const isDisabled =
-                              form.mode === 'train' &&
-                              Boolean(currentUser?.id) &&
-                              qty > remainingTrainSlots;
-                            return (
-                              <button
-                                key={qty}
-                                type="button"
-                                disabled={isDisabled}
-                                className={`quick-chip ${
-                                  Number(form.ticketCount) === qty ? 'is-selected' : ''
-                                }`}
-                                onClick={() => updateField('ticketCount', qty)}
-                              >
-                                {qty}
-                              </button>
-                            );
-                          },
-                        )}
-                      </div>
-                      {form.mode !== 'train' ? (
-                        <input
-                          id="ticketCount"
-                          type="number"
-                          min="1"
-                          max="20"
-                          className="field-input ticket-qty-input"
-                          aria-label={`Custom number of ${getUnitLabel(form.mode)}s`}
-                          value={form.ticketCount}
-                          onChange={(e) =>
-                            updateField(
-                              'ticketCount',
-                              e.target.value.replace(/\D/g, '').slice(0, 2),
-                            )
-                          }
-                        />
-                      ) : null}
-                    </div>
-                    {form.mode === 'train' &&
-                    currentUser?.id &&
-                    remainingTrainSlots === 0 ? (
-                      <p className="field-helper-limit">
-                        3/3 active train tickets used — mark a ticket sold or delete
-                        one in{' '}
-                        <button
-                          type="button"
-                          className="field-helper-link"
-                          onClick={() => onTabChange?.('my-tickets', form.mode)}
-                        >
-                          my tickets
-                        </button>{' '}
-                        to post more.
-                      </p>
-                    ) : null}
-                  </div>
+                  {ticketCountField}
 
                   {form.mode === 'train' ? (
                     <div className="field-wrap seat-pref-field">

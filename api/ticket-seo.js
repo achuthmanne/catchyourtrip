@@ -21,12 +21,14 @@ function formatHumanDate(dateStr) {
 function getUnit(mode) {
   if (mode === 'cab') return 'seat';
   if (mode === 'hotel') return 'booking';
+  if (mode === 'voucher') return 'voucher';
   return 'ticket';
 }
 
 function getSeatDescLabel(mode) {
   if (mode === 'event') return 'Pass / Tier';
   if (mode === 'hotel') return 'Room / Stay';
+  if (mode === 'voucher') return 'Voucher Type';
   return 'Class / Seat';
 }
 
@@ -45,7 +47,7 @@ export default async function handler(req, res) {
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Ticket Unavailable — catch your ticket</title>
-    <meta name="description" content="This spare ticket listing has expired or was taken. Browse live train, bus, cab, movie, event, and hotel tickets on catch your ticket." />
+    <meta name="description" content="This spare ticket listing has expired or was taken. Browse live train, bus, cab, movie, event, hotel, and voucher deals across India on catch your ticket." />
   </head>
   <body>
     <main>
@@ -86,20 +88,42 @@ export default async function handler(req, res) {
 
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: `${ticket.service_name} (${titlePlace})`,
-    description,
-    category: ticket.mode,
-    image: `${SITE_ORIGIN}/og-share.jpg`,
-    url: canonicalUrl,
-    offers: {
-      '@type': 'Offer',
-      url: canonicalUrl,
-      priceCurrency: 'INR',
-      price: Number(ticket.price) || 0,
-      availability: 'https://schema.org/InStock',
-      validThrough: ticket.journey_date,
-    },
+    '@graph': [
+      {
+        '@type': 'Product',
+        name: `${ticket.service_name} (${titlePlace})`,
+        description,
+        category: ticket.mode,
+        image: `${SITE_ORIGIN}/og-share.jpg`,
+        url: canonicalUrl,
+        offers: {
+          '@type': 'Offer',
+          url: canonicalUrl,
+          priceCurrency: 'INR',
+          price: Number(ticket.price) || 0,
+          availability: 'https://schema.org/InStock',
+          validThrough: ticket.journey_date,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: `Browse ${ticket.mode}`,
+            item: `${SITE_ORIGIN}/seeker/${ticket.mode}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: ticket.service_name || 'Listing',
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
   };
 
   const html = `<!doctype html>
@@ -109,6 +133,7 @@ export default async function handler(req, res) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeXml(title)}</title>
     <meta name="description" content="${escapeXml(description)}" />
+    <meta name="keywords" content="${escapeXml(`${ticket.mode} ticket, ${ticket.service_name}, ${ticket.origin}, ${ticket.destination}, spare ticket india, catch your ticket`)}" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="${escapeXml(canonicalUrl)}" />
     <meta property="og:type" content="website" />
@@ -120,7 +145,7 @@ export default async function handler(req, res) {
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="537" />
-    <meta property="og:image:alt" content="catch your ticket — spare train, bus, cab, movie &amp; event tickets" />
+    <meta property="og:image:alt" content="catch your ticket — find or post spare train, bus, cab, movie, event, hotel &amp; voucher deals" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeXml(title)}" />
     <meta name="twitter:description" content="${escapeXml(description)}" />
@@ -129,13 +154,17 @@ export default async function handler(req, res) {
   </head>
   <body>
     <main>
-      <p><a href="${SITE_ORIGIN}/seeker/${escapeXml(ticket.mode)}">Browse all ${escapeXml(ticket.mode)} listings</a></p>
+      <nav aria-label="Breadcrumb">
+        <a href="${SITE_ORIGIN}/">Home</a> &rsaquo;
+        <a href="${SITE_ORIGIN}/seeker/${escapeXml(ticket.mode)}">Browse all ${escapeXml(ticket.mode)} listings</a> &rsaquo;
+        <span>${escapeXml(ticket.service_name)}</span>
+      </nav>
       <h1>${escapeXml(ticket.service_name)}</h1>
       <p>${escapeXml(titlePlace)}</p>
       <ul>
         <li>Category: ${escapeXml(ticket.mode)}</li>
-        <li>Date: ${escapeXml(humanDate)}</li>
-        ${ticket.departure_time ? `<li>Time: ${escapeXml(ticket.departure_time)}</li>` : ''}
+        <li>${ticket.mode === 'voucher' ? 'Valid till' : 'Date'}: ${escapeXml(humanDate)}</li>
+        ${ticket.mode !== 'voucher' && ticket.departure_time ? `<li>Time: ${escapeXml(ticket.departure_time)}</li>` : ''}
         ${showCount ? `<li>Available: ${escapeXml(qtyText)}</li>` : ''}
         ${showSeatClass ? `<li>${seatDescLabel}: ${escapeXml(ticket.seat_class || 'Standard')}</li>` : ''}
         ${priceText ? `<li>Fare: ${escapeXml(priceText)}</li>` : ''}

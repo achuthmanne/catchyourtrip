@@ -6,6 +6,7 @@ import {
   getWhatsAppSeatLabel,
   showsSeatClass,
   showsTicketCount,
+  showsTimeField,
 } from './pricing';
 import { getRouteCardLabels, isSwappableRouteMode } from './routeMatcher';
 import { formatDisplayTime } from './timeFormat';
@@ -45,8 +46,10 @@ export function buildSeekerWhatsAppHref(ticket) {
   const routeLabels = getRouteCardLabels(ticket.mode);
   const fromCap = routeLabels.waFrom;
   const toCap = routeLabels.waTo;
-  const dateLine = `Date: ${formatDisplayDate(ticket.date)}${
-    ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
+  const dateLine = `${ticket.mode === 'voucher' ? 'Valid till' : 'Date'}: ${formatDisplayDate(ticket.date)}${
+    showsTimeField(ticket.mode) && ticket.departureTime
+      ? ` · ${formatDisplayTime(ticket.departureTime)}`
+      : ''
   }`;
   const qtyText = formatTicketCount(pricing.ticketCount, ticket.mode);
   const seatPart =
@@ -109,8 +112,10 @@ export function buildPublicShareMessage(ticket) {
     isSwappableRouteMode(ticket.mode)
       ? `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`
       : `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`,
-    `Date: ${formatDisplayDate(ticket.date)}${
-      ticket.departureTime ? ` · ${formatDisplayTime(ticket.departureTime)}` : ''
+    `${ticket.mode === 'voucher' ? 'Valid till' : 'Date'}: ${formatDisplayDate(ticket.date)}${
+      showsTimeField(ticket.mode) && ticket.departureTime
+        ? ` · ${formatDisplayTime(ticket.departureTime)}`
+        : ''
     }`,
     showsSeatClass(ticket.mode) && ticket.seatClass
       ? `${getWhatsAppSeatLabel(ticket.mode)}: ${ticket.seatClass}`
