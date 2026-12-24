@@ -7,6 +7,7 @@ import TicketDetailScreen from './components/TicketDetailScreen';
 import PrivacyPolicyScreen from './components/PrivacyPolicyScreen';
 import TermsScreen from './components/TermsScreen';
 import HostAuthModal from './components/HostAuthModal';
+import FeedbackWidget from './components/FeedbackWidget';
 import { supabase } from './lib/supabaseClient';
 import {
   clearLegacyLocalStorage,
@@ -212,6 +213,10 @@ function App() {
           onOpenTerms={() => navigate({ screen: 'terms' })}
         />
       )}
+
+      {route.screen !== 'splash' && route.screen !== 'role' ? (
+        <FeedbackWidget currentUser={currentUser} route={route} />
+      ) : null}
 
       <HostAuthModal
         open={passwordRecoveryOpen}
