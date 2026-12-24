@@ -1,94 +1,11 @@
-const EMAIL_BRAND_URL = 'https://catchyourticket.in';
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function buildBrandLogoHtml() {
-  return `<span style="display:inline-block;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:25px;font-weight:600;letter-spacing:-0.035em;color:#0a0a0a;line-height:1.25;">catch&nbsp;<span style="display:inline-block;font-family:'Satisfy','Brush Script MT',cursive;font-weight:400;font-size:30px;letter-spacing:0;color:#ef233c;padding:0 2px;">your</span>&nbsp;ticket</span>`;
-}
-
-function buildEmailShell({ heading, bodyHtml, ctaLabel, ctaHref, footerNote }) {
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(heading)}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600&family=Red+Hat+Display:wght@400;500;600;700&family=Satisfy&display=swap" rel="stylesheet" />
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600&family=Red+Hat+Display:wght@400;500;600;700&family=Satisfy&display=swap');
-    </style>
-  </head>
-  <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0a0a0a;-webkit-font-smoothing:antialiased;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 16px;background-color:#f4f4f5;">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background-color:#ffffff;border:1.5px solid #e4e4e7;border-radius:20px;overflow:hidden;">
-            <tr>
-              <td align="center" style="padding:26px 32px 20px;border-bottom:1px solid #f4f4f5;background-color:#ffffff;text-align:center;">
-                <a href="${EMAIL_BRAND_URL}" style="display:inline-block;text-decoration:none;color:#0a0a0a;">
-                  ${buildBrandLogoHtml()}
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:28px 32px 32px;background-color:#ffffff;">
-                <h1 style="margin:0 0 16px;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-0.025em;color:#0a0a0a;">
-                  ${escapeHtml(heading)}
-                </h1>
-                <div style="font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.7;color:#27272a;">
-                  ${bodyHtml}
-                </div>
-                ${
-                      ctaLabel && ctaHref
-                    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:26px;">
-                        <tr>
-                          <td style="border-radius:999px;border:1.5px solid #0a0a0a;background-color:#ffffff;">
-                            <a href="${escapeHtml(ctaHref)}" style="display:block;text-decoration:none;color:#0a0a0a;">
-                              <table role="presentation" cellspacing="0" cellpadding="0">
-                                <tr>
-                                  <td valign="middle" height="42" style="height:42px;padding:0 12px 0 20px;vertical-align:middle;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:700;line-height:1;color:#0a0a0a;white-space:nowrap;letter-spacing:-0.01em;">
-                                    ${escapeHtml(ctaLabel)}
-                                  </td>
-                                  <td valign="middle" style="padding:5px 5px 5px 0;vertical-align:middle;">
-                                    <table role="presentation" cellspacing="0" cellpadding="0">
-                                      <tr>
-                                        <td align="center" valign="middle" width="32" height="32" style="width:32px;height:32px;border-radius:999px;background-color:#0a0a0a;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1;vertical-align:middle;text-align:center;padding:0 0 2px 0;">
-                                          &#8594;
-                                        </td>
-                                      </tr>
-                                    </table>
-                                  </td>
-                                </tr>
-                              </table>
-                            </a>
-                          </td>
-                        </tr>
-                      </table>`
-                    : ''
-                }
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:20px 32px 24px;background-color:#fafafa;border-top:1px solid #f4f4f5;font-family:'Red Hat Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12.5px;line-height:1.65;color:#71717a;">
-                ${footerNote}
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`;
-}
+import {
+  EMAIL_BRAND_URL,
+  buildEmailShell,
+  escapeHtml,
+  getSupabaseAdminCreds,
+  sendEmailViaResend,
+  supabaseAdminFetch,
+} from './_emailShared.js';
 
 function buildWelcomePayload(user) {
   const meta = user?.user_metadata || {};
@@ -158,7 +75,7 @@ function buildUnverifiedAlertPayload(user, ticket) {
           <p style="margin:0;font-size:12.5px;color:#71717a;">Date: ${date}</p>
         </div>
         <p style="margin:0;">
-          Once WhatsApp OTP verification rolls out, verifying your number will display a <strong>Verified Seller</strong> badge so travelers can trust your listing right away. Remember to mark your ticket as <strong>On Hold</strong> or <strong>Sold</strong> once taken.
+          Verify your WhatsApp number inside <strong>My Tickets</strong> to display a <strong>Verified Seller</strong> badge so travelers can trust your listing right away. Remember to mark your listing as <strong>On Hold</strong> or <strong>Sold</strong> once taken.
         </p>
       `,
       ctaLabel: 'Review in My Tickets',
@@ -178,39 +95,6 @@ const DISLIKE_REASON_LABELS = {
   no_response: 'Already sold / no reply',
   scam_suspect: 'Suspected scam',
 };
-
-function getSupabaseAdminCreds() {
-  const url =
-    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-  const serviceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SECRET_KEY ||
-    '';
-  return { url, serviceKey };
-}
-
-async function supabaseAdminFetch(path, options = {}) {
-  const { url, serviceKey } = getSupabaseAdminCreds();
-  if (!url || !serviceKey) return { ok: false, data: null };
-
-  const res = await fetch(`${url}/rest/v1/${path}`, {
-    ...options,
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-  });
-  const text = await res.text();
-  let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = text;
-  }
-  return { ok: res.ok, data };
-}
 
 function summarizeDislikeReasons(voteRows = []) {
   const counts = {};
@@ -393,14 +277,10 @@ async function handleTicketVoteModeration(reqUser, ticketId, resendApiKey) {
     );
 
     if (host?.email && resendApiKey) {
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(buildListingHiddenPayload(host, ticket, summary)),
-      });
+      await sendEmailViaResend(
+        resendApiKey,
+        buildListingHiddenPayload(host, ticket, summary),
+      );
     }
 
     return { ok: true, action: 'hidden', hidden: true };
@@ -416,16 +296,10 @@ async function handleTicketVoteModeration(reqUser, ticketId, resendApiKey) {
   );
 
   if (host?.email && resendApiKey) {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(
-        buildDislikeWarningPayload(host, ticket, summary, dislikes),
-      ),
-    });
+    await sendEmailViaResend(
+      resendApiKey,
+      buildDislikeWarningPayload(host, ticket, summary, dislikes),
+    );
   }
 
   return { ok: true, action: 'warned', hidden: false };
@@ -499,22 +373,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'Unsupported email type' });
   }
 
-  const resendRes = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${resendApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(emailPayload),
-  });
-
-  const resendJson = await resendRes.json().catch(() => ({}));
+  const resendRes = await sendEmailViaResend(resendApiKey, emailPayload);
   if (!resendRes.ok) {
     return res.status(502).json({
       ok: false,
-      error: resendJson?.message || 'Failed to send email via Resend',
+      error: resendRes.error || 'Failed to send email via Resend',
     });
   }
 
-  return res.status(200).json({ ok: true, id: resendJson?.id || null });
+  return res.status(200).json({ ok: true, id: resendRes.id || null });
 }

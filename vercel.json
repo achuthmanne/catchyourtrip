@@ -1,5 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/host-reminders.js": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "host-ticket-reminders": {
+      "schedule": "0 9 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/host-reminders"
+    }
+  },
   "routes": [
     {
       "src": "^/sitemap\\.xml$",
