@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -964,16 +964,32 @@ function TicketHostScreen({
   const [termsError, setTermsError] = useState('');
   const [showVerifyHint, setShowVerifyHint] = useState(false);
   const [verifyingTicketId, setVerifyingTicketId] = useState(null);
+  const [recentlyVerifiedPhones, setRecentlyVerifiedPhones] = useState([]);
+  const verifyNoticeTimersRef = useRef({});
 
-  const hasValidWhatsApp = /^[6-9]\d{9}$/.test(form.phone.trim());
-  const isPhoneAlreadyVerified = isTicketPhoneVerified(form.phone, currentUser);
+  useEffect(() => {
+    const timers = verifyNoticeTimersRef.current;
+    return () => {
+      Object.values(timers).forEach(clearTimeout);
+    };
+  }, []);
+
+  const cleanFormPhone = form.phone.trim();
+  const hasValidWhatsApp = /^[6-9]\d{9}$/.test(cleanFormPhone);
+  const visibleTickets = currentUser?.id ? tickets : [];
+  const isPhoneAlreadyVerified =
+    hasValidWhatsApp &&
+    (isTicketPhoneVerified(cleanFormPhone, currentUser) ||
+      visibleTickets.some(
+        (item) =>
+          item.whatsappVerified === true &&
+          String(item.phone || '').trim() === cleanFormPhone,
+      ));
   const hasDifferentVerifiedNumber =
     Boolean(currentUser?.whatsappVerified) &&
     Boolean(currentUser?.phone) &&
     hasValidWhatsApp &&
     !isPhoneAlreadyVerified;
-
-  const visibleTickets = currentUser?.id ? tickets : [];
   const loadingTickets =
     Boolean(currentUser?.id) && loadedHostId !== currentUser.id;
   const activeTrainTicketsUsed = currentUser?.id
@@ -1018,35 +1034,76 @@ function TicketHostScreen({
     if (formError) setFormError('');
   };
 
-  const handlePhoneVerified = (verifiedPhone, status) => {
-    setShowVerifyHint(false);
-    setVerifyingTicketId(null);
-    if (currentUser) {
-      const nextPhones = Array.isArray(status?.verifiedPhones)
-        ? status.verifiedPhones
-        : Array.from(
-            new Set([...(currentUser.verifiedPhones || []), verifiedPhone]),
+  const handlePhoneVerified = useCallback(
+    (verifiedPhone, status, { silent = false } = {}) => {
+      setShowVerifyHint(false);
+      setVerifyingTicketId(null);
+      const cleanVerified = String(verifiedPhone || '').trim();
+      if (cleanVerified && !silent) {
+        setRecentlyVerifiedPhones((prev) =>
+          prev.includes(cleanVerified) ? prev : [...prev, cleanVerified],
+        );
+        if (verifyNoticeTimersRef.current[cleanVerified]) {
+          clearTimeout(verifyNoticeTimersRef.current[cleanVerified]);
+        }
+        verifyNoticeTimersRef.current[cleanVerified] = setTimeout(() => {
+          setRecentlyVerifiedPhones((prev) =>
+            prev.filter((p) => p !== cleanVerified),
           );
-      onAuthenticated?.({
-        ...currentUser,
-        phone: verifiedPhone,
-        whatsappVerified: true,
-        verifiedPhones: nextPhones,
-      });
+          delete verifyNoticeTimersRef.current[cleanVerified];
+        }, 3500);
+      }
+      if (currentUser) {
+        const nextPhones = Array.isArray(status?.verifiedPhones)
+          ? status.verifiedPhones
+          : Array.from(
+              new Set([...(currentUser.verifiedPhones || []), verifiedPhone]),
+            );
+        onAuthenticated?.({
+          ...currentUser,
+          phone: verifiedPhone,
+          whatsappVerified: true,
+          verifiedPhones: nextPhones,
+        });
+      }
+      setTickets((prev) =>
+        prev.map((item) =>
+          String(item.phone || '').trim() === verifiedPhone
+            ? { ...item, whatsappVerified: true }
+            : item,
+        ),
+      );
+      setPublishedTicket((prev) =>
+        prev && String(prev.phone || '').trim() === verifiedPhone
+          ? { ...prev, whatsappVerified: true }
+          : prev,
+      );
+    },
+    [currentUser, onAuthenticated],
+  );
+
+  useEffect(() => {
+    if (!hasValidWhatsApp || isPhoneAlreadyVerified || !currentUser?.id) {
+      return undefined;
     }
-    setTickets((prev) =>
-      prev.map((item) =>
-        String(item.phone || '').trim() === verifiedPhone
-          ? { ...item, whatsappVerified: true }
-          : item,
-      ),
-    );
-    setPublishedTicket((prev) =>
-      prev && String(prev.phone || '').trim() === verifiedPhone
-        ? { ...prev, whatsappVerified: true }
-        : prev,
-    );
-  };
+
+    let cancelled = false;
+    checkWhatsAppVerificationStatus(cleanFormPhone).then((status) => {
+      if (!cancelled && status?.verified) {
+        handlePhoneVerified(cleanFormPhone, status, { silent: true });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    hasValidWhatsApp,
+    isPhoneAlreadyVerified,
+    cleanFormPhone,
+    currentUser?.id,
+    handlePhoneVerified,
+  ]);
 
   const applyTrainMatch = (train) => {
     const fromLabel = train.fromCode
@@ -2393,7 +2450,16 @@ function TicketHostScreen({
                 {myTicketsError ? (
                   <p className="host-error my-tickets-error">{myTicketsError}</p>
                 ) : null}
-                {visibleTickets.map((ticket) => (
+                {visibleTickets.map((ticket) => {
+                  const ticketPhoneClean = String(ticket.phone || '').trim();
+                  const isTicketVerified =
+                    ticket.whatsappVerified === true ||
+                    isTicketPhoneVerified(ticket.phone, currentUser);
+                  const showJustVerifiedCard =
+                    isTicketVerified &&
+                    recentlyVerifiedPhones.includes(ticketPhoneClean);
+
+                  return (
                   <div key={ticket.id} className="boarding-pass-card">
                     <div
                       className={`boarding-pass-body ${
@@ -2415,25 +2481,24 @@ function TicketHostScreen({
 
                       <HostDetailsGrid ticket={ticket} currentUser={currentUser} />
 
-                      <VerifySellerCard
-                        phone={ticket.phone}
-                        isVerified={
-                          ticket.whatsappVerified === true ||
-                          isTicketPhoneVerified(ticket.phone, currentUser)
-                        }
-                        currentUser={currentUser}
-                        expanded={verifyingTicketId === ticket.id}
-                        onToggle={() =>
-                          setVerifyingTicketId((prev) =>
-                            prev === ticket.id ? null : ticket.id,
-                          )
-                        }
-                        onRequireAuth={() => {
-                          setAuthIntent('signin');
-                          setShowAuthModal(true);
-                        }}
-                        onVerified={handlePhoneVerified}
-                      />
+                      {!isTicketVerified || showJustVerifiedCard ? (
+                        <VerifySellerCard
+                          phone={ticket.phone}
+                          isVerified={isTicketVerified}
+                          currentUser={currentUser}
+                          expanded={verifyingTicketId === ticket.id}
+                          onToggle={() =>
+                            setVerifyingTicketId((prev) =>
+                              prev === ticket.id ? null : ticket.id,
+                            )
+                          }
+                          onRequireAuth={() => {
+                            setAuthIntent('signin');
+                            setShowAuthModal(true);
+                          }}
+                          onVerified={handlePhoneVerified}
+                        />
+                      ) : null}
 
                       {(ticket.likesCount || 0) > 0 ||
                       (ticket.dislikesCount || 0) > 0 ? (
@@ -2504,7 +2569,8 @@ function TicketHostScreen({
                       ticketContext={ticket}
                     />
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
