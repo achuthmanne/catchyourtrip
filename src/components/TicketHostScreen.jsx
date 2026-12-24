@@ -2162,23 +2162,9 @@ function TicketHostScreen({
                           fill="none"
                           aria-hidden="true"
                         >
-                          <defs>
-                            <linearGradient
-                              id="cytGreenMetal"
-                              x1="6"
-                              y1="7"
-                              x2="18"
-                              y2="17"
-                              gradientUnits="userSpaceOnUse"
-                            >
-                              <stop offset="0%" stopColor="#4ade80" />
-                              <stop offset="55%" stopColor="#22c55e" />
-                              <stop offset="100%" stopColor="#16a34a" />
-                            </linearGradient>
-                          </defs>
                           <path
                             d="M6.4 12.5L10.2 16.3L17.8 8.2"
-                            stroke="url(#cytGreenMetal)"
+                            stroke="#22c55e"
                             strokeWidth="3.2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
