@@ -418,16 +418,17 @@
 
   .role-main {
     justify-content: flex-start;
-    padding-top: 26px;
+    padding-top: 16px;
   }
 
   .role-heading-wrap {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
   .role-title {
-    min-height: 3.9em;
-    font-size: clamp(1.42rem, 6.2vw, 1.85rem);
+    min-height: 2.65em;
+    margin-bottom: 6px;
+    font-size: clamp(1.38rem, 5.8vw, 1.78rem);
   }
 
   .role-subtitle {
@@ -466,7 +467,7 @@
   }
 
   .role-title {
-    min-height: 4.1em;
+    min-height: 2.75em;
   }
 
   .role-card-top {
