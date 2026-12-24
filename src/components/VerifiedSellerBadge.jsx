@@ -4,7 +4,7 @@ import './VerifiedSellerBadge.css';
 /**
  * Crisp geometric ticket-seal icon matching SharpArrow miter styling.
  */
-function VerifiedSealMark({ size = 13 }) {
+export function VerifiedSealMark({ size = 13 }) {
   return (
     <svg
       className="vs-badge-mark"

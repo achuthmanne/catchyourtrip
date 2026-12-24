@@ -11,7 +11,7 @@ import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import HostTermsModal from './HostTermsModal';
 import SharpArrow from './SharpArrow';
-import VerifiedSellerBadge from './VerifiedSellerBadge';
+import VerifiedSellerBadge, { VerifiedSealMark } from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import {
@@ -2152,10 +2152,10 @@ function TicketHostScreen({
                     {isPhoneAlreadyVerified ? (
                       <span
                         className="phone-verified-mark"
-                        title="verified WhatsApp number"
-                        aria-label="verified WhatsApp number"
+                        title="verified seller number"
+                        aria-label="verified seller number"
                       >
-                        <Check size={13} strokeWidth={2.8} aria-hidden="true" />
+                        <VerifiedSealMark size={16} />
                       </span>
                     ) : null}
                   </div>

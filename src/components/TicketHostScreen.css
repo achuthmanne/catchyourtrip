@@ -279,20 +279,31 @@
 
 .phone-verified-mark {
   position: absolute;
-  right: 12px;
+  right: 11px;
   top: 50%;
   transform: translateY(-50%);
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background-color: #0a0a0a;
-  color: #22c55e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   box-shadow: 0 1px 3px rgba(10, 10, 10, 0.16);
   animation: hostFadeIn 0.18s ease forwards;
+}
+
+.phone-verified-mark .vs-badge-seal-bg {
+  fill: #16a34a;
+}
+
+.phone-verified-mark .vs-badge-seal-ring {
+  stroke: #22c55e;
+}
+
+.phone-verified-mark .vs-badge-check {
+  stroke: #ffffff;
 }
 
 .field-input::placeholder,
