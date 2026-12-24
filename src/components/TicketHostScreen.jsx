@@ -669,21 +669,47 @@ function VerifySellerCard({
     errorState?.phone === cleanPhone ? errorState.message : '';
 
   useEffect(() => {
-    if (!expanded || isVerified || !challenge?.code || !currentUser?.id) {
+    if (isVerified || !challenge?.code || !currentUser?.id) {
       return undefined;
     }
 
     let cancelled = false;
-    const intervalId = setInterval(async () => {
-      const status = await checkWhatsAppVerificationStatus(cleanPhone);
-      if (!cancelled && status?.verified) {
-        onVerified?.(cleanPhone, status);
+    let inFlight = false;
+
+    const runCheck = async () => {
+      if (cancelled || inFlight) return;
+      inFlight = true;
+      try {
+        const status = await checkWhatsAppVerificationStatus(cleanPhone);
+        if (!cancelled && status?.verified) {
+          setErrorState(null);
+          onVerified?.(cleanPhone, status);
+        }
+      } finally {
+        inFlight = false;
       }
-    }, 3000);
+    };
+
+    const handleReturnToTab = () => {
+      if (document.visibilityState === 'visible') {
+        void runCheck();
+      }
+    };
+
+    const intervalId = setInterval(() => {
+      if (expanded && document.visibilityState === 'visible') {
+        void runCheck();
+      }
+    }, 2000);
+
+    window.addEventListener('focus', runCheck);
+    document.addEventListener('visibilitychange', handleReturnToTab);
 
     return () => {
       cancelled = true;
       clearInterval(intervalId);
+      window.removeEventListener('focus', runCheck);
+      document.removeEventListener('visibilitychange', handleReturnToTab);
     };
   }, [expanded, isVerified, challenge?.code, currentUser?.id, cleanPhone, onVerified]);
 
@@ -834,13 +860,15 @@ function VerifySellerCard({
               <div className="verify-wa-status-bar">
                 <span className="verify-wa-waiting">
                   tap <strong>Send</strong> in WhatsApp from{' '}
-                  <strong>+91 {cleanPhone}</strong> — updates automatically.
+                  <strong>+91 {cleanPhone}</strong> — badge activates
+                  automatically.
                 </span>
                 <button
                   type="button"
                   className="verify-wa-check-btn"
                   onClick={handleManualCheck}
                   disabled={checking}
+                  title="Optional fallback if auto-update is delayed"
                 >
                   <RefreshCw size={12} className={checking ? 'is-spinning' : ''} />
                   <span>{checking ? 'checking...' : 'check now'}</span>
@@ -1012,6 +1040,11 @@ function TicketHostScreen({
           ? { ...item, whatsappVerified: true }
           : item,
       ),
+    );
+    setPublishedTicket((prev) =>
+      prev && String(prev.phone || '').trim() === verifiedPhone
+        ? { ...prev, whatsappVerified: true }
+        : prev,
     );
   };
 

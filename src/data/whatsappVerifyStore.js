@@ -46,24 +46,64 @@ export async function startWhatsAppVerification(phone) {
 }
 
 export async function checkWhatsAppVerificationStatus(phone) {
-  const accessToken = await getAccessToken();
-  if (!accessToken) {
+  const cleanPhone = String(phone || '').trim();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const accessToken = session?.access_token || '';
+  if (!accessToken || !cleanPhone) {
     return { ok: false, verified: false };
   }
 
   try {
     const res = await fetch(
-      `/api/whatsapp-verify?phone=${encodeURIComponent(phone)}`,
+      `/api/whatsapp-verify?phone=${encodeURIComponent(cleanPhone)}&_t=${Date.now()}`,
       {
         method: 'GET',
+        cache: 'no-store',
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       },
     );
     const data = await res.json().catch(() => ({}));
-    return res.ok && data?.ok ? data : { ok: false, verified: false };
+    if (res.ok && data?.ok && data?.verified) {
+      return data;
+    }
   } catch {
-    return { ok: false, verified: false };
+    // Fall through to direct Supabase check
   }
+
+  // Fallback: read directly from Supabase in case serverless response was stale or interrupted
+  try {
+    const { data: hostRow } = await supabase
+      .from('hosts')
+      .select('phone, whatsapp_verified, verified_phones')
+      .eq('auth_user_id', session.user.id)
+      .maybeSingle();
+
+    if (hostRow) {
+      const phones = Array.isArray(hostRow.verified_phones)
+        ? hostRow.verified_phones
+        : [];
+      const isVerified =
+        phones.includes(cleanPhone) ||
+        (Boolean(hostRow.whatsapp_verified) && hostRow.phone === cleanPhone);
+      if (isVerified) {
+        return {
+          ok: true,
+          verified: true,
+          phone: hostRow.phone || cleanPhone,
+          whatsappVerified: true,
+          verifiedPhones: phones.includes(cleanPhone)
+            ? phones
+            : [...phones, cleanPhone],
+        };
+      }
+    }
+  } catch {
+    // Ignore direct fallback errors
+  }
+
+  return { ok: true, verified: false };
 }

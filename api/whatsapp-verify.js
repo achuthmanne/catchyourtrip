@@ -128,18 +128,55 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('CDN-Cache-Control', 'no-store');
+    res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
     res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
     const cleanPhone = String(req.query?.phone || '').trim();
-    const isAlreadyInHost =
-      verifiedPhones.includes(cleanPhone) ||
-      (Boolean(host.whatsapp_verified) && host.phone === cleanPhone);
+    let isAlreadyInHost =
+      Boolean(cleanPhone) &&
+      (verifiedPhones.includes(cleanPhone) ||
+        (Boolean(host.whatsapp_verified) && host.phone === cleanPhone));
+
+    let nextVerifiedPhones = verifiedPhones;
+    let nextWhatsappVerified = Boolean(host.whatsapp_verified);
+
+    // Belt-and-suspenders: also check whatsapp_verifications directly in case hosts update lagged
+    if (cleanPhone && !isAlreadyInHost) {
+      const verCheck = await supabaseAdminRest(
+        `whatsapp_verifications?select=id&host_id=eq.${encodeURIComponent(host.id)}&phone=eq.${encodeURIComponent(cleanPhone)}&status=eq.verified&limit=1`,
+      );
+      if (verCheck.ok && Array.isArray(verCheck.data) && verCheck.data[0]) {
+        isAlreadyInHost = true;
+        nextWhatsappVerified = true;
+        nextVerifiedPhones = verifiedPhones.includes(cleanPhone)
+          ? verifiedPhones
+          : [...verifiedPhones, cleanPhone];
+        await supabaseAdminRest(`hosts?id=eq.${encodeURIComponent(host.id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            phone: cleanPhone,
+            whatsapp_verified: true,
+            verified_phones: nextVerifiedPhones,
+          }),
+        });
+        await supabaseAdminRest(
+          `tickets?host_id=eq.${encodeURIComponent(host.id)}&whatsapp_phone=eq.${encodeURIComponent(cleanPhone)}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({ whatsapp_verified: true }),
+          },
+        );
+      }
+    }
 
     return res.status(200).json({
       ok: true,
       verified: Boolean(cleanPhone && isAlreadyInHost),
-      phone: host.phone || '',
-      whatsappVerified: Boolean(host.whatsapp_verified),
-      verifiedPhones,
+      phone: host.phone || (isAlreadyInHost ? cleanPhone : ''),
+      whatsappVerified: nextWhatsappVerified,
+      verifiedPhones: nextVerifiedPhones,
     });
   }
 
@@ -195,10 +232,10 @@ export default async function handler(req, res) {
     });
   }
 
-  // Reuse active unexpired pending code if > 3 mins remaining
-  const threeMinsFromNow = new Date(Date.now() + 3 * 60 * 1000).toISOString();
+  // Reuse active unexpired pending code if > 5 mins remaining
+  const fiveMinsFromNow = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const existingPending = await supabaseAdminRest(
-    `whatsapp_verifications?select=id,code,expires_at&host_id=eq.${encodeURIComponent(host.id)}&phone=eq.${encodeURIComponent(cleanPhone)}&status=eq.pending&expires_at=gt.${encodeURIComponent(threeMinsFromNow)}&order=created_at.desc&limit=1`,
+    `whatsapp_verifications?select=id,code,expires_at&host_id=eq.${encodeURIComponent(host.id)}&phone=eq.${encodeURIComponent(cleanPhone)}&status=eq.pending&expires_at=gt.${encodeURIComponent(fiveMinsFromNow)}&order=created_at.desc&limit=1`,
   );
 
   let code = '';
@@ -222,7 +259,7 @@ export default async function handler(req, res) {
     );
 
     code = generateVerificationCode();
-    expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
     const insertRes = await supabaseAdminRest('whatsapp_verifications', {
       method: 'POST',
