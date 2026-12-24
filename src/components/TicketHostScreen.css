@@ -1296,11 +1296,11 @@
   height: 38px;
   padding: 0 12px 0 14px;
   border-radius: 999px;
-  border: 1px dashed #d4d4d8;
+  border: 1px solid #d4d4d8;
   background-color: #ffffff;
   color: #0a0a0a;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -1312,10 +1312,10 @@
 }
 
 .verify-wa-code-btn code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.8rem;
+  font-family: inherit;
+  font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: #0a0a0a;
 }
 
