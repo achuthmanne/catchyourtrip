@@ -285,25 +285,16 @@
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background-color: #0a0a0a;
+  background: linear-gradient(145deg, #27272a 0%, #0a0a0a 65%, #000000 100%);
+  border: 1px solid #18181b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.16);
+  box-shadow:
+    0 2px 5px rgba(10, 10, 10, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   animation: hostFadeIn 0.18s ease forwards;
-}
-
-.phone-verified-mark .vs-badge-seal-bg {
-  fill: #16a34a;
-}
-
-.phone-verified-mark .vs-badge-seal-ring {
-  stroke: #22c55e;
-}
-
-.phone-verified-mark .vs-badge-check {
-  stroke: #ffffff;
 }
 
 .field-input::placeholder,

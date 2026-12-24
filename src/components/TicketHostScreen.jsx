@@ -11,7 +11,7 @@ import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import HostTermsModal from './HostTermsModal';
 import SharpArrow from './SharpArrow';
-import VerifiedSellerBadge, { VerifiedSealMark } from './VerifiedSellerBadge';
+import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
 import { TravelModeIllustration } from './TravelModeIcon';
 import {
@@ -2152,10 +2152,38 @@ function TicketHostScreen({
                     {isPhoneAlreadyVerified ? (
                       <span
                         className="phone-verified-mark"
-                        title="verified seller number"
-                        aria-label="verified seller number"
+                        title="verified WhatsApp number"
+                        aria-label="verified WhatsApp number"
                       >
-                        <VerifiedSealMark size={16} />
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient
+                              id="cytGreenMetal"
+                              x1="6"
+                              y1="7"
+                              x2="18"
+                              y2="17"
+                              gradientUnits="userSpaceOnUse"
+                            >
+                              <stop offset="0%" stopColor="#4ade80" />
+                              <stop offset="55%" stopColor="#22c55e" />
+                              <stop offset="100%" stopColor="#16a34a" />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            d="M6.4 12.5L10.2 16.3L17.8 8.2"
+                            stroke="url(#cytGreenMetal)"
+                            strokeWidth="3.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </span>
                     ) : null}
                   </div>
