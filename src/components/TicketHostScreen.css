@@ -266,6 +266,35 @@
   border-color: #0a0a0a;
 }
 
+.phone-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.field-input.has-verified-mark {
+  padding-right: 44px;
+}
+
+.phone-verified-mark {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #22c55e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.16);
+  animation: hostFadeIn 0.18s ease forwards;
+}
+
 .field-input::placeholder,
 .field-textarea::placeholder,
 .smart-textarea::placeholder {

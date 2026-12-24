@@ -2076,21 +2076,32 @@ function TicketHostScreen({
                   <label className="field-label" htmlFor="whatsappPhone">
                     whatsapp number (+91)
                   </label>
-                  <input
-                    id="whatsappPhone"
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    className="field-input"
-                    value={form.phone}
-                    onChange={(e) =>
-                      updateField(
-                        'phone',
-                        e.target.value.replace(/\D/g, '').slice(0, 10),
-                      )
-                    }
-                    placeholder="10-digit number"
-                  />
+                  <div className="phone-input-wrap">
+                    <input
+                      id="whatsappPhone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      className={`field-input ${isPhoneAlreadyVerified ? 'has-verified-mark' : ''}`}
+                      value={form.phone}
+                      onChange={(e) =>
+                        updateField(
+                          'phone',
+                          e.target.value.replace(/\D/g, '').slice(0, 10),
+                        )
+                      }
+                      placeholder="10-digit number"
+                    />
+                    {isPhoneAlreadyVerified ? (
+                      <span
+                        className="phone-verified-mark"
+                        title="verified WhatsApp number"
+                        aria-label="verified WhatsApp number"
+                      >
+                        <Check size={13} strokeWidth={2.8} aria-hidden="true" />
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
 
                 {showsSeatClass(form.mode) ? (
@@ -2140,10 +2151,10 @@ function TicketHostScreen({
                 />
               </div>
 
-              {hasValidWhatsApp ? (
+              {hasValidWhatsApp && !isPhoneAlreadyVerified ? (
                 <VerifySellerCard
                   phone={form.phone}
-                  isVerified={isPhoneAlreadyVerified}
+                  isVerified={false}
                   hasDifferentVerifiedNumber={hasDifferentVerifiedNumber}
                   currentUser={currentUser}
                   expanded={showVerifyHint}
