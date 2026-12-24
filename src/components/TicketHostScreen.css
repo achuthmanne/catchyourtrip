@@ -1210,12 +1210,27 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .verify-seller-btn:hover {
   background-color: #ef233c;
   border-color: #ef233c;
+}
+
+.verify-seller-btn.is-hide {
+  height: 28px;
+  padding: 0 11px;
+  border-color: #d4d4d8;
+  background-color: #ffffff;
+  color: #52525b;
+  font-size: 0.75rem;
+}
+
+.verify-seller-btn.is-hide:hover {
+  border-color: #0a0a0a;
+  background-color: #f4f4f5;
+  color: #0a0a0a;
 }
 
 .verify-seller-hint {
@@ -1234,7 +1249,7 @@
 .verify-wa-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding-top: 12px;
   border-top: 1px solid #e4e4e7;
 }
@@ -1243,23 +1258,25 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .verify-wa-open-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 14px;
+  height: 38px;
+  padding: 0 16px;
   border-radius: 999px;
   background-color: #0a0a0a;
   color: #ffffff;
   text-decoration: none;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  transition: background-color 0.2s ease;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .verify-wa-open-btn:hover {
@@ -1274,23 +1291,44 @@
 .verify-wa-code-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px;
+  justify-content: space-between;
+  gap: 10px;
+  height: 38px;
+  padding: 0 12px 0 14px;
   border-radius: 999px;
-  border: 1px solid #d4d4d8;
+  border: 1px dashed #d4d4d8;
   background-color: #ffffff;
   color: #0a0a0a;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.verify-wa-code-btn:hover {
+  border-color: #0a0a0a;
+  background-color: #fafafa;
 }
 
 .verify-wa-code-btn code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   letter-spacing: 0.03em;
+  color: #0a0a0a;
+}
+
+.verify-wa-copy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: #f4f4f5;
+  color: #52525b;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .verify-wa-status-bar {
@@ -1298,21 +1336,39 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid #ececee;
 }
 
 .verify-wa-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.79rem;
+  line-height: 1.45;
   color: #52525b;
+}
+
+.verify-wa-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
 }
 
 .verify-wa-check-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid #d4d4d8;
   background-color: #ffffff;
@@ -1320,7 +1376,14 @@
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.verify-wa-check-btn:hover {
+  border-color: #0a0a0a;
+  background-color: #f4f4f5;
 }
 
 .verify-wa-check-btn svg.is-spinning {
@@ -1340,9 +1403,24 @@
   .verify-seller-row {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
   }
 
   .verify-seller-btn {
+    width: 100%;
+  }
+
+  .verify-seller-btn.is-hide {
+    width: auto;
+    align-self: flex-end;
+  }
+
+  .verify-wa-status-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .verify-wa-check-btn {
     width: 100%;
   }
 }
@@ -1621,10 +1699,14 @@
     padding: 12px 13px;
   }
 
-  .verify-wa-open-btn,
-  .verify-wa-code-btn {
+  .verify-wa-open-btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .verify-wa-code-btn {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .bp-hidden-banner {

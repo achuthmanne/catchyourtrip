@@ -779,7 +779,7 @@ function VerifySellerCard({
             <p className="verify-seller-sub">
               {isVerified
                 ? `+91 ${cleanPhone} is verified — seekers will see your trusted badge.`
-                : `confirm +91 ${cleanPhone} via WhatsApp in 1 tap so seekers trust your ticket faster.`}
+                : `confirm +91 ${cleanPhone} via WhatsApp in 1 tap so seekers trust your listing faster.`}
             </p>
           </div>
         </div>
@@ -787,7 +787,9 @@ function VerifySellerCard({
         {!isVerified ? (
           <button
             type="button"
-            className="verify-seller-btn"
+            className={`verify-seller-btn ${
+              expanded && (challenge || errorMsg) ? 'is-hide' : ''
+            }`}
             onClick={handleActionClick}
             disabled={loading}
           >
@@ -822,14 +824,20 @@ function VerifySellerCard({
                   title="Copy verification message"
                 >
                   <code>{challenge.messageText}</code>
-                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  <span className="verify-wa-copy-label">
+                    {copied ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copied ? 'copied' : 'copy'}</span>
+                  </span>
                 </button>
               </div>
 
               <div className="verify-wa-status-bar">
                 <span className="verify-wa-waiting">
-                  tap Send in WhatsApp from <strong>+91 {cleanPhone}</strong> —
-                  updates automatically once received.
+                  <span className="verify-wa-dot" aria-hidden="true" />
+                  <span>
+                    tap <strong>Send</strong> in WhatsApp from{' '}
+                    <strong>+91 {cleanPhone}</strong> — updates automatically.
+                  </span>
                 </span>
                 <button
                   type="button"
