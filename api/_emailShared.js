@@ -150,3 +150,32 @@ export function buildStandardEmailFooter(extraPrefix = '') {
     <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>
   `;
 }
+
+export function formatHumanDate(dateStr) {
+  if (!dateStr) return '—';
+  const clean = String(dateStr).trim();
+  const isoCandidate = /^\d{4}-\d{2}-\d{2}$/.test(clean)
+    ? `${clean}T00:00:00Z`
+    : clean;
+  const parsed = new Date(isoCandidate);
+  if (Number.isNaN(parsed.getTime())) return clean;
+  return parsed.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+export function formatTicketPlaceHtml(mode, origin, destination) {
+  const cleanMode = String(mode || '').toLowerCase();
+  const fromVal = escapeHtml(origin || '—');
+  const toVal = escapeHtml(destination || '—');
+  if (cleanMode === 'train' || cleanMode === 'bus' || cleanMode === 'cab') {
+    return `${fromVal}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toVal}`;
+  }
+  if (cleanMode === 'voucher') {
+    return `${fromVal} &middot; ${toVal}`;
+  }
+  return `${toVal} &middot; ${fromVal}`;
+}

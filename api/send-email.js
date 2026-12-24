@@ -1,7 +1,10 @@
 import {
   EMAIL_BRAND_URL,
   buildEmailShell,
+  buildStandardEmailFooter,
   escapeHtml,
+  formatHumanDate,
+  formatTicketPlaceHtml,
   getSupabaseAdminCreds,
   sendEmailViaResend,
   supabaseAdminFetch,
@@ -22,19 +25,25 @@ function buildWelcomePayload(user) {
       bodyHtml: `
         <p style="margin:0 0 14px;">Hi ${firstName},</p>
         <p style="margin:0 0 14px;">
-          Thank you for creating your account with <strong>catch your ticket</strong>. Your profile is now active and ready whenever you need to find an available ticket or transfer a spare booking directly with fellow travelers.
+          Welcome to <strong>catch your ticket</strong> &mdash; your account is now active and ready whenever you want to pass on an unused booking or find an available ticket.
+        </p>
+        <p style="margin:0 0 14px;">
+          You can list and browse across <strong>Trains, Buses, Cabs, Movies, Events, Hotels, and Vouchers</strong> &mdash; all in one place.
         </p>
         <p style="margin:0;">
-          We built this platform to keep every exchange simple, fair, and direct — across Trains, Buses, Cabs, Movies, Events, and Hotels, with transparent pricing and automatic expiry after travel dates.
+          We built <strong>catch your ticket</strong> to keep every exchange direct, transparent, and commission-free: hosts and seekers connect straight on WhatsApp, with clear pricing, community trust signals, and automatic expiry once a travel, event, or voucher validity date passes.
         </p>
       `,
       ctaLabel: 'Explore catch your ticket',
       ctaHref: EMAIL_BRAND_URL,
       footerNote: `
-        Need help or want to report a listing? Write to
-        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
+        <a href="${EMAIL_BRAND_URL}/terms" style="color:#52525b;text-decoration:underline;">Terms &amp; Conditions</a>
+        &nbsp;&middot;&nbsp;
         <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
         &nbsp;&middot;&nbsp;
+        Support:
+        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>
+        <br />
         Data &amp; privacy requests:
         <a href="mailto:privacy@catchyourticket.in" style="color:#52525b;text-decoration:none;">privacy@catchyourticket.in</a>
       `,
@@ -46,11 +55,13 @@ function buildUnverifiedAlertPayload(user, ticket) {
   const meta = user?.user_metadata || {};
   const rawName = meta.full_name || meta.name || user.email.split('@')[0];
   const firstName = escapeHtml(String(rawName).trim().split(/\s+/)[0] || 'there');
-  const mode = escapeHtml(String(ticket?.mode || 'ticket').toLowerCase());
+  const rawMode = String(ticket?.mode || 'ticket').toLowerCase();
+  const mode = escapeHtml(rawMode);
   const serviceName = escapeHtml(ticket?.serviceName || 'Your listing');
-  const fromCity = escapeHtml(ticket?.from || '—');
-  const toCity = escapeHtml(ticket?.to || '—');
-  const date = escapeHtml(ticket?.date || '—');
+  const placeHtml = formatTicketPlaceHtml(rawMode, ticket?.from, ticket?.to);
+  const dateLabel = rawMode === 'voucher' ? 'Valid till' : 'Date';
+  const dateVal = escapeHtml(formatHumanDate(ticket?.date));
+  const itemNoun = rawMode === 'voucher' ? 'voucher' : 'listing';
   const phone = escapeHtml(
     ticket?.phone ? `+91 ${ticket.phone}` : 'your WhatsApp number',
   );
@@ -65,26 +76,24 @@ function buildUnverifiedAlertPayload(user, ticket) {
       bodyHtml: `
         <p style="margin:0 0 14px;">Hi ${firstName},</p>
         <p style="margin:0 0 16px;">
-          Your ${mode} listing is now live with <strong>${phone}</strong>, which is not verified yet:
+          Your <strong>${mode}</strong> listing is now live on <strong>catch your ticket</strong> with <strong>${phone}</strong>, which is currently marked as <strong>unverified</strong>:
         </p>
         <div style="padding:14px 16px;border-radius:12px;border:1px solid #e4e4e7;background-color:#fafafa;margin:0 0 16px;">
-          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
-          <p style="margin:0 0 3px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
-            ${fromCity}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toCity}
+          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName} <span style="font-weight:500;font-size:12px;color:#52525b;">(${mode})</span></p>
+          <p style="margin:0 0 4px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
+            ${placeHtml}
           </p>
-          <p style="margin:0;font-size:12.5px;color:#71717a;">Date: ${date}</p>
+          <p style="margin:0;font-size:12.5px;color:#71717a;">${dateLabel}: ${dateVal}</p>
         </div>
         <p style="margin:0;">
-          Verify your WhatsApp number inside <strong>My Tickets</strong> to display a <strong>Verified Seller</strong> badge so travelers can trust your listing right away. Remember to mark your listing as <strong>On Hold</strong> or <strong>Sold</strong> once taken.
+          Verify your WhatsApp number in <strong>My Tickets</strong> in one tap to display our <strong>Verified Seller</strong> badge &mdash; helping genuine seekers trust your post and reach out faster. Once your ${itemNoun} is taken, please update its status to <strong>On Hold</strong> or <strong>Sold</strong>.
         </p>
       `,
-      ctaLabel: 'Review in My Tickets',
+      ctaLabel: 'Verify in My Tickets',
       ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
-      footerNote: `
-        Questions or spam reports? Contact
-        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
-        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
-      `,
+      footerNote: buildStandardEmailFooter(
+        'Sent because you published a listing with an unverified WhatsApp number.',
+      ),
     }),
   };
 }
@@ -118,45 +127,45 @@ function buildDislikeWarningPayload(host, ticket, reasonsSummary, dislikesCount)
       .trim()
       .split(/\s+/)[0] || 'there',
   );
-  const mode = escapeHtml(String(ticket?.mode || 'ticket').toLowerCase());
+  const rawMode = String(ticket?.mode || 'ticket').toLowerCase();
+  const mode = escapeHtml(rawMode);
   const serviceName = escapeHtml(ticket?.service_name || 'Your listing');
-  const fromCity = escapeHtml(ticket?.origin || '—');
-  const toCity = escapeHtml(ticket?.destination || '—');
-  const date = escapeHtml(ticket?.journey_date || '—');
+  const placeHtml = formatTicketPlaceHtml(rawMode, ticket?.origin, ticket?.destination);
+  const dateLabel = rawMode === 'voucher' ? 'Valid till' : 'Date';
+  const dateVal = escapeHtml(formatHumanDate(ticket?.journey_date));
+  const itemNoun = rawMode === 'voucher' ? 'voucher' : 'listing';
 
   return {
     from: 'catch your ticket <alerts@catchyourticket.in>',
     reply_to: 'support@catchyourticket.in',
     to: [host.email],
-    subject: 'Action needed: Seekers flagged your ticket listing',
+    subject: 'Action needed: Seekers reported issues with your listing',
     html: buildEmailShell({
-      heading: 'Review your ticket listing',
+      heading: 'Please review your live listing',
       bodyHtml: `
         <p style="margin:0 0 14px;">Hi ${firstName},</p>
         <p style="margin:0 0 16px;">
-          ${dislikesCount} travelers recently flagged your live ${mode} listing on <strong>catch your ticket</strong>. Please take a moment to review it:
+          Your active <strong>${mode}</strong> listing on <strong>catch your ticket</strong> recently received <strong>${dislikesCount} community reports</strong> from seekers. Please take a moment to review the details below:
         </p>
         <div style="padding:14px 16px;border-radius:12px;border:1px solid #e4e4e7;background-color:#fafafa;margin:0 0 16px;">
-          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
+          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName} <span style="font-weight:500;font-size:12px;color:#52525b;">(${mode})</span></p>
           <p style="margin:0 0 6px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
-            ${fromCity}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toCity}
+            ${placeHtml}
           </p>
-          <p style="margin:0 0 8px;font-size:12.5px;color:#71717a;">Date: ${date}</p>
+          <p style="margin:0 0 8px;font-size:12.5px;color:#71717a;">${dateLabel}: ${dateVal}</p>
           <p style="margin:0;padding-top:8px;border-top:1px dashed #e4e4e7;font-size:12.5px;color:#ef233c;font-weight:600;">
-            Reported issues: ${escapeHtml(reasonsSummary)}
+            Reported reason(s): ${escapeHtml(reasonsSummary)}
           </p>
         </div>
         <p style="margin:0;">
-          Please check that your route, fare, and seat details are accurate. If your ticket has already been taken, mark it as <strong>Sold</strong> or delete it in My Tickets. Listings reaching 5 net reports (or 3 scam reports) are automatically hidden from search to protect travelers.
+          Please confirm that your listing details, dates, availability, and asking price are accurate. If this ${itemNoun} is already taken, kindly mark it as <strong>Sold</strong> or remove it in <strong>My Tickets</strong>. Under our Trust &amp; Safety policy, listings reaching <strong>5 net reports</strong> (or <strong>3 suspected-scam reports</strong>) are automatically hidden from search.
         </p>
       `,
       ctaLabel: 'Review in My Tickets',
       ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
-      footerNote: `
-        Think this was flagged by mistake? Contact
-        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
-        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
-      `,
+      footerNote: buildStandardEmailFooter(
+        'Think this report was submitted in error? Reply to this email or contact Support.',
+      ),
     }),
   };
 }
@@ -167,44 +176,45 @@ function buildListingHiddenPayload(host, ticket, reasonsSummary) {
       .trim()
       .split(/\s+/)[0] || 'there',
   );
+  const rawMode = String(ticket?.mode || 'ticket').toLowerCase();
+  const mode = escapeHtml(rawMode);
   const serviceName = escapeHtml(ticket?.service_name || 'Your listing');
-  const fromCity = escapeHtml(ticket?.origin || '—');
-  const toCity = escapeHtml(ticket?.destination || '—');
-  const date = escapeHtml(ticket?.journey_date || '—');
+  const placeHtml = formatTicketPlaceHtml(rawMode, ticket?.origin, ticket?.destination);
+  const dateLabel = rawMode === 'voucher' ? 'Valid till' : 'Date';
+  const dateVal = escapeHtml(formatHumanDate(ticket?.journey_date));
+  const itemNoun = rawMode === 'voucher' ? 'voucher' : 'ticket';
 
   return {
     from: 'catch your ticket <alerts@catchyourticket.in>',
     reply_to: 'support@catchyourticket.in',
     to: [host.email],
-    subject: 'Your ticket listing has been hidden from search',
+    subject: 'Notice: Your listing has been hidden from public search',
     html: buildEmailShell({
       heading: 'Your listing has been hidden',
       bodyHtml: `
         <p style="margin:0 0 14px;">Hi ${firstName},</p>
         <p style="margin:0 0 16px;">
-          Your listing below has been automatically hidden from public search after receiving multiple community reports:
+          Our automated community safeguard has temporarily hidden your <strong>${mode}</strong> listing below from public search after receiving multiple reports from seekers:
         </p>
         <div style="padding:14px 16px;border-radius:12px;border:1px solid #fecdd3;background-color:#fff5f6;margin:0 0 16px;">
-          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName}</p>
+          <p style="margin:0 0 5px;font-weight:700;color:#0a0a0a;">${serviceName} <span style="font-weight:500;font-size:12px;color:#52525b;">(${mode})</span></p>
           <p style="margin:0 0 6px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
-            ${fromCity}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toCity}
+            ${placeHtml}
           </p>
-          <p style="margin:0 0 8px;font-size:12.5px;color:#52525b;">Date: ${date}</p>
+          <p style="margin:0 0 8px;font-size:12.5px;color:#52525b;">${dateLabel}: ${dateVal}</p>
           <p style="margin:0;padding-top:8px;border-top:1px dashed #fecdd3;font-size:12.5px;color:#ef233c;font-weight:600;">
-            Status: Hidden from seekers · Reason: ${escapeHtml(reasonsSummary)}
+            Status: Hidden from public search &middot; Reason: ${escapeHtml(reasonsSummary)}
           </p>
         </div>
         <p style="margin:0;">
-          If this ticket is genuine and you believe these reports were sent in error, reply to this email or write to <strong>support@catchyourticket.in</strong> with your ticket details for review.
+          If your ${itemNoun} is genuine and you believe this action was taken in error, reply directly to this email or write to <strong>support@catchyourticket.in</strong> with your listing details so our team can review it.
         </p>
       `,
       ctaLabel: 'Open My Tickets',
       ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
-      footerNote: `
-        Need help or want to appeal? Write to
-        <a href="mailto:support@catchyourticket.in" style="color:#0a0a0a;font-weight:600;text-decoration:none;">support@catchyourticket.in</a>.<br />
-        <a href="${EMAIL_BRAND_URL}/privacy" style="color:#52525b;text-decoration:underline;">Privacy Policy</a>
-      `,
+      footerNote: buildStandardEmailFooter(
+        'Automated Trust &amp; Safety notice from catch your ticket.',
+      ),
     }),
   };
 }

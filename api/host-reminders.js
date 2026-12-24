@@ -4,6 +4,8 @@ import {
   buildEmailShell,
   buildStandardEmailFooter,
   escapeHtml,
+  formatHumanDate,
+  formatTicketPlaceHtml,
   getSupabaseAdminCreds,
   sendEmailViaResend,
   supabaseAdminFetch,
@@ -16,38 +18,12 @@ function toIstDateString(date = new Date()) {
   return new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-function diffDaysFromIstToday(targetDateStr, todayIstStr) {
-  if (!targetDateStr || !todayIstStr) return null;
-  const targetMs = Date.parse(`${targetDateStr}T00:00:00Z`);
-  const todayMs = Date.parse(`${todayIstStr}T00:00:00Z`);
-  if (Number.isNaN(targetMs) || Number.isNaN(todayMs)) return null;
-  return Math.round((targetMs - todayMs) / ONE_DAY_MS);
-}
-
-function formatHumanDate(dateStr) {
-  if (!dateStr) return '—';
-  const parsed = new Date(`${dateStr}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return dateStr;
-  return parsed.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
-function isRouteMode(mode) {
-  const clean = String(mode || '').toLowerCase();
-  return clean === 'train' || clean === 'bus' || clean === 'cab';
-}
-
-function getTicketPlaceHtml(ticket) {
-  const fromVal = escapeHtml(ticket?.origin || '—');
-  const toVal = escapeHtml(ticket?.destination || '—');
-  if (isRouteMode(ticket?.mode)) {
-    return `${fromVal}<span style="display:inline-block;padding:0 7px;font-family:Arial,sans-serif;font-weight:700;color:#ef233c;">&#8594;</span>${toVal}`;
-  }
-  return `${toVal} &middot; ${fromVal}`;
+function diffDaysBetweenIsoDates(laterDateStr, earlierDateStr) {
+  if (!laterDateStr || !earlierDateStr) return null;
+  const laterMs = Date.parse(`${laterDateStr}T00:00:00Z`);
+  const earlierMs = Date.parse(`${earlierDateStr}T00:00:00Z`);
+  if (Number.isNaN(laterMs) || Number.isNaN(earlierMs)) return null;
+  return Math.round((laterMs - earlierMs) / ONE_DAY_MS);
 }
 
 function buildVerifiedSellerBadgeHtml() {
@@ -91,7 +67,7 @@ function buildTicketCardsHtml(tickets) {
           </tr>
         </table>
         <p style="margin:0 0 4px;font-size:13.5px;font-weight:600;color:#0a0a0a;">
-          ${getTicketPlaceHtml(ticket)}
+          ${formatTicketPlaceHtml(ticket?.mode, ticket?.origin, ticket?.destination)}
         </p>
         <p style="margin:0;font-size:12.5px;color:#71717a;">
           ${dateLabel}: ${dateVal} &nbsp;&middot;&nbsp; Status: <strong style="color:#0a0a0a;">${statusLabel}</strong>
@@ -110,7 +86,7 @@ function buildUnverifiedTipHtml(hasUnverifiedTicket, unverifiedPhones) {
 
   return `<div style="padding:13px 15px;border-radius:12px;border:1px solid #fecdd3;background-color:#fff5f6;margin:16px 0 0;">
     <p style="margin:0;font-size:13px;line-height:1.55;color:#0a0a0a;">
-      <strong style="color:#b91c1c;">Tip for faster replies:</strong> Verify <strong>${phoneDisplay}</strong> inside <strong>My Tickets</strong> to unlock the <strong>Verified Seller</strong> badge &mdash; verified listings build stronger trust with travelers.
+      <strong style="color:#b91c1c;">Tip for faster replies:</strong> Verify <strong>${phoneDisplay}</strong> inside <strong>My Tickets</strong> to unlock the <strong>Verified Seller</strong> badge &mdash; verified listings earn stronger trust and quicker responses from seekers.
     </p>
   </div>`;
 }
@@ -120,12 +96,10 @@ function getHostFirstName(host) {
   return escapeHtml(raw.split(/\s+/)[0] || 'there');
 }
 
-function buildPreExpiryReminderPayload(host, tickets, todayIstStr) {
+function buildPreExpiryReminderPayload(host, tickets) {
   const firstName = getHostFirstName(host);
   const count = tickets.length;
   const primary = tickets[0];
-  const daysLeft = diffDaysFromIstToday(primary?.journey_date, todayIstStr);
-  const timingWord = daysLeft === 1 ? 'tomorrow' : 'in 2 days';
   const hasUnverified = tickets.some((t) => t?.whatsapp_verified !== true);
   const unverifiedPhones = [
     ...new Set(
@@ -139,16 +113,20 @@ function buildPreExpiryReminderPayload(host, tickets, todayIstStr) {
   const subject =
     count === 1
       ? isVoucherOnly
-        ? `Reminder: Your ${primary.service_name} voucher expires ${timingWord}`
-        : `Reminder: Your ${String(primary.mode || 'ticket')} listing for ${formatHumanDate(primary.journey_date)} is ${timingWord}`
-      : `Reminder: ${count} upcoming listings on catch your ticket`;
+        ? `Reminder: Your ${primary.service_name} voucher expires tomorrow`
+        : `Reminder: Your ${String(primary.mode || 'ticket')} listing for ${formatHumanDate(primary.journey_date)} is tomorrow`
+      : `Reminder: ${count} listings expiring tomorrow on catch your ticket`;
 
   const heading =
     count === 1
       ? isVoucherOnly
-        ? `Your voucher expires ${timingWord}`
-        : `Your listing is ${timingWord}`
-      : `${count} listings expiring soon`;
+        ? 'Your voucher expires tomorrow'
+        : 'Your listing is tomorrow'
+      : `${count} listings expiring tomorrow`;
+
+  const leadLine = isVoucherOnly
+    ? `${count === 1 ? 'Your active voucher listing below expires' : 'Your active voucher listings below expire'} tomorrow:`
+    : `${count === 1 ? 'Your active listing below is' : 'Your active listings below are'} scheduled for tomorrow:`;
 
   return {
     from: 'catch your ticket <noreply@catchyourticket.in>',
@@ -160,21 +138,21 @@ function buildPreExpiryReminderPayload(host, tickets, todayIstStr) {
       bodyHtml: `
         <p style="margin:0 0 14px;">Hi ${firstName},</p>
         <p style="margin:0 0 16px;">
-          ${count === 1 ? 'Your active listing below is' : 'Your active listings below are'} approaching the travel or expiry date:
+          ${leadLine}
         </p>
         ${buildTicketCardsHtml(tickets)}
         <p style="margin:6px 0 12px;">
-          <strong>Already sold or taken?</strong> Please open <strong>My Tickets</strong> and mark it as <strong>Sold</strong> (or delete it) so travelers stop messaging you unnecessarily.
+          <strong>Already sold or taken?</strong> Please open <strong>My Tickets</strong> and mark it as <strong>Sold</strong> (or remove it) so seekers stop messaging you unnecessarily.
         </p>
         <p style="margin:0;">
-          <strong>Still available?</strong> Leave it as-is &mdash; once the date passes, your listing will <strong>expire automatically</strong> and be removed from public search.
+          <strong>Still available?</strong> No action is needed &mdash; once the date passes, your listing will <strong>expire automatically</strong> and be removed from public search.
         </p>
         ${buildUnverifiedTipHtml(hasUnverified, unverifiedPhones)}
       `,
       ctaLabel: 'Update in My Tickets',
       ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
       footerNote: buildStandardEmailFooter(
-        'You received this automated reminder because your listing date is approaching.',
+        'You received this automated reminder because your listing expires tomorrow.',
       ),
     }),
   };
@@ -211,21 +189,21 @@ function buildCheckInReminderPayload(host, tickets) {
       bodyHtml: `
         <p style="margin:0 0 14px;">Hi ${firstName},</p>
         <p style="margin:0 0 16px;">
-          Your ${count === 1 ? 'listing has' : 'listings have'} been live on <strong>catch your ticket</strong> for over 5 days. Just a quick status check:
+          Your ${count === 1 ? 'listing has' : 'listings have'} been live on <strong>catch your ticket</strong> for over 5 days. Quick availability check:
         </p>
         ${buildTicketCardsHtml(tickets)}
         <p style="margin:6px 0 12px;">
-          If ${count === 1 ? 'this listing has' : 'any of these listings have'} already been taken, please mark ${count === 1 ? 'it' : 'them'} as <strong>Sold</strong> or <strong>On Hold</strong> in <strong>My Tickets</strong> so seekers see accurate availability.
+          If ${count === 1 ? 'it has' : 'any of these have'} already been taken, please mark ${count === 1 ? 'it' : 'them'} as <strong>Sold</strong> or <strong>On Hold</strong> in <strong>My Tickets</strong> so seekers always see accurate availability.
         </p>
         <p style="margin:0;">
-          Still open? No action needed &mdash; it stays live until the date and expires automatically afterwards.
+          Still open? No action is needed &mdash; your listing stays live until its scheduled date and expires automatically afterwards.
         </p>
         ${buildUnverifiedTipHtml(hasUnverified, unverifiedPhones)}
       `,
       ctaLabel: 'Manage in My Tickets',
       ctaHref: `${EMAIL_BRAND_URL}/my-tickets`,
       footerNote: buildStandardEmailFooter(
-        'Quick mid-week availability check for active listings.',
+        'Quick check-in for long-dated active listings.',
       ),
     }),
   };
@@ -280,28 +258,37 @@ export const POST = handleSchedule(async (metadata) => {
   const checkInCandidates = [];
 
   for (const ticket of activeTickets) {
-    const daysUntilExpiry = diffDaysFromIstToday(ticket.journey_date, todayIstStr);
+    const daysUntilExpiry = diffDaysBetweenIsoDates(ticket.journey_date, todayIstStr);
     const createdMs = ticket.created_at ? Date.parse(ticket.created_at) : NaN;
-    const hoursSinceCreated = Number.isNaN(createdMs)
-      ? 0
-      : (now.getTime() - createdMs) / (60 * 60 * 1000);
+    if (Number.isNaN(createdMs) || daysUntilExpiry === null) continue;
 
-    // Priority 1: Pre-expiry reminder (1 or 2 days before date, posted >= 12h ago)
-    if (
-      daysUntilExpiry !== null &&
-      (daysUntilExpiry === 1 || daysUntilExpiry === 2) &&
-      hoursSinceCreated >= 12 &&
-      !ticket.expiry_reminder_sent_at
-    ) {
+    const createdIstStr = toIstDateString(new Date(createdMs));
+    const bookingGapDays = diffDaysBetweenIsoDates(ticket.journey_date, createdIstStr);
+    const daysSincePosted = diffDaysBetweenIsoDates(todayIstStr, createdIstStr);
+
+    // Smart Business Rule (Cost + Zero Spam):
+    // 1) Short-gap / urgent tickets (posted <= 2 days before travel/expiry):
+    //    Send ZERO reminder emails (host already actively knows & listing auto-expires quickly).
+    if (bookingGapDays === null || bookingGapDays <= 2) {
+      continue;
+    }
+
+    // 2) Medium-gap (3-6 days) & Long-gap (7+ days):
+    //    Send 1 Pre-Expiry reminder strictly 1 day before expiry (tomorrow).
+    if (daysUntilExpiry === 1 && !ticket.expiry_reminder_sent_at) {
       expiryCandidates.push(ticket);
       continue;
     }
 
-    // Priority 2: Mid-life check-in reminder (live > 5 days / 120h, still >= 3 days until expiry)
+    // 3) Long-gap ONLY (posted >= 7 days before expiry):
+    //    Send 1 Check-In reminder once listing has been live > 5 days (daysSincePosted > 5)
+    //    while still >= 3 days remain before expiry, and only if still 'available'.
     if (
-      daysUntilExpiry !== null &&
+      bookingGapDays >= 7 &&
+      daysSincePosted !== null &&
+      daysSincePosted > 5 &&
       daysUntilExpiry >= 3 &&
-      hoursSinceCreated > 120 &&
+      ticket.availability === 'available' &&
       !ticket.checkin_reminder_sent_at
     ) {
       checkInCandidates.push(ticket);
@@ -354,7 +341,7 @@ export const POST = handleSchedule(async (metadata) => {
     );
     if (!claimed.length) continue;
 
-    const payload = buildPreExpiryReminderPayload(host, hostTickets, todayIstStr);
+    const payload = buildPreExpiryReminderPayload(host, hostTickets);
     const sendRes = await sendEmailViaResend(resendApiKey, payload);
     if (sendRes.ok) {
       sentCount += 1;
@@ -363,7 +350,7 @@ export const POST = handleSchedule(async (metadata) => {
     }
   }
 
-  // Send consolidated 3-Day Check-In Reminders (skip hosts who already got an expiry email today)
+  // Send consolidated >5-Day Check-In Reminders (skip hosts already emailed today)
   const checkInByHost = groupByHost(checkInCandidates);
   for (const [hostId, hostTickets] of checkInByHost.entries()) {
     if (expiryByHost.has(hostId)) continue;
