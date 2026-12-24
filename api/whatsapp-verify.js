@@ -127,6 +127,8 @@ export default async function handler(req, res) {
     : [];
 
   if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
     const cleanPhone = String(req.query?.phone || '').trim();
     const isAlreadyInHost =
       verifiedPhones.includes(cleanPhone) ||

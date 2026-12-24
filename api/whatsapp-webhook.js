@@ -39,10 +39,13 @@ async function supabaseAdminRest(path, options = {}) {
 async function sendWhatsAppReply(toWaId, bodyText) {
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || '';
   const accessToken = process.env.WHATSAPP_ACCESS_TOKEN || '';
-  if (!phoneNumberId || !accessToken || !toWaId) return;
+  if (!phoneNumberId || !accessToken || !toWaId) {
+    console.warn('[whatsapp-webhook] Reply skipped: missing phoneNumberId/token/toWaId');
+    return;
+  }
 
   try {
-    await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
+    const replyRes = await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -55,30 +58,50 @@ async function sendWhatsAppReply(toWaId, bodyText) {
         text: { body: bodyText },
       }),
     });
-  } catch {
-    // Non-fatal: DB verification already succeeded even if optional reply fails
+    if (!replyRes.ok) {
+      const errBody = await replyRes.text().catch(() => '');
+      console.warn('[whatsapp-webhook] Meta reply failed:', replyRes.status, errBody);
+    } else {
+      console.log('[whatsapp-webhook] Confirmation reply sent');
+    }
+  } catch (err) {
+    console.warn('[whatsapp-webhook] Meta reply error:', err?.message || err);
   }
 }
 
-function verifyMetaSignature(rawBody, signatureHeader, appSecret) {
-  if (!appSecret || !signatureHeader) return !appSecret;
-  const expected = `sha256=${crypto
-    .createHmac('sha256', appSecret)
-    .update(rawBody)
-    .digest('hex')}`;
-  try {
-    const a = Buffer.from(signatureHeader);
-    const b = Buffer.from(expected);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  } catch {
-    return false;
+function verifyMetaSignature(rawBody, signatureHeader, appSecret, parsedObj = null) {
+  if (!appSecret) return true;
+  if (!signatureHeader) return false;
+
+  const candidates = [rawBody];
+  if (parsedObj && typeof rawBody === 'string') {
+    // Vercel parses req.body before our handler; Meta often escapes '/' as '\/'
+    const escapedSlashes = rawBody.replace(/\//g, '\\/');
+    if (escapedSlashes !== rawBody) {
+      candidates.push(escapedSlashes);
+    }
   }
+
+  return candidates.some((candidate) => {
+    const expected = `sha256=${crypto
+      .createHmac('sha256', appSecret)
+      .update(candidate)
+      .digest('hex')}`;
+    try {
+      const a = Buffer.from(signatureHeader);
+      const b = Buffer.from(expected);
+      return a.length === b.length && crypto.timingSafeEqual(a, b);
+    } catch {
+      return false;
+    }
+  });
 }
 
 async function handleIncomingMessage(message) {
   const fromWa = String(message?.from || '').replace(/\D/g, '');
   const textBody = String(message?.text?.body || '');
   const match = textBody.match(/\b(CYT-\d{6})\b/i);
+  console.log('[whatsapp-webhook] Text msg received, codeMatched:', Boolean(match));
   if (!fromWa || !match) return;
 
   const code = match[1].toUpperCase();
@@ -90,12 +113,16 @@ async function handleIncomingMessage(message) {
 
   const record =
     lookup.ok && Array.isArray(lookup.data) ? lookup.data[0] : null;
-  if (!record) return;
+  if (!record) {
+    console.warn('[whatsapp-webhook] Code not pending/unexpired:', code, 'ok:', lookup.ok, 'status:', lookup.status);
+    return;
+  }
 
   // Enforce strict match: message must come from the exact +91 10-digit WhatsApp number being verified
   const matchesIndianPhone =
     fromWa === `91${record.phone}` || fromWa === record.phone;
   if (!matchesIndianPhone) {
+    console.warn('[whatsapp-webhook] Sender phone mismatch for code:', code);
     await sendWhatsAppReply(
       fromWa,
       `Please send ${code} from +91 ${record.phone} to verify that number on catch your ticket.`,
@@ -104,7 +131,7 @@ async function handleIncomingMessage(message) {
   }
 
   // 1. Mark verification code verified
-  await supabaseAdminRest(
+  const verifyPatch = await supabaseAdminRest(
     `whatsapp_verifications?id=eq.${encodeURIComponent(record.id)}`,
     {
       method: 'PATCH',
@@ -115,6 +142,7 @@ async function handleIncomingMessage(message) {
       }),
     },
   );
+  console.log('[whatsapp-webhook] Marked verified in DB:', verifyPatch.ok, verifyPatch.status);
 
   // 2. Add phone to host's verified_phones array & update host primary verified state
   const hostRes = await supabaseAdminRest(
@@ -190,8 +218,10 @@ export default async function handler(req, res) {
       rawBody,
       req.headers['x-hub-signature-256'],
       appSecret,
+      typeof req.body === 'object' ? req.body : null,
     )
   ) {
+    console.warn('[whatsapp-webhook] Signature mismatch on incoming POST');
     return res.status(401).json({ ok: false, error: 'Invalid signature' });
   }
 
@@ -201,6 +231,7 @@ export default async function handler(req, res) {
       : req.body || {};
 
   const entries = Array.isArray(payload.entry) ? payload.entry : [];
+  console.log('[whatsapp-webhook] Received webhook event entries:', entries.length);
   for (const entry of entries) {
     const changes = Array.isArray(entry?.changes) ? entry.changes : [];
     for (const change of changes) {
