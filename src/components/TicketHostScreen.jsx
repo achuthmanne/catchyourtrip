@@ -1510,6 +1510,8 @@ function TicketHostScreen({
   const showTimeInput = showsTimeField(form.mode);
   const showCountInput = showsTicketCount(form.mode);
   const countInScheduleRow = !showTimeInput && showCountInput;
+  const countWithPhoneRow =
+    showCountInput && !countInScheduleRow && form.mode === 'movie';
 
   const ticketCountField = (
     <div className="field-wrap">
@@ -1993,7 +1995,7 @@ function TicketHostScreen({
                 </div>
               ) : null}
 
-              {showCountInput && !countInScheduleRow ? (
+              {showCountInput && !countInScheduleRow && !countWithPhoneRow ? (
                 <div
                   className={
                     form.mode === 'train' ||
@@ -2061,7 +2063,15 @@ function TicketHostScreen({
                 </div>
               ) : null}
 
-              <div className={showsSeatClass(form.mode) ? 'two-col-grid' : undefined}>
+              <div
+                className={
+                  countWithPhoneRow || showsSeatClass(form.mode)
+                    ? 'two-col-grid'
+                    : undefined
+                }
+              >
+                {countWithPhoneRow ? ticketCountField : null}
+
                 <div className="field-wrap">
                   <label className="field-label" htmlFor="whatsappPhone">
                     whatsapp number (+91)
