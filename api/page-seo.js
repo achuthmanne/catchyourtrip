@@ -244,7 +244,7 @@ export default async function handler(req, res) {
         ${faqHtml}
       </section>
       <footer>
-        <p><a href="${SITE_ORIGIN}/choose">Start: Find or Host a Ticket</a> · <a href="${SITE_ORIGIN}/privacy">Privacy Policy</a></p>
+        <p><a href="${SITE_ORIGIN}/choose">Start: Find or Host a Ticket</a> · <a href="${SITE_ORIGIN}/terms">Terms &amp; Conditions</a> · <a href="${SITE_ORIGIN}/privacy">Privacy Policy</a></p>
       </footer>
     </main>
   </body>

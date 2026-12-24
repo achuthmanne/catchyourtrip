@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import SharpArrow from './SharpArrow';
 import './SplashScreen.css';
 
-function SplashScreen({ onGetStarted, onOpenPrivacy }) {
+function SplashScreen({ onGetStarted, onOpenPrivacy, onOpenTerms }) {
   const [replayKey, setReplayKey] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
@@ -48,6 +48,14 @@ function SplashScreen({ onGetStarted, onOpenPrivacy }) {
     if (onOpenPrivacy) {
       event.preventDefault();
       onOpenPrivacy();
+    }
+  };
+
+  const handleTermsClick = (event) => {
+    event.stopPropagation();
+    if (onOpenTerms) {
+      event.preventDefault();
+      onOpenTerms();
     }
   };
 
@@ -111,13 +119,23 @@ function SplashScreen({ onGetStarted, onOpenPrivacy }) {
           sellers, live like &amp; scam-flag counts, and connect directly on
           WhatsApp.
         </p>
-        <a
-          href="/privacy"
-          className="splash-privacy-link"
-          onClick={handlePrivacyClick}
-        >
-          Privacy Policy
-        </a>
+        <div className="splash-legal-links">
+          <a
+            href="/privacy"
+            className="splash-privacy-link"
+            onClick={handlePrivacyClick}
+          >
+            Privacy Policy
+          </a>
+          <span className="splash-legal-dot" aria-hidden="true">&middot;</span>
+          <a
+            href="/terms"
+            className="splash-privacy-link"
+            onClick={handleTermsClick}
+          >
+            Terms &amp; Conditions
+          </a>
+        </div>
       </footer>
     </main>
   );

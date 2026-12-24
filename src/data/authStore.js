@@ -9,6 +9,8 @@ const LEGACY_KEYS = [
 
 const OAUTH_RETURN_KEY = 'cyt_oauth_return_screen';
 const EMAIL_CONFIRM_RETURN_KEY = 'cyt_email_confirm_screen';
+const TERMS_CACHE_PREFIX = 'cyt_host_terms_v1_';
+export const CURRENT_TERMS_VERSION = '2026-12-24';
 
 export function clearLegacyLocalStorage() {
   try {
@@ -43,11 +45,45 @@ export function consumePendingOAuthScreen() {
   }
 }
 
+function getTermsCacheKey(authUserId) {
+  return authUserId ? `${TERMS_CACHE_PREFIX}${authUserId}` : '';
+}
+
+function readCachedTermsAcceptance(authUserId) {
+  try {
+    const key = getTermsCacheKey(authUserId);
+    if (!key) return '';
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeCachedTermsAcceptance(authUserId, acceptedAt) {
+  try {
+    const key = getTermsCacheKey(authUserId);
+    if (key && acceptedAt) {
+      localStorage.setItem(key, acceptedAt);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 function mapHostRowToUser(row, authUser = null) {
   const meta = authUser?.user_metadata || {};
+  const authUserId = row?.auth_user_id || authUser?.id || null;
+  const acceptedAt =
+    row?.terms_accepted_at ||
+    meta.terms_accepted_at ||
+    readCachedTermsAcceptance(authUserId) ||
+    '';
+  if (acceptedAt && authUserId) {
+    writeCachedTermsAcceptance(authUserId, acceptedAt);
+  }
   return {
     id: row?.id || authUser?.id,
-    authUserId: row?.auth_user_id || authUser?.id || null,
+    authUserId,
     name:
       row?.name ||
       meta.full_name ||
@@ -63,6 +99,8 @@ function mapHostRowToUser(row, authUser = null) {
       : row?.whatsapp_verified && row?.phone
         ? [row.phone]
         : [],
+    termsAcceptedAt: acceptedAt,
+    termsVersion: row?.terms_version || meta.terms_version || '',
     createdAt: row?.created_at || authUser?.created_at || '',
   };
 }
@@ -125,7 +163,7 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
   const avatarUrl = meta.avatar_url || meta.picture || '';
 
   const selectCols =
-    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, verified_phones, welcome_email_sent, created_at';
+    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, verified_phones, welcome_email_sent, terms_accepted_at, terms_version, created_at';
   const legacySelectCols =
     'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, welcome_email_sent, created_at';
 
@@ -374,6 +412,116 @@ export async function updateAccountPassword(newPassword) {
   }
 
   return { ok: true };
+}
+
+export async function checkHostTermsAccepted(user) {
+  if (!user) return false;
+  const authUserId = user.authUserId || user.id;
+  if (user.termsAcceptedAt || readCachedTermsAcceptance(authUserId)) {
+    return true;
+  }
+
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const metaAccepted = authData?.user?.user_metadata?.terms_accepted_at;
+    if (metaAccepted) {
+      writeCachedTermsAcceptance(authUserId, metaAccepted);
+      return true;
+    }
+
+    if (authUserId) {
+      const { data, error } = await supabase
+        .from('host_terms_acceptances')
+        .select('accepted_at')
+        .eq('auth_user_id', authUserId)
+        .maybeSingle();
+
+      if (!error && data?.accepted_at) {
+        writeCachedTermsAcceptance(authUserId, data.accepted_at);
+        return true;
+      }
+    }
+  } catch {
+    // Ignore transient lookup issues and ask once cleanly
+  }
+
+  return false;
+}
+
+export async function recordHostTermsAcceptance(user) {
+  if (!user?.id) {
+    return { ok: false, error: 'please sign in before accepting terms.' };
+  }
+
+  const acceptedAt = new Date().toISOString();
+  const version = CURRENT_TERMS_VERSION;
+  const userAgent =
+    typeof navigator !== 'undefined' ? String(navigator.userAgent || '').slice(0, 300) : '';
+
+  try {
+    const { data: authRes, error: authErr } = await supabase.auth.updateUser({
+      data: {
+        terms_accepted_at: acceptedAt,
+        terms_version: version,
+      },
+    });
+    if (authErr) {
+      return {
+        ok: false,
+        error: authErr.message || 'could not record agreement — please try again.',
+      };
+    }
+
+    const authUserId = authRes?.user?.id || user.authUserId || user.id;
+
+    // Best-effort persistent legal audit row in host_terms_acceptances + hosts
+    const auditPromise = supabase
+      .from('host_terms_acceptances')
+      .upsert(
+        {
+          host_id: user.id !== authUserId ? user.id : null,
+          auth_user_id: authUserId,
+          host_name: user.name || null,
+          host_email: user.email || null,
+          terms_version: version,
+          user_agent: userAgent || null,
+          accepted_at: acceptedAt,
+        },
+        { onConflict: 'auth_user_id' },
+      );
+
+    const hostUpdatePromise = supabase
+      .from('hosts')
+      .update({
+        terms_accepted_at: acceptedAt,
+        terms_version: version,
+      })
+      .eq('auth_user_id', authUserId);
+
+    const [auditRes, hostRes] = await Promise.all([auditPromise, hostUpdatePromise]);
+    if (auditRes?.error && auditRes.error.code !== '42P01') {
+      // Ignore only if table isn't created yet; log unexpected errors quietly
+    }
+    if (hostRes?.error && hostRes.error.code !== '42703') {
+      // Ignore only if columns aren't migrated yet
+    }
+
+    writeCachedTermsAcceptance(authUserId, acceptedAt);
+
+    return {
+      ok: true,
+      user: {
+        ...user,
+        termsAcceptedAt: acceptedAt,
+        termsVersion: version,
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      error: 'network error while saving terms agreement — please try again.',
+    };
+  }
 }
 
 export async function signOutAccount() {

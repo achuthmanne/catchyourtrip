@@ -36,6 +36,9 @@ export function parseRoute(pathname = '/') {
   if (head === 'privacy') {
     return { screen: 'privacy', hostTab: 'host', mode: 'train', known: true };
   }
+  if (head === 'terms') {
+    return { screen: 'terms', hostTab: 'host', mode: 'train', known: true };
+  }
   if (head === 'choose' || head === 'role') {
     return { screen: 'role', hostTab: 'host', mode: 'train', known: true };
   }
@@ -82,6 +85,7 @@ export function buildRoutePath(route) {
   const mode = normalizeRouteMode(route?.mode);
 
   if (screen === 'privacy') return '/privacy';
+  if (screen === 'terms') return '/terms';
   if (screen === 'role') return '/choose';
   if (screen === 'ticket') {
     const slug = route?.ticketSlug || route?.ticketId || '';
@@ -136,6 +140,13 @@ export function getRouteSeoMeta(route) {
     return {
       ...PAGE_SEO_COPY.privacy,
       canonical: `${SITE_ORIGIN}/privacy`,
+      robots: 'index, follow',
+    };
+  }
+  if (route?.screen === 'terms') {
+    return {
+      ...PAGE_SEO_COPY.terms,
+      canonical: `${SITE_ORIGIN}/terms`,
       robots: 'index, follow',
     };
   }

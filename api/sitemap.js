@@ -28,6 +28,7 @@ const STATIC_URLS = [
   { path: '/host/voucher', changefreq: 'weekly', priority: '0.75' },
   { path: '/choose', changefreq: 'weekly', priority: '0.7' },
   { path: '/privacy', changefreq: 'monthly', priority: '0.3' },
+  { path: '/terms', changefreq: 'monthly', priority: '0.3' },
 ];
 
 export default async function handler(req, res) {

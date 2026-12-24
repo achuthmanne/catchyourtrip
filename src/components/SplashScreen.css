@@ -282,6 +282,19 @@
   color: #52525b;
 }
 
+.splash-legal-links {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.splash-legal-dot {
+  color: #a1a1aa;
+  font-size: 0.85rem;
+}
+
 .splash-privacy-link {
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.82rem;

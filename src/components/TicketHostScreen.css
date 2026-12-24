@@ -673,10 +673,56 @@
   color: #ef233c;
 }
 
+.host-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 6px;
+  flex-wrap: wrap;
+}
+
+.host-form-legal-note {
+  margin: 0;
+  flex: 1 1 280px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: #52525b;
+}
+
+.host-rules-inline-link {
+  color: #0a0a0a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.host-rules-inline-link:hover {
+  color: #ef233c;
+}
+
 .host-footer-cta {
   display: flex;
   justify-content: flex-end;
-  padding-top: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .host-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .host-form-legal-note {
+    flex: none;
+    text-align: center;
+  }
+
+  .host-footer-cta {
+    width: 100%;
+  }
 }
 
 /* Soft-Glass CTA with Hover Red Arrow Circle */

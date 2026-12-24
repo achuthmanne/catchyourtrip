@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
+import HostTermsModal from './HostTermsModal';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
@@ -25,7 +26,13 @@ import {
   loadHostTickets,
   updateTicketAvailability,
 } from '../data/ticketsStore';
-import { loadActiveUrgentRequests } from '../data/urgentRequestsStore';
+import {
+  checkHostTermsAccepted,
+  recordHostTermsAcceptance,
+} from '../data/authStore';
+import {
+  loadActiveUrgentRequests,
+} from '../data/urgentRequestsStore';
 import { sendUnverifiedWhatsAppAlert } from '../data/emailStore';
 import {
   checkWhatsAppVerificationStatus,
@@ -919,6 +926,9 @@ function TicketHostScreen({
   const [loadedHostId, setLoadedHostId] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authIntent, setAuthIntent] = useState('publish');
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [acceptingTerms, setAcceptingTerms] = useState(false);
+  const [termsError, setTermsError] = useState('');
   const [showVerifyHint, setShowVerifyHint] = useState(false);
   const [verifyingTicketId, setVerifyingTicketId] = useState(null);
 
@@ -1141,12 +1151,11 @@ function TicketHostScreen({
       return;
     }
     if (
-      form.mode === 'train' &&
       form.originalPrice.trim() &&
       Number(form.price) > Number(form.originalPrice)
     ) {
       setFormError(
-        'selling price cannot be greater than original price for trains',
+        'selling price cannot be greater than original price',
       );
       return;
     }
@@ -1198,7 +1207,10 @@ function TicketHostScreen({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleConfirmPublish = async (overrideUser = null) => {
+  const handleConfirmPublish = async (
+    overrideUser = null,
+    { bypassTermsCheck = false } = {},
+  ) => {
     if (publishing) return;
 
     const activeUser =
@@ -1210,6 +1222,15 @@ function TicketHostScreen({
       setAuthIntent('publish');
       setShowAuthModal(true);
       return;
+    }
+
+    if (!bypassTermsCheck) {
+      const alreadyAccepted = await checkHostTermsAccepted(activeUser);
+      if (!alreadyAccepted) {
+        setTermsError('');
+        setShowTermsModal(true);
+        return;
+      }
     }
 
     setPublishing(true);
@@ -1311,6 +1332,28 @@ function TicketHostScreen({
     setViewStep('form');
   };
 
+  const handleAcceptTermsAndPublish = async () => {
+    if (acceptingTerms) return;
+    setAcceptingTerms(true);
+    setTermsError('');
+    try {
+      const res = await recordHostTermsAcceptance(currentUser);
+      if (!res.ok) {
+        setTermsError(res.error || 'could not save agreement — please try again.');
+        return;
+      }
+      if (res.user) {
+        onAuthenticated?.(res.user);
+      }
+      setShowTermsModal(false);
+      await handleConfirmPublish(res.user || currentUser, {
+        bypassTermsCheck: true,
+      });
+    } finally {
+      setAcceptingTerms(false);
+    }
+  };
+
   const handleCopyShare = async (ticket, idKey) => {
     try {
       await navigator.clipboard.writeText(buildWhatsAppShareText(ticket));
@@ -1408,8 +1451,7 @@ function TicketHostScreen({
     ticketCount: form.ticketCount,
   });
 
-  const trainFareExceedsOriginal =
-    form.mode === 'train' &&
+  const sellingExceedsOriginal =
     form.originalPrice.trim() !== '' &&
     form.price.trim() !== '' &&
     Number(form.originalPrice) > 0 &&
@@ -1892,7 +1934,7 @@ function TicketHostScreen({
                 </div>
               </div>
 
-              {trainFareExceedsOriginal ? (
+              {sellingExceedsOriginal ? (
                 <div className="fare-error-strip" role="alert">
                   selling price (₹{Number(form.price)}) cannot be greater than
                   original price (₹{Number(form.originalPrice)})
@@ -2073,7 +2115,23 @@ function TicketHostScreen({
                 ticketContext={previewData}
               />
 
-              <div className="host-footer-cta">
+              <div className="host-footer-bar">
+                <p className="host-form-legal-note">
+                  {form.mode === 'train'
+                    ? 'Free P2P board — follow Indian Railways rules (no profiteering), honest pricing & our '
+                    : 'Free P2P board — list honest fares & follow our '}
+                  <a
+                    href="/terms"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="host-rules-inline-link"
+                  >
+                    Terms &amp; Conditions
+                  </a>
+                  {form.mode === 'train' ? '.' : ' (zero platform payment handling).'}
+                </p>
+
+                <div className="host-footer-cta">
                 <button type="submit" className="glass-arrow-cta">
                   <span>preview ticket</span>
                   <span className="glass-arrow-circle" aria-hidden="true">
@@ -2081,6 +2139,7 @@ function TicketHostScreen({
                     <SharpArrow className="glass-arrow glass-arrow-secondary" />
                   </span>
                 </button>
+              </div>
               </div>
             </form>
           </div>
@@ -2407,6 +2466,19 @@ function TicketHostScreen({
             handleConfirmPublish(user);
           }
         }}
+      />
+
+      <HostTermsModal
+        open={showTermsModal}
+        mode={form.mode}
+        submitting={acceptingTerms}
+        error={termsError}
+        onClose={() => {
+          if (!acceptingTerms) {
+            setShowTermsModal(false);
+          }
+        }}
+        onAccept={handleAcceptTermsAndPublish}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import TicketHostScreen from './components/TicketHostScreen';
 import TicketSeekerScreen from './components/TicketSeekerScreen';
 import TicketDetailScreen from './components/TicketDetailScreen';
 import PrivacyPolicyScreen from './components/PrivacyPolicyScreen';
+import TermsScreen from './components/TermsScreen';
 import HostAuthModal from './components/HostAuthModal';
 import { supabase } from './lib/supabaseClient';
 import {
@@ -141,6 +142,11 @@ function App() {
         <PrivacyPolicyScreen
           onBackHome={() => navigate({ screen: 'splash' })}
         />
+      ) : route.screen === 'terms' ? (
+        <TermsScreen
+          onBackHome={() => navigate({ screen: 'splash' })}
+          onOpenPrivacy={() => navigate({ screen: 'privacy' })}
+        />
       ) : route.screen === 'ticket' ? (
         <TicketDetailScreen
           key={route.ticketId}
@@ -203,6 +209,7 @@ function App() {
         <SplashScreen
           onGetStarted={() => navigate({ screen: 'role' })}
           onOpenPrivacy={() => navigate({ screen: 'privacy' })}
+          onOpenTerms={() => navigate({ screen: 'terms' })}
         />
       )}
 

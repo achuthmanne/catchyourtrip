@@ -191,6 +191,12 @@ export const PAGE_SEO_COPY = {
       'Privacy Policy and community safety guidelines for catch your ticket peer-to-peer listing platform.',
     keywords: 'catch your ticket privacy policy',
   },
+  terms: {
+    title: 'Terms & Conditions — catch your ticket',
+    description:
+      'Platform rules, Indian Railways Act Section 143 notice, zero-payment P2P disclaimer, pricing honesty, and scam-flagging rules for catch your ticket.',
+    keywords: 'catch your ticket terms and conditions, railway ticket rules india',
+  },
   'my-tickets': {
     title: 'My Hosted Tickets — catch your ticket',
     description: 'Manage your live spare ticket listings on catch your ticket.',
