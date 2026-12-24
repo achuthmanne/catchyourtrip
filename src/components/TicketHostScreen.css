@@ -1344,22 +1344,10 @@
 }
 
 .verify-wa-waiting {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.79rem;
   line-height: 1.45;
   color: #52525b;
-}
-
-.verify-wa-dot {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background-color: #16a34a;
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
 }
 
 .verify-wa-check-btn {

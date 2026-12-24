@@ -833,11 +833,8 @@ function VerifySellerCard({
 
               <div className="verify-wa-status-bar">
                 <span className="verify-wa-waiting">
-                  <span className="verify-wa-dot" aria-hidden="true" />
-                  <span>
-                    tap <strong>Send</strong> in WhatsApp from{' '}
-                    <strong>+91 {cleanPhone}</strong> — updates automatically.
-                  </span>
+                  tap <strong>Send</strong> in WhatsApp from{' '}
+                  <strong>+91 {cleanPhone}</strong> — updates automatically.
                 </span>
                 <button
                   type="button"
