@@ -1,0 +1,254 @@
+.ssm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: ssmFadeIn 0.18s ease forwards;
+}
+
+.ssm-card {
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 24px;
+  padding: 24px 22px 22px;
+  box-shadow: 0 24px 60px rgba(10, 10, 10, 0.16);
+  animation: ssmSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ssm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ssm-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ssm-title {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #0a0a0a;
+}
+
+.ssm-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #ef233c;
+  padding: 0 2px;
+}
+
+.ssm-subtitle {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+.ssm-subtitle strong {
+  color: #0a0a0a;
+  font-weight: 600;
+}
+
+.ssm-x-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #52525b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ssm-x-btn:hover {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.ssm-list {
+  margin: 0 0 12px;
+  padding: 14px 16px 14px 30px;
+  border-radius: 16px;
+  border: 1px solid #e4e4e7;
+  background-color: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: #3f3f46;
+}
+
+.ssm-list strong {
+  color: #0a0a0a;
+  font-weight: 600;
+}
+
+.ssm-inline-link {
+  color: #ef233c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.ssm-terms-note {
+  margin: 0 0 14px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  color: #52525b;
+  text-align: center;
+}
+
+.ssm-terms-link {
+  color: #0a0a0a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ssm-terms-link:hover {
+  color: #ef233c;
+}
+
+.ssm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ssm-cancel-btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ssm-cancel-btn:hover {
+  border-color: #0a0a0a;
+}
+
+.ssm-wa-btn {
+  flex: 1;
+  height: 42px;
+  padding: 0 5px 0 18px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  text-decoration: none;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.16s ease;
+}
+
+.ssm-wa-btn:hover {
+  border-color: #0a0a0a;
+}
+
+.ssm-wa-btn:active {
+  transform: scale(0.988);
+}
+
+.ssm-arrow-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.24s ease;
+}
+
+.ssm-wa-btn:hover .ssm-arrow-circle {
+  background-color: #ef233c;
+}
+
+.ssm-arrow {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 480px) {
+  .ssm-card {
+    padding: 20px 16px 18px;
+    border-radius: 20px;
+  }
+
+  .ssm-title {
+    font-size: 1.24rem;
+  }
+
+  .ssm-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .ssm-cancel-btn,
+  .ssm-wa-btn {
+    width: 100%;
+  }
+}
+
+@keyframes ssmFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ssmSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

@@ -194,8 +194,8 @@ export const PAGE_SEO_COPY = {
   terms: {
     title: 'Terms & Conditions — catch your ticket',
     description:
-      'Platform rules, Indian Railways Act Section 143 notice, zero-payment P2P disclaimer, pricing honesty, and scam-flagging rules for catch your ticket.',
-    keywords: 'catch your ticket terms and conditions, railway ticket rules india',
+      'Host and Seeker Terms & Conditions: Indian Railways Act Section 143 notice, buyer pre-payment verification rules, zero-payment P2P liability, honest pricing, and scam-flagging rules.',
+    keywords: 'catch your ticket terms and conditions, buyer verification rules, railway ticket rules india',
   },
   'my-tickets': {
     title: 'My Hosted Tickets — catch your ticket',

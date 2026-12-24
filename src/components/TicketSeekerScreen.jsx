@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Share2, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Flag, Share2, ThumbsUp } from 'lucide-react';
 import AppNavbar from './AppNavbar';
 import HostAuthModal from './HostAuthModal';
 import DislikeReasonModal from './DislikeReasonModal';
 import ShareTicketModal from './ShareTicketModal';
+import SeekerSafetyModal from './SeekerSafetyModal';
 import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
@@ -182,6 +183,7 @@ function TicketSeekerScreen({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [pendingVote, setPendingVote] = useState(null);
   const [shareTicket, setShareTicket] = useState(null);
+  const [safetyTicket, setSafetyTicket] = useState(null);
 
   const authUserId = currentUser?.authUserId || '';
   const effectiveUserVotes = useMemo(
@@ -894,6 +896,10 @@ function TicketSeekerScreen({
                             target="_blank"
                             rel="noreferrer"
                             className="st-wa-cta"
+                            onClick={(event) => {
+                              event.preventDefault();
+                              setSafetyTicket(ticket);
+                            }}
                           >
                             <span>message on whatsapp</span>
                             <span className="st-wa-circle" aria-hidden="true">
@@ -932,9 +938,10 @@ function TicketSeekerScreen({
                               aria-pressed={
                                 effectiveUserVotes[ticket.id]?.voteType === 'dislike'
                               }
-                              title="Report an issue with this listing"
+                              title="Flag / report an issue with this listing"
+                              aria-label="Flag listing"
                             >
-                              <ThumbsDown size={13} strokeWidth={2.2} />
+                              <Flag size={13} strokeWidth={2.2} />
                               <span>{ticket.dislikesCount || 0}</span>
                             </button>
                             <button
@@ -993,6 +1000,11 @@ function TicketSeekerScreen({
         key={shareTicket?.id || 'share-closed'}
         ticket={shareTicket}
         onClose={() => setShareTicket(null)}
+      />
+
+      <SeekerSafetyModal
+        ticket={safetyTicket}
+        onClose={() => setSafetyTicket(null)}
       />
     </div>
   );

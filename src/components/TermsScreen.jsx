@@ -54,9 +54,12 @@ function TermsScreen({ onBackHome, onOpenPrivacy }) {
             </p>
             <p className="privacy-lead">
               Welcome to <strong>catch your ticket</strong>. By browsing,
-              listing, or connecting with another user through the Platform, you
-              agree to follow these Terms &amp; Conditions, our community
-              transparency rules, and all applicable Indian laws.
+              listing, contacting a user, or completing any transaction after
+              connecting through the Platform, both{' '}
+              <strong>Sellers (Hosts)</strong> and{' '}
+              <strong>Buyers / Travelers (Seekers)</strong> agree to follow these
+              Terms &amp; Conditions, our community transparency rules, and all
+              applicable Indian laws.
             </p>
           </div>
 
@@ -162,18 +165,61 @@ function TermsScreen({ onBackHome, onOpenPrivacy }) {
           </section>
 
           <section className="privacy-section">
-            <h2>6. Verified Seller Badge</h2>
+            <h2>6. Seeker (Buyer &amp; Traveler) Terms &amp; Pre-Payment Verification</h2>
+            <ul className="privacy-list">
+              <li>
+                <strong>Verify Everything Before Paying:</strong> Seekers must
+                independently verify all booking details <strong>before</strong>{' '}
+                sending any advance money or UPI transfer — including validity and
+                expiry dates, travel/show dates, PNR or live booking status, seat
+                or room allocation, and exact venue/route details.
+              </li>
+              <li>
+                <strong>Category-Specific Buyer Checks:</strong>
+                {' '}For <strong>Trains</strong> and <strong>Buses</strong>,
+                verify PNR/ticket status and applicable IRCTC/carrier passenger
+                transfer &amp; ID rules before boarding. For <strong>Cabs</strong>,
+                confirm pickup point and driver/vehicle details (prefer paying at
+                pickup). For <strong>Movies &amp; Events</strong>, use official
+                app transfers or in-person QR/wristband handover before paying.
+                For <strong>Hotels</strong>, call the property directly to confirm
+                booking validity and guest-name transfer rules. For{' '}
+                <strong>Vouchers &amp; Redeem Codes</strong>, check expiry dates,
+                minimum spend/terms, and verify redemption cleanly before final
+                payment.
+              </li>
+              <li>
+                <strong>Zero Platform Responsibility on Deals &amp; Money:</strong>{' '}
+                <strong>catch your ticket</strong> is strictly a discovery
+                bulletin board and has <strong>no connection</strong> to
+                payments, refunds, ticket authenticity, or delivery between a
+                Seeker and Host. Paying any money is strictly at the
+                Seeker&apos;s own discretion and risk — pay only after verifying
+                to your full satisfaction.
+              </li>
+              <li>
+                <strong>Respectful &amp; Honest Seeker Conduct:</strong> Use{' '}
+                <em>Helpful (Like)</em> and <em>Flag / Dislike</em> honestly
+                based on genuine experience. Do not file false scam reports or
+                spam/harass any Host&apos;s WhatsApp number for unrelated messages.
+              </li>
+            </ul>
+          </section>
+
+          <section className="privacy-section">
+            <h2>7. Verified Seller Badge</h2>
             <p>
               The <em>verified seller</em> stamp confirms that a Host verified
               ownership of their listed <code>+91</code> WhatsApp number via an
               automated verification check. It confirms phone ownership only and
               does not constitute an endorsement, financial guarantee, or carrier
-              verification.
+              verification — Seekers must still verify every booking independently
+              before making any payment.
             </p>
           </section>
 
           <section className="privacy-section">
-            <h2>7. Limitation of Liability &amp; Grievance Contact</h2>
+            <h2>8. Limitation of Liability &amp; Grievance Contact</h2>
             <p>
               To the fullest extent permitted by applicable law,{' '}
               <strong>catch your ticket</strong> disclaims all liability for any

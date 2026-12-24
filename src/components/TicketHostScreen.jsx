@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Copy,
+  Flag,
   RefreshCw,
   ShieldCheck,
-  ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
 import AppNavbar from './AppNavbar';
@@ -2385,7 +2385,7 @@ function TicketHostScreen({
                           </span>
                           {(ticket.dislikesCount || 0) > 0 ? (
                             <span className="bp-vote-pill is-dislike">
-                              <ThumbsDown size={12} strokeWidth={2.2} />
+                              <Flag size={12} strokeWidth={2.2} />
                               <span>{ticket.dislikesCount} flagged</span>
                             </span>
                           ) : null}

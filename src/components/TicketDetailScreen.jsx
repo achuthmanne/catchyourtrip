@@ -5,6 +5,7 @@ import SharpArrow from './SharpArrow';
 import VerifiedSellerBadge from './VerifiedSellerBadge';
 import DiscountBadge from './DiscountBadge';
 import ShareTicketModal from './ShareTicketModal';
+import SeekerSafetyModal from './SeekerSafetyModal';
 import { loadPublicTicketById } from '../data/ticketsStore';
 import {
   formatTicketCount,
@@ -45,6 +46,7 @@ function TicketDetailScreen({
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
+  const [safetyOpen, setSafetyOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -359,6 +361,10 @@ function TicketDetailScreen({
                     target="_blank"
                     rel="noreferrer"
                     className="st-wa-cta"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setSafetyOpen(true);
+                    }}
                   >
                     <span>message on whatsapp</span>
                     <span className="st-wa-circle" aria-hidden="true">
@@ -377,6 +383,11 @@ function TicketDetailScreen({
         key={shareOpen && ticket ? ticket.id : 'detail-share-closed'}
         ticket={shareOpen ? ticket : null}
         onClose={() => setShareOpen(false)}
+      />
+
+      <SeekerSafetyModal
+        ticket={safetyOpen ? ticket : null}
+        onClose={() => setSafetyOpen(false)}
       />
     </div>
   );
