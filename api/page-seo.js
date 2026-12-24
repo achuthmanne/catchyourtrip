@@ -124,7 +124,7 @@ export default async function handler(req, res) {
         name: 'catch your ticket',
         alternateName: 'catchyourticket',
         url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/og-share.jpg?v=2`,
+        logo: `${SITE_ORIGIN}/logo-512.png`,
       },
       {
         '@type': 'WebSite',
@@ -201,6 +201,13 @@ export default async function handler(req, res) {
     <meta name="description" content="${escapeXml(copy.description)}" />
     ${copy.keywords ? `<meta name="keywords" content="${escapeXml(copy.keywords)}" />` : ''}
     <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="${SITE_ORIGIN}/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="${SITE_ORIGIN}/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="${SITE_ORIGIN}/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="${SITE_ORIGIN}/logo-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="${SITE_ORIGIN}/apple-touch-icon.png" />
+    <link rel="manifest" href="${SITE_ORIGIN}/site.webmanifest" />
     <link rel="canonical" href="${escapeXml(canonicalUrl)}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="catch your ticket" />
