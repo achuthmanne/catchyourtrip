@@ -1110,23 +1110,11 @@ function TicketHostScreen({
   ]);
 
   const applyTrainMatch = (train) => {
-    const fromLabel = train.fromCode
-      ? `${train.fromName} (${train.fromCode})`
-      : train.fromName;
-    const toLabel = train.toCode
-      ? `${train.toName} (${train.toCode})`
-      : train.toName;
-
     setTrainSuggestions([]);
-    setFromSuggestions([]);
-    setToSuggestions([]);
     setForm((prev) => ({
       ...prev,
       trainNumber: train.number,
       serviceName: `${train.number} – ${train.name}`,
-      from: fromLabel,
-      to: toLabel,
-      notes: train.via ? `Via ${train.via}` : prev.notes,
     }));
 
     if (Array.isArray(train.stops) && train.stops.length > 0) {
@@ -1158,17 +1146,10 @@ function TicketHostScreen({
       }
 
       const liveInfo = await fetchTrainRouteStops(digitsOnly);
-      if (liveInfo && liveInfo.stops.length > 0) {
-        const firstStop = liveInfo.stops[0];
-        const lastStop = liveInfo.stops[liveInfo.stops.length - 1];
+      if (liveInfo && (liveInfo.trainName || liveInfo.stops.length > 0)) {
         applyTrainMatch({
           number: digitsOnly,
           name: liveInfo.trainName || `Train ${digitsOnly}`,
-          fromCode: firstStop?.code || '',
-          fromName: firstStop?.name || '',
-          toCode: lastStop?.code || '',
-          toName: lastStop?.name || '',
-          via: '',
           stops: liveInfo.stops,
         });
         return;
@@ -1822,7 +1803,7 @@ function TicketHostScreen({
                   </div>
 
                   <p className="train-edit-note">
-                    if train name or route looks outdated, feel free to edit it manually.
+                    train name fills automatically — feel free to edit if it looks outdated.
                   </p>
                 </div>
               ) : (
