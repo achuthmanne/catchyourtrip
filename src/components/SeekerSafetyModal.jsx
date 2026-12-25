@@ -25,11 +25,11 @@ function SeekerSafetyModal({ ticket, onClose }) {
         <div className="ssm-head">
           <div className="ssm-head-left">
             <h2 id="ssmTitle" className="ssm-title">
-              a quick <span className="ssm-accent">safety</span> note
+              before you <span className="ssm-accent">chat</span>
             </h2>
             <p className="ssm-subtitle">
-              you&apos;re connecting directly with <strong>{hostName}</strong> on
-              whatsapp.
+              you&apos;re connecting directly with <strong>{hostName}</strong>{' '}
+              — zero platform fees.
             </p>
           </div>
           <button
@@ -44,18 +44,17 @@ function SeekerSafetyModal({ ticket, onClose }) {
 
         <ul className="ssm-list">
           <li>
-            <strong>Verify before paying:</strong> Confirm travel or expiry
-            dates, live PNR/booking status, or voucher details directly with the
-            host before sending any money.
+            <strong>Verify in chat:</strong> Ask the host for ticket, PNR, or
+            voucher details before paying.
           </li>
           <li>
-            <strong>Direct P2P deal only:</strong> <em>catch your ticket</em> has
-            no involvement in payments, refunds, or handovers — pay only after
-            you verify everything.
+            <strong>Direct handover:</strong> Payments happen directly between
+            you and the host (<em>catch your ticket</em> doesn&apos;t process
+            payments).
           </li>
           <li>
-            <strong>Spot anything suspicious?</strong> Use the{' '}
-            <strong>Flag</strong> button on the listing or write to{' '}
+            <strong>Here to help:</strong> Spot anything off? Tap{' '}
+            <strong>Flag</strong> on the listing or email{' '}
             <a href="mailto:support@catchyourticket.in" className="ssm-inline-link">
               support@catchyourticket.in
             </a>
@@ -64,7 +63,7 @@ function SeekerSafetyModal({ ticket, onClose }) {
         </ul>
 
         <p className="ssm-terms-note">
-          By continuing, you acknowledge our{' '}
+          By continuing, you agree to our{' '}
           <a
             href="/terms"
             target="_blank"
@@ -91,7 +90,7 @@ function SeekerSafetyModal({ ticket, onClose }) {
             className="ssm-wa-btn"
             onClick={() => onClose?.()}
           >
-            <span>continue to whatsapp</span>
+            <span>open whatsapp</span>
             <span className="ssm-arrow-circle" aria-hidden="true">
               <SharpArrow className="ssm-arrow" />
             </span>
