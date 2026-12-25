@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
+  Link2,
   Mail,
   MapPin,
   MessageCircle,
@@ -15,6 +16,7 @@ import {
   formatTicketCount,
   getFarePerSuffix,
   getTicketPricing,
+  showsSeatClass,
   showsTicketCount,
 } from '../utils/pricing';
 import { isSwappableRouteMode } from '../utils/routeMatcher';
@@ -31,7 +33,7 @@ import './ShareTicketModal.css';
 
 function InstagramGlyph() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect
         x="3.2"
         y="3.2"
@@ -68,8 +70,16 @@ function ShareTicketModal({ ticket, onClose }) {
   const pricing = getTicketPricing(ticket);
   const fareSuffix = getFarePerSuffix(ticket.mode);
   const showCount = showsTicketCount(ticket.mode);
+  const showClass = showsSeatClass(ticket.mode) && Boolean(ticket.seatClass);
   const shareUrl = buildShortTicketUrl(ticket);
   const shortUrl = shareUrl.replace(/^https?:\/\//, '');
+
+  const metaParts = [
+    ticket.serviceName,
+    formatDisplayDate(ticket.date),
+    showClass ? ticket.seatClass : '',
+    showCount ? formatTicketCount(pricing.ticketCount, ticket.mode) : '',
+  ].filter(Boolean);
 
   const handleCopy = async (mode) => {
     const textToCopy =
@@ -79,7 +89,7 @@ function ShareTicketModal({ ticket, onClose }) {
       setCopiedMode(mode);
       setTimeout(() => {
         setCopiedMode((prev) => (prev === mode ? '' : prev));
-      }, 2200);
+      }, 2400);
     } catch {
       setCopiedMode('');
     }
@@ -112,33 +122,11 @@ function ShareTicketModal({ ticket, onClose }) {
       <div className="stm-card">
         <div className="stm-header">
           <div className="stm-head-copy">
-            <div className="stm-brand-row" aria-label="catch your ticket">
-              <span className="stm-brand-text">
-                catch{' '}
-                <span className="stm-brand-accent">
-                  your
-                  <svg
-                    className="stm-brand-arc"
-                    viewBox="0 0 120 14"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2 10 Q58 2 118 7"
-                      stroke="#ef233c"
-                      strokeWidth="2.6"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>{' '}
-                ticket
-              </span>
-            </div>
             <h2 id="stmModalTitle" className="stm-title">
-              share this <span className="stm-accent">listing</span>
+              share <span className="stm-accent">ticket</span>
             </h2>
             <p className="stm-subtitle">
-              send to friends, instagram, or college groups
+              send this listing anywhere in seconds
             </p>
           </div>
           <button
@@ -151,59 +139,86 @@ function ShareTicketModal({ ticket, onClose }) {
           </button>
         </div>
 
-        <div className="stm-preview">
-          <div className="stm-preview-badges">
-            <span className="stm-mode-pill">{ticket.mode}</span>
-            {pricing.sellingPrice ? (
-              <span className="stm-price-pill">
-                ₹{pricing.sellingPrice}
-                {fareSuffix ? `/${fareSuffix.slice(2)}` : ''}
-              </span>
-            ) : null}
-            {pricing.hasDiscount ? (
-              <span className="stm-off-pill">{pricing.discountPercent}% off</span>
-            ) : null}
-            {ticket.whatsappVerified === true ? (
-              <VerifiedSellerBadge variant="stamp" />
-            ) : null}
+        <div className="stm-ticket-card">
+          <div className="stm-ticket-body">
+            <div className="stm-ticket-top">
+              <div className="stm-preview-badges">
+                <span className="stm-mode-pill">{ticket.mode}</span>
+                {pricing.hasDiscount ? (
+                  <span className="stm-off-pill">
+                    {pricing.discountPercent}% off
+                  </span>
+                ) : null}
+              </div>
+              {ticket.whatsappVerified === true ? (
+                <VerifiedSellerBadge variant="stamp" />
+              ) : null}
+            </div>
+
+            <div className="stm-route-row">
+              {isSwappableRouteMode(ticket.mode) ? (
+                <>
+                  <span>{ticket.from}</span>
+                  <SharpArrow className="stm-route-arrow" />
+                  <span>{ticket.to}</span>
+                </>
+              ) : ticket.mode === 'voucher' ? (
+                <>
+                  <MapPin size={14} strokeWidth={2.3} className="stm-route-arrow" />
+                  <span>{ticket.from}</span>
+                  <span className="stm-venue-sep">·</span>
+                  <span className="stm-venue-city">{ticket.to}</span>
+                </>
+              ) : (
+                <>
+                  <MapPin size={14} strokeWidth={2.3} className="stm-route-arrow" />
+                  <span>{ticket.to}</span>
+                  <span className="stm-venue-sep">·</span>
+                  <span className="stm-venue-city">{ticket.from}</span>
+                </>
+              )}
+            </div>
+
+            <p className="stm-preview-meta">{metaParts.join(' · ')}</p>
           </div>
 
-          <div className="stm-route-row">
-            {isSwappableRouteMode(ticket.mode) ? (
-              <>
-                <span>{ticket.from}</span>
-                <SharpArrow className="stm-route-arrow" />
-                <span>{ticket.to}</span>
-              </>
-            ) : ticket.mode === 'voucher' ? (
-              <>
-                <MapPin size={14} strokeWidth={2.3} className="stm-route-arrow" />
-                <span>{ticket.from}</span>
-                <span className="stm-venue-sep">·</span>
-                <span className="stm-venue-city">{ticket.to}</span>
-              </>
-            ) : (
-              <>
-                <MapPin size={14} strokeWidth={2.3} className="stm-route-arrow" />
-                <span>{ticket.to}</span>
-                <span className="stm-venue-sep">·</span>
-                <span className="stm-venue-city">{ticket.from}</span>
-              </>
-            )}
+          <div className="stm-tear" aria-hidden="true">
+            <span className="stm-tear-notch is-left" />
+            <span className="stm-tear-dash" />
+            <span className="stm-tear-notch is-right" />
           </div>
 
-          <div className="stm-preview-foot">
-            <p className="stm-preview-meta">
-              {ticket.serviceName} · {formatDisplayDate(ticket.date)}
-              {showCount
-                ? ` · ${formatTicketCount(pricing.ticketCount, ticket.mode)}`
-                : ''}
-            </p>
-            <span className="stm-preview-domain">catchyourticket.in</span>
+          <div className="stm-ticket-stub">
+            <div className="stm-stub-price">
+              {pricing.sellingPrice ? (
+                <>
+                  <strong className="stm-fare-main">
+                    ₹{pricing.sellingPrice}
+                  </strong>
+                  {fareSuffix ? (
+                    <span className="stm-fare-suffix">{fareSuffix}</span>
+                  ) : null}
+                  {pricing.hasDiscount ? (
+                    <span className="stm-fare-orig">
+                      ₹{pricing.originalPrice}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <span className="stm-fare-suffix">direct transfer</span>
+              )}
+            </div>
+
+            <span className="stm-stub-brand">
+              catch <span className="stm-stub-brand-accent">your</span> ticket
+            </span>
           </div>
         </div>
 
         <div className="stm-link-bar">
+          <span className="stm-link-icon" aria-hidden="true">
+            <Link2 size={14} strokeWidth={2.1} />
+          </span>
           <span className="stm-link-text" title={shareUrl}>
             {shortUrl}
           </span>
@@ -227,7 +242,7 @@ function ShareTicketModal({ ticket, onClose }) {
 
         {copiedMode === 'ig' ? (
           <p className="stm-ig-hint" role="status">
-            Post &amp; link copied — paste directly in Instagram DM or Story link sticker!
+            Caption &amp; link copied — paste in Instagram DM or Story link sticker!
           </p>
         ) : null}
 
@@ -236,28 +251,36 @@ function ShareTicketModal({ ticket, onClose }) {
             href={buildFriendWhatsAppShareHref(ticket)}
             target="_blank"
             rel="noreferrer"
-            className="stm-tile is-wa"
+            className="stm-action-card is-wa"
           >
-            <span className="stm-tile-icon" aria-hidden="true">
-              <MessageCircle size={20} strokeWidth={2.1} />
+            <span className="stm-action-icon" aria-hidden="true">
+              <MessageCircle size={18} strokeWidth={2.1} />
             </span>
-            <span className="stm-tile-label">WhatsApp</span>
+            <span className="stm-action-text">
+              <span className="stm-action-title">WhatsApp</span>
+              <span className="stm-action-sub">send formatted post</span>
+            </span>
           </a>
 
           <button
             type="button"
-            className={`stm-tile is-ig ${copiedMode === 'ig' ? 'is-copied' : ''}`}
+            className={`stm-action-card is-ig ${
+              copiedMode === 'ig' ? 'is-copied' : ''
+            }`}
             onClick={handleInstagramShare}
           >
-            <span className="stm-tile-icon" aria-hidden="true">
+            <span className="stm-action-icon" aria-hidden="true">
               {copiedMode === 'ig' ? (
-                <Check size={20} strokeWidth={2.4} />
+                <Check size={18} strokeWidth={2.4} />
               ) : (
                 <InstagramGlyph />
               )}
             </span>
-            <span className="stm-tile-label">
-              {copiedMode === 'ig' ? 'Copied!' : 'Instagram'}
+            <span className="stm-action-text">
+              <span className="stm-action-title">
+                {copiedMode === 'ig' ? 'Copied!' : 'Instagram'}
+              </span>
+              <span className="stm-action-sub">copy caption &amp; open</span>
             </span>
           </button>
 
@@ -265,56 +288,66 @@ function ShareTicketModal({ ticket, onClose }) {
             href={buildTelegramShareHref(ticket)}
             target="_blank"
             rel="noreferrer"
-            className="stm-tile is-tg"
+            className="stm-action-card is-tg"
           >
-            <span className="stm-tile-icon" aria-hidden="true">
-              <Send size={19} strokeWidth={2.1} />
+            <span className="stm-action-icon" aria-hidden="true">
+              <Send size={17} strokeWidth={2.1} />
             </span>
-            <span className="stm-tile-label">Telegram</span>
+            <span className="stm-action-text">
+              <span className="stm-action-title">Telegram</span>
+              <span className="stm-action-sub">share to channel</span>
+            </span>
           </a>
-
-          <button
-            type="button"
-            className={`stm-tile is-copy ${
-              copiedMode === 'post' ? 'is-copied' : ''
-            }`}
-            onClick={() => handleCopy('post')}
-          >
-            <span className="stm-tile-icon" aria-hidden="true">
-              {copiedMode === 'post' ? (
-                <Check size={20} strokeWidth={2.4} />
-              ) : (
-                <Copy size={19} strokeWidth={2.1} />
-              )}
-            </span>
-            <span className="stm-tile-label">
-              {copiedMode === 'post' ? 'Copied' : 'Copy Post'}
-            </span>
-          </button>
 
           {canNativeShare ? (
             <button
               type="button"
-              className="stm-tile is-more"
+              className="stm-action-card is-more"
               onClick={handleNativeShare}
             >
-              <span className="stm-tile-icon" aria-hidden="true">
-                <Share2 size={19} strokeWidth={2.1} />
+              <span className="stm-action-icon" aria-hidden="true">
+                <Share2 size={17} strokeWidth={2.1} />
               </span>
-              <span className="stm-tile-label">More Apps</span>
+              <span className="stm-action-text">
+                <span className="stm-action-title">More apps</span>
+                <span className="stm-action-sub">system share sheet</span>
+              </span>
             </button>
           ) : (
             <a
               href={buildEmailShareHref(ticket)}
-              className="stm-tile is-more"
+              className="stm-action-card is-more"
             >
-              <span className="stm-tile-icon" aria-hidden="true">
-                <Mail size={19} strokeWidth={2.1} />
+              <span className="stm-action-icon" aria-hidden="true">
+                <Mail size={17} strokeWidth={2.1} />
               </span>
-              <span className="stm-tile-label">Email</span>
+              <span className="stm-action-text">
+                <span className="stm-action-title">Email</span>
+                <span className="stm-action-sub">send details</span>
+              </span>
             </a>
           )}
         </div>
+
+        <button
+          type="button"
+          className={`stm-copy-post-btn ${
+            copiedMode === 'post' ? 'is-copied' : ''
+          }`}
+          onClick={() => handleCopy('post')}
+        >
+          {copiedMode === 'post' ? (
+            <>
+              <Check size={15} strokeWidth={2.4} />
+              <span>ready-to-paste post copied</span>
+            </>
+          ) : (
+            <>
+              <Copy size={15} strokeWidth={2.1} />
+              <span>copy full WhatsApp post</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(10, 10, 10, 0.48);
+  background: rgba(10, 10, 10, 0.5);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -22,8 +22,8 @@
   background-color: #ffffff;
   border: 1.5px solid #e4e4e7;
   border-radius: 26px;
-  padding: 22px 22px 24px;
-  box-shadow: 0 28px 70px rgba(10, 10, 10, 0.2);
+  padding: 22px 22px 20px;
+  box-shadow: 0 28px 70px rgba(10, 10, 10, 0.22);
   animation: stmSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -38,43 +38,7 @@
 .stm-head-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.stm-brand-row {
-  margin-bottom: 4px;
-}
-
-.stm-brand-text {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.22em;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 1.08rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #0a0a0a;
-}
-
-.stm-brand-accent {
-  position: relative;
-  display: inline-block;
-  font-family: 'Satisfy', cursive;
-  font-weight: 400;
-  font-size: 1.18em;
-  letter-spacing: 0;
-  color: #ef233c;
-  padding: 0 0.08em;
-}
-
-.stm-brand-arc {
-  position: absolute;
-  left: 24%;
-  bottom: 0.04em;
-  width: 70%;
-  height: 0.2em;
-  overflow: visible;
-  pointer-events: none;
+  gap: 3px;
 }
 
 .stm-title {
@@ -83,16 +47,16 @@
   font-size: 1.38rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.2;
+  line-height: 1.15;
   color: #0a0a0a;
 }
 
 .stm-accent {
   font-family: 'Satisfy', cursive;
   font-weight: 400;
-  font-size: 1.15em;
+  font-size: 1.16em;
   color: #ef233c;
-  padding: 0 3px;
+  padding: 0 2px;
 }
 
 .stm-subtitle {
@@ -123,21 +87,35 @@
   background-color: #fafafa;
 }
 
-/* Ticket mini preview */
-.stm-preview {
-  background-color: #fafafa;
-  border: 1px solid #e4e4e7;
+/* Mini Boarding Pass Card */
+.stm-ticket-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
   border-radius: 18px;
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(10, 10, 10, 0.05);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.stm-ticket-body {
+  padding: 14px 16px 12px;
+}
+
+.stm-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
 .stm-preview-badges {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 9px;
 }
 
 .stm-mode-pill {
@@ -148,23 +126,10 @@
   background-color: #0a0a0a;
   color: #ffffff;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-.stm-price-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background-color: #ffffff;
-  border: 1px solid #e4e4e7;
-  color: #0a0a0a;
-  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
 }
 
 .stm-off-pill {
@@ -176,7 +141,7 @@
   border: 1px solid #fecdd3;
   color: #ef233c;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
 }
 
@@ -186,11 +151,12 @@
   flex-wrap: wrap;
   gap: 8px;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
   color: #0a0a0a;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .stm-route-arrow {
@@ -210,7 +176,49 @@
   font-weight: 600;
 }
 
-.stm-preview-foot {
+.stm-preview-meta {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+/* Boarding-pass perforation divider */
+.stm-tear {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+
+.stm-tear-dash {
+  width: 100%;
+  border-top: 1.5px dashed #e4e4e7;
+}
+
+.stm-tear-notch {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  transform: translateY(-50%);
+}
+
+.stm-tear-notch.is-left {
+  left: -8px;
+}
+
+.stm-tear-notch.is-right {
+  right: -8px;
+}
+
+.stm-ticket-stub {
+  padding: 10px 16px 12px;
+  background-color: #fafafa;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -218,48 +226,69 @@
   flex-wrap: wrap;
 }
 
-.stm-preview-meta {
-  margin: 0;
-  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: #52525b;
+.stm-stub-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
 }
 
-.stm-preview-domain {
+.stm-fare-main {
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.72rem;
+  font-size: 1.06rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #ef233c;
+  letter-spacing: -0.02em;
+  color: #0a0a0a;
+}
+
+.stm-fare-suffix {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #71717a;
+}
+
+.stm-fare-orig {
+  margin-left: 3px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  color: #a1a1aa;
+  text-decoration: line-through;
+}
+
+.stm-stub-brand {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #0a0a0a;
   white-space: nowrap;
 }
 
-.stm-ig-hint {
-  margin: -8px 0 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background-color: #fdf2f8;
-  border: 1px solid #fbcfe8;
-  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #9d174d;
-  text-align: center;
+.stm-stub-brand-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #ef233c;
+  padding: 0 1px;
 }
 
-/* URL copy bar */
+/* Link Copy Bar */
 .stm-link-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 5px 5px 5px 14px;
-  border-radius: 999px;
+  padding: 5px 5px 5px 12px;
+  border-radius: 14px;
   border: 1.5px solid #e4e4e7;
-  background-color: #ffffff;
-  margin-bottom: 18px;
+  background-color: #fafafa;
+  margin-bottom: 12px;
+}
+
+.stm-link-icon {
+  color: #71717a;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .stm-link-text {
@@ -269,7 +298,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 500;
   color: #52525b;
 }
@@ -279,138 +308,189 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 10px;
   border: none;
   background-color: #0a0a0a;
   color: #ffffff;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.16s ease, transform 0.15s ease;
 }
 
 .stm-link-copy-btn:hover {
   background-color: #18181b;
-  transform: translateY(-1px);
 }
 
 .stm-link-copy-btn.is-copied {
   background-color: #16a34a;
 }
 
-/* 5-tile quick share grid */
-.stm-share-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+.stm-ig-hint {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background-color: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #9d174d;
+  text-align: center;
 }
 
-.stm-tile {
+/* 2x2 Roomy Share Action Grid */
+.stm-share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stm-action-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 6px 2px;
-  border: none;
-  background: transparent;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
   text-decoration: none;
+  text-align: left;
   cursor: pointer;
   color: #0a0a0a;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.stm-tile-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 17px;
-  border: 1.5px solid #e4e4e7;
-  background-color: #ffffff;
+.stm-action-card:hover {
+  border-color: #0a0a0a;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(10, 10, 10, 0.06);
+}
+
+.stm-action-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+  flex-shrink: 0;
 }
 
-.stm-tile:hover .stm-tile-icon {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(10, 10, 10, 0.08);
-}
-
-.stm-tile.is-wa .stm-tile-icon {
+.stm-action-card.is-wa .stm-action-icon {
   background-color: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #15803d;
+  color: #16a34a;
 }
 
-.stm-tile.is-ig .stm-tile-icon {
-  background: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 55%, #fff7ed 100%);
-  border-color: #fbcfe8;
+.stm-action-card.is-ig .stm-action-icon {
+  background: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 60%, #fff7ed 100%);
   color: #db2777;
 }
 
-.stm-tile.is-ig.is-copied .stm-tile-icon {
-  background: #f0fdf4;
+.stm-action-card.is-ig.is-copied {
   border-color: #16a34a;
-  color: #15803d;
 }
 
-.stm-tile.is-tg .stm-tile-icon {
+.stm-action-card.is-ig.is-copied .stm-action-icon {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.stm-action-card.is-tg .stm-action-icon {
   background-color: #f0f9ff;
-  border-color: #bae6fd;
   color: #0284c7;
 }
 
-.stm-tile.is-copy .stm-tile-icon {
-  background-color: #fafafa;
-  border-color: #e4e4e7;
-  color: #0a0a0a;
-}
-
-.stm-tile.is-copy.is-copied .stm-tile-icon {
-  background-color: #f0fdf4;
-  border-color: #16a34a;
-  color: #15803d;
-}
-
-.stm-tile.is-more .stm-tile-icon {
+.stm-action-card.is-more .stm-action-icon {
   background-color: #fff5f6;
-  border-color: #fecdd3;
   color: #ef233c;
 }
 
-.stm-tile-label {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: #27272a;
-  text-align: center;
+.stm-action-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.stm-action-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0a0a0a;
   line-height: 1.2;
 }
 
-@media (max-width: 420px) {
+.stm-action-sub {
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stm-copy-post-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #fafafa;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.stm-copy-post-btn:hover {
+  border-color: #0a0a0a;
+  background-color: #ffffff;
+}
+
+.stm-copy-post-btn.is-copied {
+  border-color: #16a34a;
+  background-color: #f0fdf4;
+  color: #15803d;
+}
+
+@media (max-width: 440px) {
   .stm-card {
-    padding: 18px 14px 18px;
-    border-radius: 20px;
+    padding: 18px 15px 16px;
+    border-radius: 22px;
   }
 
   .stm-title {
-    font-size: 1.22rem;
+    font-size: 1.24rem;
   }
 
-  .stm-share-grid {
-    gap: 4px;
+  .stm-route-row {
+    font-size: 0.94rem;
   }
 
-  .stm-tile-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
+  .stm-action-card {
+    padding: 8px 9px;
+    gap: 8px;
   }
 
-  .stm-tile-label {
-    font-size: 0.66rem;
+  .stm-action-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stm-action-title {
+    font-size: 0.8rem;
   }
 }
 
