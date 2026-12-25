@@ -1,11 +1,9 @@
+import { getTodayIstIsoDate, isTicketExpired } from './expiry';
+
 export const MAX_TRAIN_TICKETS_PER_ACCOUNT = 3;
 
 export function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return getTodayIstIsoDate();
 }
 
 function normalizeText(value) {
@@ -31,12 +29,11 @@ function resolveTrainIdentity(ticket) {
   return numMatch || normalizeText(serviceName);
 }
 
-export function isActiveTrainTicket(ticket, todayIso = getTodayIsoDate()) {
+export function isActiveTrainTicket(ticket) {
   if (!ticket) return false;
   if (ticket.mode !== 'train') return false;
   if (ticket.availability === 'sold') return false;
-  const dateStr = String(ticket.date ?? ticket.journey_date ?? '').trim();
-  return !dateStr || dateStr >= todayIso;
+  return !isTicketExpired(ticket);
 }
 
 export function getActiveTrainTicketCount(

@@ -1,3 +1,7 @@
+import { getTodayIstIsoDate, isTicketExpired } from './expiry.js';
+
+export { getTodayIstIsoDate };
+
 function getSupabaseServerConfig() {
   const url =
     process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
@@ -10,12 +14,6 @@ function getSupabaseServerConfig() {
     process.env.SUPABASE_ANON_KEY ||
     '';
   return { url, serviceKey, anonKey };
-}
-
-export function getTodayIstIsoDate() {
-  const now = new Date();
-  const istMs = now.getTime() + 5.5 * 60 * 60 * 1000;
-  return new Date(istMs).toISOString().slice(0, 10);
 }
 
 async function querySupabaseRest(path, apiKey) {
@@ -49,7 +47,7 @@ export async function fetchAllLiveTicketsForSeo() {
       serviceKey,
     );
     if (res.ok && Array.isArray(res.data)) {
-      return res.data.filter((row) => !row.is_hidden);
+      return res.data.filter((row) => !row.is_hidden && !isTicketExpired(row));
     }
   }
 
@@ -60,7 +58,7 @@ export async function fetchAllLiveTicketsForSeo() {
   );
 
   return fallbackRes.ok && Array.isArray(fallbackRes.data)
-    ? fallbackRes.data
+    ? fallbackRes.data.filter((row) => !isTicketExpired(row))
     : [];
 }
 
@@ -79,7 +77,7 @@ export async function fetchSingleLiveTicketForSeo(ticketId) {
     );
     if (res.ok && Array.isArray(res.data)) {
       const row = res.data[0] || null;
-      return row && !row.is_hidden ? row : null;
+      return row && !row.is_hidden && !isTicketExpired(row) ? row : null;
     }
   }
 
@@ -89,7 +87,9 @@ export async function fetchSingleLiveTicketForSeo(ticketId) {
     key,
   );
 
-  return fallbackRes.ok && Array.isArray(fallbackRes.data)
-    ? fallbackRes.data[0] || null
-    : null;
+  const fallbackRow =
+    fallbackRes.ok && Array.isArray(fallbackRes.data)
+      ? fallbackRes.data[0] || null
+      : null;
+  return fallbackRow && !isTicketExpired(fallbackRow) ? fallbackRow : null;
 }

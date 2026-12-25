@@ -66,6 +66,7 @@ import {
   buildTicketAbsoluteUrl,
 } from '../utils/ticketSlug';
 import { formatDisplayTime } from '../utils/timeFormat';
+import { hasScheduledTimePassedToday } from '../utils/expiry';
 import {
   getActiveTrainTicketCount,
   getTodayIsoDate,
@@ -1231,6 +1232,16 @@ function TicketHostScreen({
     }
     if (form.date < todayIso) {
       setFormError(`${scheduleLabels.dateLabel} cannot be in the past`);
+      return;
+    }
+    if (
+      hasScheduledTimePassedToday({
+        mode: form.mode,
+        date: form.date,
+        departureTime: form.departureTime,
+      })
+    ) {
+      setFormError(`${scheduleLabels.timeLabel} has already passed for today`);
       return;
     }
     if (!form.price.trim() || Number(form.price) <= 0) {

@@ -101,7 +101,7 @@ select
   created_at
 from public.tickets
 where availability in ('available', 'on hold')
-  and journey_date >= current_date
+  and journey_date >= (now() at time zone 'Asia/Kolkata')::date
   and coalesce(is_hidden, false) = false;
 
 grant select on public.active_tickets to anon, authenticated;

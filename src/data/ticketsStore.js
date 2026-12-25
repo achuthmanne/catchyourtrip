@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { isTicketExpired } from '../utils/expiry';
 import {
   getTodayIsoDate,
   validateTrainAccountPolicy,
@@ -60,7 +61,7 @@ export async function loadActivePublicTickets() {
     return [];
   }
 
-  return data.map(mapRowToTicket);
+  return data.map(mapRowToTicket).filter((ticket) => !isTicketExpired(ticket));
 }
 
 export async function loadPublicTicketById(ticketId) {
@@ -79,7 +80,8 @@ export async function loadPublicTicketById(ticketId) {
     return null;
   }
 
-  return mapRowToTicket(data);
+  const mapped = mapRowToTicket(data);
+  return isTicketExpired(mapped) ? null : mapped;
 }
 
 export async function loadHostTickets(hostId) {
@@ -104,7 +106,17 @@ export async function loadHostTickets(hostId) {
     return [];
   }
 
-  return data.map(mapRowToTicket);
+  const mapped = data.map(mapRowToTicket);
+  const expiredIds = mapped.filter((t) => isTicketExpired(t)).map((t) => t.id);
+  if (expiredIds.length > 0) {
+    await supabase
+      .from('tickets')
+      .delete()
+      .eq('host_id', hostId)
+      .in('id', expiredIds);
+  }
+
+  return mapped.filter((t) => !isTicketExpired(t));
 }
 
 export async function addTicket(ticket) {

@@ -34,6 +34,7 @@ import {
   showsTimeField,
 } from '../utils/pricing';
 import { formatDisplayTime } from '../utils/timeFormat';
+import { getTodayIstIsoDate, isTicketExpired } from '../utils/expiry';
 import {
   buildSeekerWhatsAppHref,
   formatDisplayDate,
@@ -129,14 +130,6 @@ const MODE_SEARCH_META = {
   },
 };
 
-function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 async function fetchPlaceSuggestions(mode, value) {
   if (mode !== 'train') {
     return [];
@@ -195,6 +188,7 @@ function TicketSeekerScreen({
   const [pendingVote, setPendingVote] = useState(null);
   const [shareTicket, setShareTicket] = useState(null);
   const [safetyTicket, setSafetyTicket] = useState(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const authUserId = currentUser?.authUserId || '';
   const effectiveUserVotes = useMemo(
@@ -202,8 +196,28 @@ function TicketSeekerScreen({
     [authUserId, loadedVoteUserId, userVotes],
   );
 
-  const todayIso = getTodayIsoDate();
+  const todayIso = getTodayIstIsoDate(nowMs);
   const modeMeta = MODE_SEARCH_META[modeFilter];
+
+  useEffect(() => {
+    const syncNow = () => {
+      if (document.visibilityState === 'visible') {
+        setNowMs(Date.now());
+      }
+    };
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setNowMs(Date.now());
+      }
+    }, 30000);
+    window.addEventListener('focus', syncNow);
+    document.addEventListener('visibilitychange', syncNow);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', syncNow);
+      document.removeEventListener('visibilitychange', syncNow);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -430,19 +444,24 @@ function TicketSeekerScreen({
     }
   };
 
+  const liveTickets = useMemo(
+    () => tickets.filter((ticket) => !isTicketExpired(ticket, nowMs)),
+    [tickets, nowMs],
+  );
+
   const modeCounts = useMemo(() => {
-    const counts = { all: tickets.length };
+    const counts = { all: liveTickets.length };
     for (const key of SEEKER_FILTER_MODES) {
       if (key !== 'all') counts[key] = 0;
     }
-    for (const ticket of tickets) {
+    for (const ticket of liveTickets) {
       const m = String(ticket?.mode || '').toLowerCase();
       if (m && Object.prototype.hasOwnProperty.call(counts, m)) {
         counts[m] += 1;
       }
     }
     return counts;
-  }, [tickets]);
+  }, [liveTickets]);
 
   const otherAvailableModes = useMemo(
     () =>
@@ -454,7 +473,7 @@ function TicketSeekerScreen({
 
   const filteredTickets = useMemo(() => {
     const matched = [];
-    for (const ticket of tickets) {
+    for (const ticket of liveTickets) {
       if (modeFilter !== 'all' && ticket.mode !== modeFilter) continue;
       if (dateFilter && ticket.date !== dateFilter) continue;
 
@@ -468,7 +487,7 @@ function TicketSeekerScreen({
       if (a.matchType === b.matchType) return 0;
       return a.matchType === 'direct' ? -1 : 1;
     });
-  }, [tickets, modeFilter, fromQuery, toQuery, dateFilter]);
+  }, [liveTickets, modeFilter, fromQuery, toQuery, dateFilter]);
 
   const hasActiveFilters =
     fromQuery.trim() !== '' ||

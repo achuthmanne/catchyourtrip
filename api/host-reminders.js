@@ -1,4 +1,5 @@
 import { handleSchedule } from '@vercel/schedules';
+import { isTicketExpired } from '../src/utils/expiry.js';
 import {
   EMAIL_BRAND_URL,
   buildEmailShell,
@@ -239,7 +240,7 @@ export const POST = handleSchedule(async (metadata) => {
   const todayIstStr = toIstDateString(now);
 
   const ticketsRes = await supabaseAdminFetch(
-    `tickets?select=id,host_id,mode,service_name,origin,destination,journey_date,availability,phone,whatsapp_verified,is_hidden,created_at,checkin_reminder_sent_at,expiry_reminder_sent_at&availability=in.(available,on%20hold)&is_hidden=eq.false&journey_date=gte.${todayIstStr}&order=journey_date.asc&limit=500`,
+    `tickets?select=id,host_id,mode,service_name,origin,destination,journey_date,departure_time,availability,phone,whatsapp_verified,is_hidden,created_at,checkin_reminder_sent_at,expiry_reminder_sent_at&availability=in.(available,on%20hold)&is_hidden=eq.false&journey_date=gte.${todayIstStr}&order=journey_date.asc&limit=500`,
   );
 
   if (!ticketsRes.ok) {
@@ -248,7 +249,9 @@ export const POST = handleSchedule(async (metadata) => {
     return;
   }
 
-  const activeTickets = Array.isArray(ticketsRes.data) ? ticketsRes.data : [];
+  const activeTickets = (
+    Array.isArray(ticketsRes.data) ? ticketsRes.data : []
+  ).filter((ticket) => !isTicketExpired(ticket));
   if (!activeTickets.length) {
     console.log(`[host-reminders] No active tickets for ${metadata.executionId}`);
     return;
