@@ -41,6 +41,42 @@
   gap: 2px;
 }
 
+.stm-brand-row {
+  margin-bottom: 4px;
+}
+
+.stm-brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.22em;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #0a0a0a;
+}
+
+.stm-brand-accent {
+  position: relative;
+  display: inline-block;
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.18em;
+  letter-spacing: 0;
+  color: #ef233c;
+  padding: 0 0.08em;
+}
+
+.stm-brand-arc {
+  position: absolute;
+  left: 24%;
+  bottom: 0.04em;
+  width: 70%;
+  height: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+}
+
 .stm-title {
   margin: 0;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -174,12 +210,43 @@
   font-weight: 600;
 }
 
+.stm-preview-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .stm-preview-meta {
   margin: 0;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.78rem;
   line-height: 1.4;
   color: #52525b;
+}
+
+.stm-preview-domain {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ef233c;
+  white-space: nowrap;
+}
+
+.stm-ig-hint {
+  margin: -8px 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #9d174d;
+  text-align: center;
 }
 
 /* URL copy bar */
@@ -234,11 +301,11 @@
   background-color: #16a34a;
 }
 
-/* 4-tile quick share grid */
+/* 5-tile quick share grid */
 .stm-share-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .stm-tile {
@@ -278,6 +345,18 @@
   color: #15803d;
 }
 
+.stm-tile.is-ig .stm-tile-icon {
+  background: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 55%, #fff7ed 100%);
+  border-color: #fbcfe8;
+  color: #db2777;
+}
+
+.stm-tile.is-ig.is-copied .stm-tile-icon {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
 .stm-tile.is-tg .stm-tile-icon {
   background-color: #f0f9ff;
   border-color: #bae6fd;
@@ -312,26 +391,26 @@
 
 @media (max-width: 420px) {
   .stm-card {
-    padding: 18px 15px 18px;
+    padding: 18px 14px 18px;
     border-radius: 20px;
   }
 
   .stm-title {
-    font-size: 1.24rem;
+    font-size: 1.22rem;
   }
 
   .stm-share-grid {
-    gap: 6px;
+    gap: 4px;
   }
 
   .stm-tile-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
   }
 
   .stm-tile-label {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
   }
 }
 

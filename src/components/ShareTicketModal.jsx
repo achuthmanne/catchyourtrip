@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import SharpArrow from './SharpArrow';
+import VerifiedSellerBadge from './VerifiedSellerBadge';
 import {
   formatTicketCount,
   getFarePerSuffix,
@@ -17,7 +18,7 @@ import {
   showsTicketCount,
 } from '../utils/pricing';
 import { isSwappableRouteMode } from '../utils/routeMatcher';
-import { buildTicketAbsoluteUrl } from '../utils/ticketSlug';
+import { buildShortTicketUrl } from '../utils/ticketSlug';
 import {
   buildEmailShareHref,
   buildFriendWhatsAppShareHref,
@@ -27,6 +28,24 @@ import {
   shareTicketListing,
 } from '../utils/whatsappLinks';
 import './ShareTicketModal.css';
+
+function InstagramGlyph() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect
+        x="3.2"
+        y="3.2"
+        width="17.6"
+        height="17.6"
+        rx="5"
+        stroke="currentColor"
+        strokeWidth="2.1"
+      />
+      <circle cx="12" cy="12" r="4.1" stroke="currentColor" strokeWidth="2.1" />
+      <circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
 
 function ShareTicketModal({ ticket, onClose }) {
   const [copiedMode, setCopiedMode] = useState('');
@@ -49,21 +68,26 @@ function ShareTicketModal({ ticket, onClose }) {
   const pricing = getTicketPricing(ticket);
   const fareSuffix = getFarePerSuffix(ticket.mode);
   const showCount = showsTicketCount(ticket.mode);
-  const absoluteUrl = buildTicketAbsoluteUrl(ticket);
-  const shortUrl = absoluteUrl.replace(/^https?:\/\//, '');
+  const shareUrl = buildShortTicketUrl(ticket);
+  const shortUrl = shareUrl.replace(/^https?:\/\//, '');
 
   const handleCopy = async (mode) => {
     const textToCopy =
-      mode === 'link' ? absoluteUrl : buildPublicShareMessage(ticket);
+      mode === 'link' ? shareUrl : buildPublicShareMessage(ticket);
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopiedMode(mode);
       setTimeout(() => {
         setCopiedMode((prev) => (prev === mode ? '' : prev));
-      }, 1800);
+      }, 2200);
     } catch {
       setCopiedMode('');
     }
+  };
+
+  const handleInstagramShare = async () => {
+    await handleCopy('ig');
+    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
   };
 
   const handleNativeShare = async () => {
@@ -88,11 +112,33 @@ function ShareTicketModal({ ticket, onClose }) {
       <div className="stm-card">
         <div className="stm-header">
           <div className="stm-head-copy">
+            <div className="stm-brand-row" aria-label="catch your ticket">
+              <span className="stm-brand-text">
+                catch{' '}
+                <span className="stm-brand-accent">
+                  your
+                  <svg
+                    className="stm-brand-arc"
+                    viewBox="0 0 120 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 10 Q58 2 118 7"
+                      stroke="#ef233c"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>{' '}
+                ticket
+              </span>
+            </div>
             <h2 id="stmModalTitle" className="stm-title">
-              share <span className="stm-accent">ticket</span>
+              share this <span className="stm-accent">listing</span>
             </h2>
             <p className="stm-subtitle">
-              send to friends, family or college groups
+              send to friends, instagram, or college groups
             </p>
           </div>
           <button
@@ -117,6 +163,9 @@ function ShareTicketModal({ ticket, onClose }) {
             {pricing.hasDiscount ? (
               <span className="stm-off-pill">{pricing.discountPercent}% off</span>
             ) : null}
+            {ticket.whatsappVerified === true ? (
+              <VerifiedSellerBadge variant="stamp" />
+            ) : null}
           </div>
 
           <div className="stm-route-row">
@@ -125,6 +174,13 @@ function ShareTicketModal({ ticket, onClose }) {
                 <span>{ticket.from}</span>
                 <SharpArrow className="stm-route-arrow" />
                 <span>{ticket.to}</span>
+              </>
+            ) : ticket.mode === 'voucher' ? (
+              <>
+                <MapPin size={14} strokeWidth={2.3} className="stm-route-arrow" />
+                <span>{ticket.from}</span>
+                <span className="stm-venue-sep">·</span>
+                <span className="stm-venue-city">{ticket.to}</span>
               </>
             ) : (
               <>
@@ -136,16 +192,19 @@ function ShareTicketModal({ ticket, onClose }) {
             )}
           </div>
 
-          <p className="stm-preview-meta">
-            {ticket.serviceName} · {formatDisplayDate(ticket.date)}
-            {showCount
-              ? ` · ${formatTicketCount(pricing.ticketCount, ticket.mode)}`
-              : ''}
-          </p>
+          <div className="stm-preview-foot">
+            <p className="stm-preview-meta">
+              {ticket.serviceName} · {formatDisplayDate(ticket.date)}
+              {showCount
+                ? ` · ${formatTicketCount(pricing.ticketCount, ticket.mode)}`
+                : ''}
+            </p>
+            <span className="stm-preview-domain">catchyourticket.in</span>
+          </div>
         </div>
 
         <div className="stm-link-bar">
-          <span className="stm-link-text" title={absoluteUrl}>
+          <span className="stm-link-text" title={shareUrl}>
             {shortUrl}
           </span>
           <button
@@ -166,6 +225,12 @@ function ShareTicketModal({ ticket, onClose }) {
           </button>
         </div>
 
+        {copiedMode === 'ig' ? (
+          <p className="stm-ig-hint" role="status">
+            Post &amp; link copied — paste directly in Instagram DM or Story link sticker!
+          </p>
+        ) : null}
+
         <div className="stm-share-grid">
           <a
             href={buildFriendWhatsAppShareHref(ticket)}
@@ -178,6 +243,23 @@ function ShareTicketModal({ ticket, onClose }) {
             </span>
             <span className="stm-tile-label">WhatsApp</span>
           </a>
+
+          <button
+            type="button"
+            className={`stm-tile is-ig ${copiedMode === 'ig' ? 'is-copied' : ''}`}
+            onClick={handleInstagramShare}
+          >
+            <span className="stm-tile-icon" aria-hidden="true">
+              {copiedMode === 'ig' ? (
+                <Check size={20} strokeWidth={2.4} />
+              ) : (
+                <InstagramGlyph />
+              )}
+            </span>
+            <span className="stm-tile-label">
+              {copiedMode === 'ig' ? 'Copied!' : 'Instagram'}
+            </span>
+          </button>
 
           <a
             href={buildTelegramShareHref(ticket)}

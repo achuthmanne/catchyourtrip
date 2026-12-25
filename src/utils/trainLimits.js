@@ -102,6 +102,111 @@ export function findDuplicateTrainListing(
   );
 }
 
+function normalizeListingField(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
+
+export function findDuplicateListing(
+  candidate,
+  existingTickets = [],
+  excludeTicketId = null,
+) {
+  if (!candidate) return null;
+
+  if (candidate.mode === 'train') {
+    return findDuplicateTrainListing(
+      candidate,
+      existingTickets,
+      excludeTicketId,
+    );
+  }
+
+  const candidateMode = normalizeListingField(candidate.mode);
+  const candidateDate = String(
+    candidate.journey_date ?? candidate.date ?? '',
+  ).trim();
+  const candidateService = normalizeListingField(
+    candidate.service_name ?? candidate.serviceName,
+  );
+  const candidateOrigin = normalizeListingField(
+    candidate.origin ?? candidate.from,
+  );
+  const candidateDestination = normalizeListingField(
+    candidate.destination ?? candidate.to,
+  );
+  const candidateClass = normalizeListingField(
+    candidate.seat_class ?? candidate.seatClass ?? 'Standard',
+  );
+  const candidateTime = normalizeListingField(
+    candidate.departure_time ?? candidate.departureTime,
+  );
+
+  if (!candidateMode || !candidateDate) return null;
+
+  return (
+    existingTickets.find((item) => {
+      if (!item || (excludeTicketId && item.id === excludeTicketId)) {
+        return false;
+      }
+      if (item.availability === 'sold' || isTicketExpired(item)) {
+        return false;
+      }
+      if (normalizeListingField(item.mode) !== candidateMode) {
+        return false;
+      }
+
+      const itemDate = String(item.journey_date ?? item.date ?? '').trim();
+      if (itemDate !== candidateDate) return false;
+
+      return (
+        normalizeListingField(item.service_name ?? item.serviceName) ===
+          candidateService &&
+        normalizeListingField(item.origin ?? item.from) === candidateOrigin &&
+        normalizeListingField(item.destination ?? item.to) ===
+          candidateDestination &&
+        normalizeListingField(item.seat_class ?? item.seatClass ?? 'Standard') ===
+          candidateClass &&
+        normalizeListingField(item.departure_time ?? item.departureTime) ===
+          candidateTime
+      );
+    }) || null
+  );
+}
+
+export function validateListingPolicy({
+  candidate,
+  existingTickets = [],
+  excludeTicketId = null,
+}) {
+  if (candidate?.mode === 'train') {
+    return validateTrainAccountPolicy({
+      candidate,
+      existingTickets,
+      excludeTicketId,
+    });
+  }
+
+  const duplicate = findDuplicateListing(
+    candidate,
+    existingTickets,
+    excludeTicketId,
+  );
+  if (duplicate) {
+    return {
+      ok: false,
+      error:
+        'duplicate listing — you already have an active listing with these exact details in My Tickets.',
+      activeCount: 0,
+      remainingSlots: 0,
+    };
+  }
+
+  return { ok: true, activeCount: 0, remainingSlots: 0 };
+}
+
 export function validateTrainAccountPolicy({
   candidate,
   existingTickets = [],

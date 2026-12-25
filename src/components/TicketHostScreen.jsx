@@ -3,11 +3,13 @@ import {
   Check,
   Copy,
   Flag,
+  Pencil,
   RefreshCw,
   ShieldCheck,
   ThumbsUp,
 } from 'lucide-react';
 import AppNavbar from './AppNavbar';
+import EditTicketModal from './EditTicketModal';
 import HostAuthModal from './HostAuthModal';
 import HostTermsModal from './HostTermsModal';
 import SharpArrow from './SharpArrow';
@@ -71,7 +73,7 @@ import {
   getActiveTrainTicketCount,
   getTodayIsoDate,
   MAX_TRAIN_TICKETS_PER_ACCOUNT,
-  validateTrainAccountPolicy,
+  validateListingPolicy,
 } from '../utils/trainLimits';
 import './TicketHostScreen.css';
 
@@ -965,6 +967,7 @@ function TicketHostScreen({
   const [termsError, setTermsError] = useState('');
   const [showVerifyHint, setShowVerifyHint] = useState(false);
   const [verifyingTicketId, setVerifyingTicketId] = useState(null);
+  const [editingTicket, setEditingTicket] = useState(null);
   const [recentlyVerifiedPhones, setRecentlyVerifiedPhones] = useState([]);
   const verifyNoticeTimersRef = useRef({});
 
@@ -1282,18 +1285,25 @@ function TicketHostScreen({
       );
       return;
     }
-    if (form.mode === 'train' && currentUser?.id) {
-      const policy = validateTrainAccountPolicy({
+    if (currentUser?.id) {
+      const previewServiceName =
+        form.serviceName.trim() ||
+        (form.mode === 'train' && form.trainNumber.trim()
+          ? `Train ${form.trainNumber.trim()}`
+          : `${form.mode.toUpperCase()} Ticket`);
+
+      const policy = validateListingPolicy({
         candidate: {
-          mode: 'train',
+          mode: form.mode,
           trainNumber: form.trainNumber.trim(),
-          serviceName: form.serviceName.trim(),
+          serviceName: previewServiceName,
           from: form.from.trim(),
           to: form.to.trim(),
           date: form.date,
+          departureTime: form.departureTime.trim(),
           seatClass: showsSeatClass(form.mode)
-          ? form.seatClass.trim() || getDefaultSeatClass(form.mode)
-          : getDefaultSeatClass(form.mode),
+            ? form.seatClass.trim() || getDefaultSeatClass(form.mode)
+            : getDefaultSeatClass(form.mode),
           ticketCount: cleanCount,
         },
         existingTickets: visibleTickets,
@@ -2575,6 +2585,17 @@ function TicketHostScreen({
                         <button
                           type="button"
                           className="bp-edit-btn"
+                          onClick={() => {
+                            setMyTicketsError('');
+                            setEditingTicket(ticket);
+                          }}
+                        >
+                          <Pencil size={13} strokeWidth={2.2} />
+                          <span>edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="bp-edit-btn"
                           onClick={() => handleCopyShare(ticket, ticket.id)}
                         >
                           {copiedId === ticket.id ? 'copied' : 'copy post'}
@@ -2630,6 +2651,23 @@ function TicketHostScreen({
         }}
         onAccept={handleAcceptTermsAndPublish}
       />
+
+      {editingTicket ? (
+        <EditTicketModal
+          key={editingTicket.id}
+          ticket={editingTicket}
+          existingTickets={visibleTickets}
+          currentUser={currentUser}
+          onClose={() => setEditingTicket(null)}
+          onSaved={(updatedTicket) => {
+            setTickets((prev) =>
+              prev.map((item) =>
+                item.id === updatedTicket.id ? updatedTicket : item,
+              ),
+            );
+          }}
+        />
+      ) : null}
     </div>
   );
 }

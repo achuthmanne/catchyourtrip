@@ -1,8 +1,9 @@
 import { supabase } from '../lib/supabaseClient';
 import { isTicketExpired } from '../utils/expiry';
 import {
+  findDuplicateListing,
   getTodayIsoDate,
-  validateTrainAccountPolicy,
+  validateListingPolicy,
 } from '../utils/trainLimits';
 
 function mapRowToTicket(row) {
@@ -119,27 +120,120 @@ export async function loadHostTickets(hostId) {
   return mapped.filter((t) => !isTicketExpired(t));
 }
 
-export async function addTicket(ticket) {
+function mapTicketMutationError(error, fallbackMessage) {
+  const errText = String(error?.message || '');
+  if (errText.includes('TRAIN_DUPLICATE_LISTING')) {
+    return {
+      ok: false,
+      error:
+        'duplicate listing — you already have an active ticket for this train, date & class in My Tickets.',
+    };
+  }
+  if (errText.includes('LISTING_DUPLICATE')) {
+    return {
+      ok: false,
+      error:
+        'duplicate listing — you already have an active listing with these exact details in My Tickets.',
+    };
+  }
+  if (errText.includes('TRAIN_LIMIT_')) {
+    return {
+      ok: false,
+      error:
+        'account limit reached — max 3 active train tickets allowed per account.',
+    };
+  }
+  if (errText.includes('mode_check')) {
+    return {
+      ok: false,
+      error:
+        'this category is not enabled in the database yet — run supabase/setup_all_modes.sql in Supabase SQL Editor.',
+    };
+  }
+  if (errText.includes('row-level security') || errText.includes('foreign key')) {
+    return {
+      ok: false,
+      error:
+        'account session needs refresh — please sign out and sign in again, then retry.',
+    };
+  }
+  return {
+    ok: false,
+    error: errText ? `${fallbackMessage}: ${errText}` : fallbackMessage,
+  };
+}
+
+async function checkListingConflicts({
+  hostId,
+  mode,
+  date,
+  phone,
+  candidate,
+  excludeTicketId = null,
+}) {
   const today = getTodayIsoDate();
 
-  if (ticket.mode === 'train' && ticket.hostId) {
+  if (hostId) {
     const { data: existingRows } = await supabase
       .from('tickets')
       .select(
-        'id, mode, train_number, service_name, origin, destination, journey_date, seat_class, ticket_count, availability',
+        'id, mode, train_number, service_name, origin, destination, journey_date, departure_time, seat_class, ticket_count, availability',
       )
-      .eq('host_id', ticket.hostId)
-      .eq('mode', 'train')
+      .eq('host_id', hostId)
+      .eq('mode', mode)
       .gte('journey_date', today);
 
-    const policy = validateTrainAccountPolicy({
-      candidate: ticket,
+    const policy = validateListingPolicy({
+      candidate,
       existingTickets: Array.isArray(existingRows) ? existingRows : [],
+      excludeTicketId,
     });
 
     if (!policy.ok) {
       return { ok: false, error: policy.error };
     }
+  }
+
+  const cleanPhone = String(phone || '').trim();
+  if (cleanPhone && date) {
+    const { data: phoneRows } = await supabase
+      .from('active_tickets')
+      .select(
+        'id, mode, train_number, service_name, origin, destination, journey_date, departure_time, seat_class, availability',
+      )
+      .eq('whatsapp_phone', cleanPhone)
+      .eq('mode', mode)
+      .eq('journey_date', date);
+
+    const phoneDuplicate = findDuplicateListing(
+      candidate,
+      Array.isArray(phoneRows) ? phoneRows : [],
+      excludeTicketId,
+    );
+
+    if (phoneDuplicate) {
+      return {
+        ok: false,
+        error:
+          'duplicate listing — an active listing with these exact details already exists for this WhatsApp number.',
+      };
+    }
+  }
+
+  return { ok: true };
+}
+
+export async function addTicket(ticket) {
+  const conflictCheck = await checkListingConflicts({
+    hostId: ticket.hostId,
+    mode: ticket.mode,
+    date: ticket.date,
+    phone: ticket.phone,
+    candidate: ticket,
+  });
+
+  if (!conflictCheck.ok) {
+    return conflictCheck;
   }
 
   const payload = {
@@ -182,76 +276,129 @@ export async function addTicket(ticket) {
 
   if (error || !data) {
     console.error('[addTicket] Supabase insert failed:', error);
-    const errText = String(error?.message || '');
-    if (errText.includes('TRAIN_DUPLICATE_LISTING')) {
-      return {
-        ok: false,
-        error:
-          'duplicate listing — you already have an active ticket for this train, date & class in My Tickets.',
-      };
+    return mapTicketMutationError(error, 'could not publish ticket');
+  }
+
+  return { ok: true, ticket: mapRowToTicket(data) };
+}
+
+export async function updateTicket(id, updates) {
+  const { data: currentRow } = await supabase
+    .from('tickets')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (!currentRow) {
+    return { ok: false, error: 'ticket not found.' };
+  }
+
+  const mode = currentRow.mode;
+  const maxCount = mode === 'train' ? 3 : 20;
+  const nextCount = Math.max(
+    1,
+    Math.min(maxCount, Number(updates.ticketCount ?? currentRow.ticket_count) || 1),
+  );
+  const nextDate = String(updates.date ?? currentRow.journey_date ?? '').trim();
+  const nextPhone = String(updates.phone ?? currentRow.whatsapp_phone ?? '').trim();
+  const phoneChanged = nextPhone !== String(currentRow.whatsapp_phone || '').trim();
+  const nextVerified = phoneChanged
+    ? Boolean(updates.whatsappVerified)
+    : Boolean(updates.whatsappVerified ?? currentRow.whatsapp_verified);
+
+  const updatePayload = {
+    service_name:
+      mode === 'train'
+        ? currentRow.service_name
+        : String(updates.serviceName ?? currentRow.service_name).trim() ||
+          currentRow.service_name,
+    journey_date: nextDate,
+    departure_time: String(
+      updates.departureTime ?? currentRow.departure_time ?? '',
+    ).trim(),
+    seat_class:
+      String(updates.seatClass ?? currentRow.seat_class ?? 'Standard').trim() ||
+      'Standard',
+    seat_preference:
+      mode === 'bus' || mode === 'cab'
+        ? updates.seatPreference || currentRow.seat_preference || 'any'
+        : currentRow.seat_preference || 'any',
+    boarding_point:
+      mode === 'bus'
+        ? String(updates.boardingPoint ?? currentRow.boarding_point ?? '').trim()
+        : currentRow.boarding_point || '',
+    dropping_point:
+      mode === 'bus'
+        ? String(updates.droppingPoint ?? currentRow.dropping_point ?? '').trim()
+        : currentRow.dropping_point || '',
+    ticket_status:
+      mode === 'train'
+        ? String(updates.status ?? currentRow.ticket_status ?? 'Confirmed').trim() ||
+          'Confirmed'
+        : currentRow.ticket_status || 'Confirmed',
+    price: updates.price ? Number(updates.price) : null,
+    original_price: updates.originalPrice ? Number(updates.originalPrice) : null,
+    ticket_count: nextCount,
+    whatsapp_phone: nextPhone,
+    whatsapp_verified: nextVerified,
+    notes: String(updates.notes ?? '').trim(),
+  };
+
+  if (currentRow.availability !== 'sold') {
+    const conflictCheck = await checkListingConflicts({
+      hostId: currentRow.host_id,
+      mode,
+      date: updatePayload.journey_date,
+      phone: updatePayload.whatsapp_phone,
+      candidate: {
+        ...currentRow,
+        ...updatePayload,
+      },
+      excludeTicketId: id,
+    });
+
+    if (!conflictCheck.ok) {
+      return conflictCheck;
     }
-    if (errText.includes('TRAIN_LIMIT_')) {
-      return {
-        ok: false,
-        error:
-          'account limit reached — max 3 active train tickets allowed per account.',
-      };
-    }
-    if (errText.includes('mode_check')) {
-      return {
-        ok: false,
-        error:
-          'this category is not enabled in the database yet — run supabase/setup_all_modes.sql in Supabase SQL Editor.',
-      };
-    }
-    if (errText.includes('row-level security') || errText.includes('foreign key')) {
-      return {
-        ok: false,
-        error:
-          'account session needs refresh — please sign out and sign in again, then publish.',
-      };
-    }
-    return {
-      ok: false,
-      error: errText
-        ? `could not publish ticket: ${errText}`
-        : 'could not publish ticket — please try again.',
-    };
+  }
+
+  const { data, error } = await supabase
+    .from('tickets')
+    .update(updatePayload)
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    console.error('[updateTicket] Supabase update failed:', error);
+    return mapTicketMutationError(error, 'could not update ticket');
   }
 
   return { ok: true, ticket: mapRowToTicket(data) };
 }
 
 export async function updateTicketAvailability(id, availability) {
-  const today = getTodayIsoDate();
-
   if (availability !== 'sold') {
     const { data: currentRow } = await supabase
       .from('tickets')
       .select(
-        'id, host_id, mode, train_number, service_name, origin, destination, journey_date, seat_class, ticket_count, availability',
+        'id, host_id, mode, train_number, service_name, origin, destination, journey_date, departure_time, seat_class, ticket_count, whatsapp_phone, availability',
       )
       .eq('id', id)
       .maybeSingle();
 
-    if (currentRow && currentRow.mode === 'train') {
-      const { data: existingRows } = await supabase
-        .from('tickets')
-        .select(
-          'id, mode, train_number, service_name, origin, destination, journey_date, seat_class, ticket_count, availability',
-        )
-        .eq('host_id', currentRow.host_id)
-        .eq('mode', 'train')
-        .gte('journey_date', today);
-
-      const policy = validateTrainAccountPolicy({
+    if (currentRow) {
+      const conflictCheck = await checkListingConflicts({
+        hostId: currentRow.host_id,
+        mode: currentRow.mode,
+        date: currentRow.journey_date,
+        phone: currentRow.whatsapp_phone,
         candidate: { ...currentRow, availability },
-        existingTickets: Array.isArray(existingRows) ? existingRows : [],
         excludeTicketId: id,
       });
 
-      if (!policy.ok) {
-        return { ok: false, error: policy.error };
+      if (!conflictCheck.ok) {
+        return conflictCheck;
       }
     }
   }
@@ -264,22 +411,7 @@ export async function updateTicketAvailability(id, availability) {
     .single();
 
   if (error || !data) {
-    const errText = String(error?.message || '');
-    if (errText.includes('TRAIN_DUPLICATE_LISTING')) {
-      return {
-        ok: false,
-        error:
-          'cannot reactivate — another active listing already exists for this train, date & class.',
-      };
-    }
-    if (errText.includes('TRAIN_LIMIT_')) {
-      return {
-        ok: false,
-        error:
-          'cannot reactivate — max 3 active train tickets allowed per account.',
-      };
-    }
-    return { ok: false, error: 'could not update ticket status.' };
+    return mapTicketMutationError(error, 'could not update ticket status');
   }
 
   return { ok: true, ticket: mapRowToTicket(data) };

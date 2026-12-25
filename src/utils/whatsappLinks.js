@@ -103,15 +103,19 @@ export function buildPublicShareMessage(ticket) {
   const fromCap = routeLabels.waFrom;
   const toCap = routeLabels.waTo;
   const shareUrl = buildShortTicketUrl(ticket);
+  const verifiedTag = ticket.whatsappVerified ? ' · Verified Seller' : '';
 
   return [
-    `Check out this *${ticket.mode} ${unitLabel}* on *catch your ticket*:`,
+    `*catch your ticket* · ${ticket.mode} ${unitLabel}${verifiedTag}`,
+    '',
     hasQty
       ? `*${ticket.serviceName}* (${formatTicketCount(pricing.ticketCount, ticket.mode)})`
       : `*${ticket.serviceName}*`,
     isSwappableRouteMode(ticket.mode)
       ? `${fromCap}: ${ticket.from} → ${toCap}: ${ticket.to}`
-      : `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`,
+      : ticket.mode === 'voucher'
+        ? `${fromCap}: ${ticket.from} · ${toCap}: ${ticket.to}`
+        : `${toCap}: ${ticket.to} · ${fromCap}: ${ticket.from}`,
     `${ticket.mode === 'voucher' ? 'Valid till' : 'Date'}: ${formatDisplayDate(ticket.date)}${
       showsTimeField(ticket.mode) && ticket.departureTime
         ? ` · ${formatDisplayTime(ticket.departureTime)}`
@@ -126,6 +130,7 @@ export function buildPublicShareMessage(ticket) {
         }`
       : null,
     '',
+    'Connect directly on WhatsApp via catchyourticket.in:',
     shareUrl,
   ]
     .filter((line) => line !== null)
@@ -138,18 +143,20 @@ export function buildFriendWhatsAppShareHref(ticket) {
 
 export function buildTelegramShareHref(ticket) {
   if (!ticket) return 'https://t.me';
-  const url = buildTicketAbsoluteUrl(ticket);
+  const url = buildShortTicketUrl(ticket);
   const pricing = getTicketPricing(ticket);
   const fareSuffix = showsTicketCount(ticket.mode)
     ? `/${getUnitLabel(ticket.mode)}`
     : '';
   const place = isSwappableRouteMode(ticket.mode)
     ? `${ticket.from} → ${ticket.to}`
-    : `${ticket.to}, ${ticket.from}`;
+    : ticket.mode === 'voucher'
+      ? `${ticket.from} · ${ticket.to}`
+      : `${ticket.to}, ${ticket.from}`;
   const countPart = showsTicketCount(ticket.mode)
     ? ` (${formatTicketCount(pricing.ticketCount, ticket.mode)})`
     : '';
-  const summary = `${ticket.serviceName}${countPart} · ${place} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}${fareSuffix}` : ''}`;
+  const summary = `${ticket.serviceName}${countPart} · ${place} · ${formatDisplayDate(ticket.date)}${pricing.sellingPrice ? ` · ₹${pricing.sellingPrice}${fareSuffix}` : ''} — via catch your ticket`;
   return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(summary)}`;
 }
 
@@ -157,26 +164,36 @@ export function buildEmailShareHref(ticket) {
   if (!ticket) return 'mailto:';
   const place = isSwappableRouteMode(ticket.mode)
     ? `${ticket.from} to ${ticket.to}`
-    : `${ticket.to}, ${ticket.from}`;
-  const subject = `${ticket.serviceName} · ${place} (${formatDisplayDate(ticket.date)})`;
+    : ticket.mode === 'voucher'
+      ? `${ticket.from} (${ticket.to})`
+      : `${ticket.to}, ${ticket.from}`;
+  const subject = `${ticket.serviceName} · ${place} (${formatDisplayDate(ticket.date)}) | catch your ticket`;
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildPublicShareMessage(ticket))}`;
 }
 
 export async function shareTicketListing(ticket) {
   if (!ticket) return { ok: false };
-  const url = buildTicketAbsoluteUrl(ticket);
+  const url = buildShortTicketUrl(ticket) || buildTicketAbsoluteUrl(ticket);
   const pricing = getTicketPricing(ticket);
   const fareSuffix = showsTicketCount(ticket.mode)
     ? `/${getUnitLabel(ticket.mode)}`
     : '';
-  const title = `${ticket.serviceName} · ${ticket.from} to ${ticket.to}`;
+  const placeTitle = isSwappableRouteMode(ticket.mode)
+    ? `${ticket.from} to ${ticket.to}`
+    : ticket.mode === 'voucher'
+      ? `${ticket.from} · ${ticket.to}`
+      : `${ticket.to}, ${ticket.from}`;
+  const title = `${ticket.serviceName} · ${placeTitle} | catch your ticket`;
   const pricePart = pricing.sellingPrice
     ? ` — ₹${pricing.sellingPrice}${fareSuffix}`
     : '';
   const lead = showsTicketCount(ticket.mode)
     ? `${formatTicketCount(pricing.ticketCount, ticket.mode)} (${ticket.mode})`
     : `${ticket.mode} ${getUnitLabel(ticket.mode)}`;
-  const text = `${lead} from ${ticket.from} to ${ticket.to} on ${formatDisplayDate(ticket.date)}${pricePart}`;
+  const placeDesc = isSwappableRouteMode(ticket.mode)
+    ? `from ${ticket.from} to ${ticket.to}`
+    : `at ${ticket.to}, ${ticket.from}`;
+  const text = `${lead} ${placeDesc} on ${formatDisplayDate(ticket.date)}${pricePart} — on catch your ticket`;
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {

@@ -78,13 +78,22 @@ function TicketDetailScreen({
       ? ` — ₹${pricing.sellingPrice}${fareSuffix ? `/${unit}` : ''}`
       : '';
 
+    const placeTitle = isSwappableRouteMode(ticket.mode)
+      ? `${ticket.from} to ${ticket.to}`
+      : ticket.mode === 'voucher'
+        ? `${ticket.from} · ${ticket.to}`
+        : `${ticket.to}, ${ticket.from}`;
+    const placeDesc = isSwappableRouteMode(ticket.mode)
+      ? `from ${ticket.from} to ${ticket.to}`
+      : `at ${ticket.to}, ${ticket.from}`;
+
     applyDocumentSeo({
-      title: `${ticket.serviceName} · ${ticket.from} to ${ticket.to} (${dateStr})${pricePart} | catch your ticket`,
+      title: `${ticket.serviceName} · ${placeTitle} (${dateStr})${pricePart} | catch your ticket`,
       description: `${
         hasQty
           ? `${formatTicketCount(pricing.ticketCount, ticket.mode)} available`
           : 'Available'
-      } (${ticket.mode}) from ${ticket.from} to ${ticket.to} on ${dateStr}. Message seller directly on WhatsApp via catch your ticket.`,
+      } (${ticket.mode}) ${placeDesc} on ${dateStr}. Message seller directly on WhatsApp via catch your ticket.`,
       canonical: buildTicketAbsoluteUrl(ticket),
       robots: 'index, follow',
     });

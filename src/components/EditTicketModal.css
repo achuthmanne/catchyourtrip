@@ -1,0 +1,280 @@
+.etm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  background: rgba(10, 10, 10, 0.48);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.etm-card {
+  width: 100%;
+  max-width: 500px;
+  margin: auto;
+  background-color: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 24px;
+  padding: 22px 22px 20px;
+  box-shadow: 0 24px 60px rgba(10, 10, 10, 0.16);
+}
+
+.etm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.etm-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.etm-title {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #0a0a0a;
+}
+
+.etm-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #ef233c;
+  padding: 0 2px;
+}
+
+.etm-route-summary {
+  margin: 0;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #52525b;
+  overflow-wrap: anywhere;
+}
+
+.etm-x-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #52525b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.etm-x-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.etm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.etm-readonly-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background-color: #fafafa;
+  border: 1px solid #e4e4e7;
+}
+
+.etm-readonly-label {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #71717a;
+  text-transform: lowercase;
+}
+
+.etm-readonly-value {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #0a0a0a;
+  text-align: right;
+}
+
+.etm-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.etm-grid.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.etm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.etm-label {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #52525b;
+}
+
+.etm-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.etm-input:focus {
+  border-color: #0a0a0a;
+}
+
+.etm-textarea {
+  height: auto;
+  min-height: 62px;
+  padding: 9px 12px;
+  resize: vertical;
+}
+
+.etm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.etm-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #fafafa;
+  color: #3f3f46;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.etm-chip.is-active {
+  border-color: #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.etm-helper {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  color: #52525b;
+  line-height: 1.35;
+}
+
+.etm-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background-color: #fef2f2;
+  border: 1px solid #fecdd3;
+  color: #ef233c;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.etm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.etm-cancel-btn,
+.etm-save-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.etm-cancel-btn {
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.etm-cancel-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+}
+
+.etm-save-btn {
+  border: 1px solid #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.etm-save-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.etm-save-btn:disabled,
+.etm-cancel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .etm-card {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+
+  .etm-grid.is-two {
+    grid-template-columns: 1fr;
+  }
+
+  .etm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+  }
+}
