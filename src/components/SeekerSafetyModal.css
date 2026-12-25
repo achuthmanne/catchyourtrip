@@ -15,6 +15,7 @@
 }
 
 .ssm-card {
+  box-sizing: border-box;
   width: 100%;
   max-width: 430px;
   margin: auto;
@@ -146,6 +147,7 @@
 }
 
 .ssm-cancel-btn {
+  box-sizing: border-box;
   height: 42px;
   padding: 0 18px;
   border-radius: 999px;
@@ -163,7 +165,9 @@
 }
 
 .ssm-wa-btn {
+  box-sizing: border-box;
   flex: 1;
+  min-width: 0;
   height: 42px;
   padding: 0 5px 0 18px;
   border-radius: 999px;
@@ -230,6 +234,12 @@
   .ssm-cancel-btn,
   .ssm-wa-btn {
     width: 100%;
+    flex: none;
+    height: 44px;
+  }
+
+  .ssm-wa-btn {
+    padding: 0 6px 0 18px;
   }
 }
 
