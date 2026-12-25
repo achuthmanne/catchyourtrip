@@ -13,6 +13,75 @@ export function TravelModeIllustration({ mode, active = false, className = '' })
   const accent = active ? '#ef233c' : '#d4d4d8';
   const stroke = '#0a0a0a';
 
+  if (mode === 'all') {
+    return (
+      <svg
+        className={className}
+        width="48"
+        height="48"
+        viewBox="0 0 48 48"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Ground shadow */}
+        <path d="M9 36.5L18.5 41.2L39.5 30.7L30 26Z" fill="#e4e4e7" />
+        {/* Back fanned card */}
+        <path
+          d="M14.5 14L31.5 5.8L37.5 8.8V16.5L20.5 24.7L14.5 21.7V14Z"
+          fill="#ffffff"
+          stroke={stroke}
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        {/* Middle stacked card */}
+        <path
+          d="M11.5 19L30.5 9.8L37.5 13.3V22.5L18.5 31.7L11.5 28.2V19Z"
+          fill="#ffffff"
+          stroke={stroke}
+          strokeWidth="1.45"
+          strokeLinejoin="round"
+        />
+        {/* Front hero isometric ticket deck card */}
+        <path
+          d="M8.5 24L31.5 12.8L39.5 16.8V28L16.5 39.2L8.5 35.2V24Z"
+          fill="#ffffff"
+          stroke={stroke}
+          strokeWidth="1.55"
+          strokeLinejoin="round"
+        />
+        {/* Hero highlight stub panel */}
+        <path
+          d="M25.2 15.9L31.5 12.8L39.5 16.8V28L32.8 31.3L25.2 27.5V15.9Z"
+          fill={accent}
+        />
+        {/* Left thickness bevel & edge stroke */}
+        <path
+          d="M8.5 24L16.5 28V39.2M16.5 28L39.5 16.8"
+          stroke={stroke}
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        {/* Perforated tear divider */}
+        <path
+          d="M25.2 23.7V34.9"
+          stroke={stroke}
+          strokeWidth="1.25"
+          strokeDasharray="1.8 1.8"
+          strokeLinecap="round"
+        />
+        {/* Crisp mini lines inside front card */}
+        <path
+          d="M11 29.3L14.4 31M11 32.1L13.5 33.4"
+          stroke={stroke}
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+        {/* Check / star dot inside accent stub */}
+        <circle cx="33.2" cy="24.6" r="1.4" fill={active ? '#ffffff' : stroke} />
+      </svg>
+    );
+  }
+
   if (mode === 'train') {
     return (
       <svg
@@ -379,39 +448,60 @@ export function TravelModeIllustration({ mode, active = false, className = '' })
     return (
       <svg
         className={className}
-        width="44"
-        height="44"
+        width="48"
+        height="48"
         viewBox="0 0 48 48"
         fill="none"
         aria-hidden="true"
       >
-        <path d="M8 34.5L18.5 39.8L41 28.5L30.5 23.2Z" fill="#e4e4e7" />
+        {/* Ground shadow */}
+        <path d="M9 36L18.5 40.8L39.5 30.3L30 25.5Z" fill="#e4e4e7" />
+        {/* 3D Isometric Gift Card / Voucher body */}
         <path
-          d="M9 21L29.5 10.75L39.5 15.75V25.5L19 35.75L9 30.75V21Z"
+          d="M10 19.5L28.5 10.25L38 15V29L19.5 38.25L10 33.5V19.5Z"
           fill="#ffffff"
           stroke={stroke}
           strokeWidth="1.55"
           strokeLinejoin="round"
         />
-        <path d="M29.5 10.75L39.5 15.75V20.5L26 27.25L20 24.25L29.5 10.75Z" fill={accent} />
+        {/* Vertical red gift ribbon wrap across top & front face */}
         <path
-          d="M9 21L19 26L39.5 15.75M19 26V35.75"
+          d="M18 15.5L22.2 13.4L31.7 18.15V32.15L27.5 34.25V20.25L18 15.5Z"
+          fill={accent}
+        />
+        {/* Horizontal red gift ribbon wrap across card front */}
+        <path
+          d="M19.5 28.2L38 18.95V22.95L19.5 32.2L10 27.45V23.45L19.5 28.2Z"
+          fill={accent}
+        />
+        {/* Card crisp fold / spine edges */}
+        <path
+          d="M10 19.5L19.5 24.25L38 15M19.5 24.25V38.25"
+          stroke={stroke}
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        {/* Ribbon outline crispness */}
+        <path
+          d="M18 15.5L27.5 20.25V34.25M22.2 13.4L31.7 18.15V32.15"
+          stroke={stroke}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        {/* Bow loops sitting on top of the ribbon */}
+        <path
+          d="M25.2 16.3C22.2 13.8 20.3 11.4 21.8 10.2C23.3 9 25.4 11.8 25.2 16.3Z"
+          fill={accent}
           stroke={stroke}
           strokeWidth="1.35"
           strokeLinejoin="round"
         />
         <path
-          d="M27.2 14.5L34.5 18.15"
-          stroke="#ffffff"
-          strokeWidth="1.3"
-          strokeDasharray="1.8 1.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M11.6 25.4L16.6 27.9M11.6 28.2L15 29.9"
+          d="M25.2 16.3C26 12.1 28.5 9.8 30 11.1C31.5 12.4 28.6 14.9 25.2 16.3Z"
+          fill={accent}
           stroke={stroke}
           strokeWidth="1.35"
-          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </svg>
     );

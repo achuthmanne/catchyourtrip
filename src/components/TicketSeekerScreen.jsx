@@ -43,9 +43,20 @@ import {
 import { buildTicketPath } from '../utils/ticketSlug';
 import './TicketSeekerScreen.css';
 
-const SEEKER_FILTER_MODES = ['train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'];
+const SEEKER_FILTER_MODES = ['all', 'train', 'bus', 'cab', 'movie', 'event', 'hotel', 'voucher'];
 
 const MODE_SEARCH_META = {
+  all: {
+    label: 'all',
+    heroLead: 'catch any',
+    heroAccent: 'available ticket',
+    heroSubtitle:
+      'browse live trains, buses, cabs, movies, events, stays & vouchers — connect directly on whatsapp.',
+    fromLabel: 'from / city / brand',
+    fromPlaceholder: 'e.g. Delhi, Hyderabad, PVR, Amazon',
+    toLabel: 'to / venue / valid where',
+    toPlaceholder: 'e.g. Mumbai, Manali, Bengaluru',
+  },
   train: {
     label: 'trains',
     heroLead: 'catch an',
@@ -160,7 +171,7 @@ function SeekerFareSummary({ ticket }) {
 
 function TicketSeekerScreen({
   currentUser,
-  activeMode = 'train',
+  activeMode = 'all',
   onModeChange,
   onOpenTicket,
   onAuthenticated,
@@ -168,7 +179,7 @@ function TicketSeekerScreen({
   onSwitchPath,
   onBackHome,
 }) {
-  const modeFilter = activeMode || 'train';
+  const modeFilter = MODE_SEARCH_META[activeMode] ? activeMode : 'all';
   const [fromQuery, setFromQuery] = useState('');
   const [toQuery, setToQuery] = useState('');
   const [dateFilter, setDateFilter] = useState('');
@@ -419,10 +430,32 @@ function TicketSeekerScreen({
     }
   };
 
+  const modeCounts = useMemo(() => {
+    const counts = { all: tickets.length };
+    for (const key of SEEKER_FILTER_MODES) {
+      if (key !== 'all') counts[key] = 0;
+    }
+    for (const ticket of tickets) {
+      const m = String(ticket?.mode || '').toLowerCase();
+      if (m && Object.prototype.hasOwnProperty.call(counts, m)) {
+        counts[m] += 1;
+      }
+    }
+    return counts;
+  }, [tickets]);
+
+  const otherAvailableModes = useMemo(
+    () =>
+      SEEKER_FILTER_MODES.filter(
+        (key) => key !== 'all' && key !== modeFilter && (modeCounts[key] || 0) > 0,
+      ),
+    [modeCounts, modeFilter],
+  );
+
   const filteredTickets = useMemo(() => {
     const matched = [];
     for (const ticket of tickets) {
-      if (ticket.mode !== modeFilter) continue;
+      if (modeFilter !== 'all' && ticket.mode !== modeFilter) continue;
       if (dateFilter && ticket.date !== dateFilter) continue;
 
       const routeEval = evaluateTicketMatch(ticket, fromQuery, toQuery);
@@ -468,7 +501,7 @@ function TicketSeekerScreen({
           </div>
 
             <div className="search-system-wrap">
-              <div className="search-mode-dock is-seven-modes">
+              <div className="search-mode-dock is-eight-modes">
                 <div
                   className="search-mode-bar"
                   role="tablist"
@@ -680,12 +713,16 @@ function TicketSeekerScreen({
                   <h2 className="seeker-empty-title">
                     {hasActiveFilters
                       ? 'no matching tickets on this route yet'
-                      : `no live ${modeMeta.label} tickets posted yet`}
+                      : modeFilter === 'all'
+                        ? 'no live tickets posted yet'
+                        : `no live ${modeMeta.label} tickets posted yet`}
                   </h2>
                   <p className="seeker-empty-text">
                     {hasActiveFilters
                       ? 'try clearing filters to check other available listings.'
-                      : 'hosts are adding new tickets & passes — check back shortly or switch category.'}
+                      : otherAvailableModes.length > 0
+                        ? 'other categories have live listings right now — tap below to view:'
+                        : 'hosts are adding new tickets & passes — check back shortly or switch category.'}
                   </p>
                   {hasActiveFilters ? (
                     <div className="seeker-empty-actions">
@@ -696,6 +733,26 @@ function TicketSeekerScreen({
                       >
                         clear filters
                       </button>
+                    </div>
+                  ) : otherAvailableModes.length > 0 ? (
+                    <div className="seeker-empty-actions">
+                      <button
+                        type="button"
+                        className="seeker-outline-btn"
+                        onClick={() => onModeChange?.('all')}
+                      >
+                        all live ({modeCounts.all})
+                      </button>
+                      {otherAvailableModes.map((otherKey) => (
+                        <button
+                          key={otherKey}
+                          type="button"
+                          className="seeker-outline-btn"
+                          onClick={() => onModeChange?.(otherKey)}
+                        >
+                          {MODE_SEARCH_META[otherKey].label} ({modeCounts[otherKey]})
+                        </button>
+                      ))}
                     </div>
                   ) : null}
                 </div>

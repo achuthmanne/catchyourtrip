@@ -18,9 +18,16 @@ export const VALID_ROUTE_MODES = [
   'voucher',
 ];
 
+export const VALID_SEEKER_MODES = ['all', ...VALID_ROUTE_MODES];
+
 export function normalizeRouteMode(rawMode) {
   const clean = String(rawMode || '').trim().toLowerCase();
   return VALID_ROUTE_MODES.includes(clean) ? clean : 'train';
+}
+
+export function normalizeSeekerMode(rawMode) {
+  const clean = String(rawMode || '').trim().toLowerCase();
+  return VALID_SEEKER_MODES.includes(clean) ? clean : 'all';
 }
 
 export function parseRoute(pathname = '/') {
@@ -56,11 +63,11 @@ export function parseRoute(pathname = '/') {
     };
   }
   if (head === 'seeker') {
-    const hasExplicitMode = VALID_ROUTE_MODES.includes(secondLower);
+    const hasExplicitMode = VALID_SEEKER_MODES.includes(secondLower);
     return {
       screen: 'seeker',
       hostTab: 'host',
-      mode: normalizeRouteMode(secondLower),
+      mode: normalizeSeekerMode(secondLower),
       hasExplicitMode,
       known: !secondLower || hasExplicitMode,
     };
@@ -92,7 +99,8 @@ export function buildRoutePath(route) {
     return slug ? `/ticket/${slug}` : '/seeker';
   }
   if (screen === 'seeker') {
-    return mode !== 'train' ? `/seeker/${mode}` : '/seeker';
+    const seekerMode = normalizeSeekerMode(route?.mode);
+    return seekerMode !== 'all' ? `/seeker/${seekerMode}` : '/seeker';
   }
   if (screen === 'host') {
     if (hostTab === 'my-tickets') return '/my-tickets';
@@ -103,16 +111,18 @@ export function buildRoutePath(route) {
 
 export function getRouteSeoMeta(route) {
   const canonicalPath =
-    route?.hasExplicitMode && (route?.screen === 'seeker' || route?.screen === 'host')
-      ? `/${route.screen}/${normalizeRouteMode(route.mode)}`
-      : buildRoutePath(route);
+    route?.hasExplicitMode && route?.screen === 'seeker'
+      ? normalizeSeekerMode(route.mode) === 'all'
+        ? '/seeker'
+        : `/seeker/${normalizeSeekerMode(route.mode)}`
+      : route?.hasExplicitMode && route?.screen === 'host'
+        ? `/host/${normalizeRouteMode(route.mode)}`
+        : buildRoutePath(route);
   const mode = normalizeRouteMode(route?.mode);
 
   if (route?.screen === 'seeker') {
-    const copy =
-      route?.hasExplicitMode || route?.mode !== 'train'
-        ? SEEKER_SEO_COPY[mode] || SEEKER_SEO_COPY.all
-        : SEEKER_SEO_COPY.all;
+    const seekerMode = normalizeSeekerMode(route?.mode);
+    const copy = SEEKER_SEO_COPY[seekerMode] || SEEKER_SEO_COPY.all;
     return { ...copy, canonical: `${SITE_ORIGIN}${canonicalPath}`, robots: 'index, follow' };
   }
   if (route?.screen === 'host') {

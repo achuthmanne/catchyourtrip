@@ -72,6 +72,9 @@ export function getDefaultSeatClass(mode) {
 }
 
 export function getScheduleLabels(mode) {
+  if (mode === 'all') {
+    return { dateLabel: 'date / valid till', timeLabel: 'time' };
+  }
   if (mode === 'movie') {
     return { dateLabel: 'show date', timeLabel: 'show time' };
   }

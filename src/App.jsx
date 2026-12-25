@@ -32,7 +32,7 @@ function resolvePendingRoute(pendingTarget) {
     return { screen: 'host', hostTab: 'host', mode: 'train', known: true };
   }
   if (pendingTarget === 'seeker') {
-    return { screen: 'seeker', hostTab: 'host', mode: 'train', known: true };
+    return { screen: 'seeker', hostTab: 'host', mode: 'all', known: true };
   }
   return null;
 }
@@ -128,7 +128,7 @@ function App() {
       return;
     }
     if (role === 'seeker') {
-      navigate({ screen: 'seeker', mode: 'train' });
+      navigate({ screen: 'seeker', mode: 'all' });
     }
   };
 
