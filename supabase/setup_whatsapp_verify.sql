@@ -63,7 +63,7 @@ begin
   end if;
 end $$;
 
--- Recreate active_tickets with security_invoker = true and whatsapp_verified column
+-- Recreate active_tickets with security_invoker = true, whatsapp_verified, and vote moderation columns
 drop view if exists public.active_tickets;
 
 create view public.active_tickets
@@ -93,12 +93,15 @@ select
   original_price_only,
   whatsapp_phone,
   whatsapp_verified,
+  likes_count,
+  dislikes_count,
   host_name,
   notes,
   availability,
   created_at
 from public.tickets
 where availability in ('available', 'on hold')
-  and journey_date >= current_date;
+  and journey_date >= current_date
+  and coalesce(is_hidden, false) = false;
 
 grant select on public.active_tickets to anon, authenticated;

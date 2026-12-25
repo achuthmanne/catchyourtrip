@@ -715,14 +715,14 @@ function TicketSeekerScreen({
                       ? 'no matching tickets on this route yet'
                       : modeFilter === 'all'
                         ? 'no live tickets posted yet'
-                        : `no live ${modeMeta.label} tickets posted yet`}
+                        : `no live ${modeMeta.label} tickets yet`}
                   </h2>
                   <p className="seeker-empty-text">
                     {hasActiveFilters
                       ? 'try clearing filters to check other available listings.'
                       : otherAvailableModes.length > 0
-                        ? 'other categories have live listings right now — tap below to view:'
-                        : 'hosts are adding new tickets & passes — check back shortly or switch category.'}
+                        ? 'listings update in real time as hosts post — explore active categories below or check back shortly.'
+                        : 'listings update in real time as hosts post — check back shortly or switch category.'}
                   </p>
                   {hasActiveFilters ? (
                     <div className="seeker-empty-actions">
@@ -741,7 +741,7 @@ function TicketSeekerScreen({
                         className="seeker-outline-btn"
                         onClick={() => onModeChange?.('all')}
                       >
-                        all live ({modeCounts.all})
+                        browse all
                       </button>
                       {otherAvailableModes.map((otherKey) => (
                         <button
@@ -750,7 +750,7 @@ function TicketSeekerScreen({
                           className="seeker-outline-btn"
                           onClick={() => onModeChange?.(otherKey)}
                         >
-                          {MODE_SEARCH_META[otherKey].label} ({modeCounts[otherKey]})
+                          {MODE_SEARCH_META[otherKey].label}
                         </button>
                       ))}
                     </div>
