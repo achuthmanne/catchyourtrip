@@ -46,6 +46,9 @@ export function parseRoute(pathname = '/') {
   if (head === 'terms') {
     return { screen: 'terms', hostTab: 'host', mode: 'train', known: true };
   }
+  if (head === 'admin') {
+    return { screen: 'admin', hostTab: 'host', mode: 'train', known: true };
+  }
   if (head === 'choose' || head === 'role') {
     return { screen: 'role', hostTab: 'host', mode: 'train', known: true };
   }
@@ -93,6 +96,7 @@ export function buildRoutePath(route) {
 
   if (screen === 'privacy') return '/privacy';
   if (screen === 'terms') return '/terms';
+  if (screen === 'admin') return '/admin';
   if (screen === 'role') return '/choose';
   if (screen === 'ticket') {
     const slug = route?.ticketSlug || route?.ticketId || '';
@@ -158,6 +162,14 @@ export function getRouteSeoMeta(route) {
       ...PAGE_SEO_COPY.terms,
       canonical: `${SITE_ORIGIN}/terms`,
       robots: 'index, follow',
+    };
+  }
+  if (route?.screen === 'admin') {
+    return {
+      title: '404: This page could not be found',
+      description: 'catch your ticket',
+      canonical: `${SITE_ORIGIN}/admin`,
+      robots: 'noindex, nofollow',
     };
   }
   if (route?.screen === 'ticket') {

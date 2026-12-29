@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import SplashScreen from './components/SplashScreen';
 import RoleSelectScreen from './components/RoleSelectScreen';
 import TicketHostScreen from './components/TicketHostScreen';
@@ -6,7 +6,12 @@ import TicketSeekerScreen from './components/TicketSeekerScreen';
 import TicketDetailScreen from './components/TicketDetailScreen';
 import PrivacyPolicyScreen from './components/PrivacyPolicyScreen';
 import TermsScreen from './components/TermsScreen';
+import NotFoundScreen from './components/NotFoundScreen';
 import HostAuthModal from './components/HostAuthModal';
+
+const AdminDashboardScreen = lazy(() =>
+  import('./components/AdminDashboardScreen'),
+);
 import FeedbackWidget from './components/FeedbackWidget';
 import { supabase } from './lib/supabaseClient';
 import {
@@ -40,6 +45,7 @@ function resolvePendingRoute(pendingTarget) {
 function App() {
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const [currentUser, setCurrentUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [passwordRecoveryOpen, setPasswordRecoveryOpen] = useState(false);
 
   const navigate = useCallback((nextRoute, { replace = false } = {}) => {
@@ -101,17 +107,21 @@ function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
       if (event === 'PASSWORD_RECOVERY') {
         setPasswordRecoveryOpen(true);
       }
       if (event === 'SIGNED_OUT') {
         setCurrentUser(null);
+        setAuthReady(true);
         return;
       }
       if (session?.user) {
-        hydrateAuthUser(session.user);
+        await hydrateAuthUser(session.user);
+      }
+      if (mounted) {
+        setAuthReady(true);
       }
     });
 
@@ -148,6 +158,24 @@ function App() {
           onBackHome={() => navigate({ screen: 'splash' })}
           onOpenPrivacy={() => navigate({ screen: 'privacy' })}
         />
+      ) : route.screen === 'admin' ? (
+        !authReady ? (
+          <div style={{ minHeight: '100vh', background: '#ffffff' }} />
+        ) : currentUser?.role !== 'admin' ? (
+          <NotFoundScreen onBackHome={() => navigate({ screen: 'splash' })} />
+        ) : (
+          <Suspense
+            fallback={
+              <div style={{ minHeight: '100vh', background: '#ffffff' }} />
+            }
+          >
+            <AdminDashboardScreen
+              currentUser={currentUser}
+              onSignOut={handleSignOut}
+              onBackHome={() => navigate({ screen: 'splash' })}
+            />
+          </Suspense>
+        )
       ) : route.screen === 'ticket' ? (
         <TicketDetailScreen
           key={route.ticketId}
@@ -214,7 +242,9 @@ function App() {
         />
       )}
 
-      {route.screen !== 'splash' && route.screen !== 'role' ? (
+      {route.screen !== 'splash' &&
+      route.screen !== 'role' &&
+      route.screen !== 'admin' ? (
         <FeedbackWidget currentUser={currentUser} route={route} />
       ) : null}
 

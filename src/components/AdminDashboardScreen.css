@@ -1,0 +1,624 @@
+.adm-screen {
+  min-height: 100vh;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.adm-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.adm-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-brand-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.adm-brand-text {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #0a0a0a;
+}
+
+.adm-brand-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.18em;
+  color: #ef233c;
+  padding: 0 2px;
+}
+
+.adm-rbac-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.adm-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-user-email {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #52525b;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.adm-btn:hover:not(:disabled) {
+  border-color: #0a0a0a;
+  background-color: #fafafa;
+}
+
+.adm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.adm-back-arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.adm-primary-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.adm-primary-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.adm-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.adm-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* Auth / RBAC Gate Cards */
+.adm-gate-card {
+  max-width: 440px;
+  margin: 48px auto;
+  padding: 32px 26px 28px;
+  border-radius: 24px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  box-shadow: 0 16px 42px rgba(10, 10, 10, 0.06);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-gate-card.is-denied {
+  border-color: #fecdd3;
+}
+
+.adm-gate-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background-color: #fafafa;
+  border: 1px solid #e4e4e7;
+  color: #0a0a0a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-gate-icon.is-denied {
+  background-color: #fef2f2;
+  border-color: #fecdd3;
+  color: #ef233c;
+}
+
+.adm-gate-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #0a0a0a;
+}
+
+.adm-accent {
+  font-family: 'Satisfy', cursive;
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #ef233c;
+  padding: 0 2px;
+}
+
+.adm-gate-copy {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #52525b;
+}
+
+.adm-gate-copy code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background-color: #f4f4f5;
+  font-size: 0.82rem;
+  color: #0a0a0a;
+}
+
+.adm-gate-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.adm-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #fef2f2;
+  border: 1px solid #fecdd3;
+  color: #ef233c;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* Dashboard */
+.adm-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.adm-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-hero-title {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.adm-hero-sub {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: #71717a;
+}
+
+.adm-verified-admin-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-kpi-card {
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-kpi-card.is-primary {
+  background-color: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.adm-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adm-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #71717a;
+}
+
+.adm-kpi-card.is-primary .adm-kpi-label {
+  color: #d4d4d8;
+}
+
+.adm-kpi-icon {
+  color: #71717a;
+}
+
+.adm-kpi-card.is-primary .adm-kpi-icon {
+  color: #ef233c;
+}
+
+.adm-kpi-value {
+  margin: 4px 0 0;
+  font-size: 2.05rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.adm-kpi-meta {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #71717a;
+}
+
+.adm-kpi-card.is-primary .adm-kpi-meta {
+  color: #a1a1aa;
+}
+
+/* Modes breakdown strip */
+.adm-modes-bar {
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid #e4e4e7;
+  background-color: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-modes-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #52525b;
+}
+
+.adm-modes-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-mode-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.adm-mode-name {
+  color: #52525b;
+  font-weight: 500;
+}
+
+/* Users Section */
+.adm-users-section {
+  border: 1.5px solid #e4e4e7;
+  border-radius: 20px;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.adm-users-toolbar {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.adm-section-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.adm-section-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: #71717a;
+}
+
+.adm-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.adm-filter-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #3f3f46;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-filter-btn.is-active {
+  border-color: #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.adm-search-box {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid #e4e4e7;
+  background-color: #fafafa;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #71717a;
+}
+
+.adm-search-box input {
+  border: none;
+  background: transparent;
+  outline: none;
+  min-width: 190px;
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8rem;
+  color: #0a0a0a;
+}
+
+.adm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.84rem;
+}
+
+.adm-table th {
+  padding: 11px 16px;
+  background-color: #fafafa;
+  border-bottom: 1px solid #e4e4e7;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: #71717a;
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f4f4f5;
+  vertical-align: middle;
+}
+
+.adm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.adm-user-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-user-cell strong {
+  font-size: 0.86rem;
+  color: #0a0a0a;
+}
+
+.adm-user-cell span {
+  font-size: 0.76rem;
+  color: #71717a;
+}
+
+.adm-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adm-role-chip.is-admin {
+  background-color: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid #0a0a0a;
+}
+
+.adm-role-chip.is-user {
+  background-color: #f4f4f5;
+  color: #52525b;
+  border: 1px solid #e4e4e7;
+}
+
+.adm-wa-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.adm-phone-sub {
+  font-size: 0.74rem;
+  color: #52525b;
+  white-space: nowrap;
+}
+
+.adm-muted-tag {
+  font-size: 0.74rem;
+  color: #a1a1aa;
+}
+
+.adm-provider-pill {
+  display: inline-flex;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #3f3f46;
+}
+
+.adm-date-cell {
+  font-size: 0.77rem;
+  color: #52525b;
+  white-space: nowrap;
+}
+
+.adm-empty-row {
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #71717a;
+}
+
+.adm-spin {
+  animation: admSpin 0.9s linear infinite;
+}
+
+@keyframes admSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .adm-main {
+    padding: 20px 14px 48px;
+  }
+
+  .adm-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-search-box,
+  .adm-search-box input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .adm-user-email {
+    display: none;
+  }
+}

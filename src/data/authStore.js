@@ -101,6 +101,7 @@ function mapHostRowToUser(row, authUser = null) {
         : [],
     termsAcceptedAt: acceptedAt,
     termsVersion: row?.terms_version || meta.terms_version || '',
+    role: row?.role === 'admin' ? 'admin' : 'user',
     createdAt: row?.created_at || authUser?.created_at || '',
   };
 }
@@ -163,7 +164,7 @@ async function syncHostFromAuthUserInternal(authUser, fallbackName = '') {
   const avatarUrl = meta.avatar_url || meta.picture || '';
 
   const selectCols =
-    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, verified_phones, welcome_email_sent, terms_accepted_at, terms_version, created_at';
+    'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, verified_phones, welcome_email_sent, terms_accepted_at, terms_version, role, created_at';
   const legacySelectCols =
     'id, auth_user_id, name, email, avatar_url, phone, whatsapp_verified, welcome_email_sent, created_at';
 
