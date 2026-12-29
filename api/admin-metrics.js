@@ -134,7 +134,7 @@ export default async function handler(req, res) {
       'hosts?select=id,auth_user_id,name,email,phone,role,whatsapp_verified,terms_accepted_at,created_at&order=created_at.desc&limit=1000',
     ),
     supabaseAdminFetch(
-      'tickets?select=id,mode,availability,journey_date,is_hidden,created_at&limit=2000',
+      'tickets?select=id,host_id,mode,service_name,origin,destination,price,availability,journey_date,whatsapp_verified,host_name,is_hidden,created_at&order=created_at.desc&limit=2000',
     ),
     supabaseAdminFetch(
       'urgent_requests?select=id,mode,journey_date,created_at&limit=1000',
@@ -147,6 +147,16 @@ export default async function handler(req, res) {
 
   const todayIst = toIstDateString(new Date());
   const sevenDaysAgoMs = Date.now() - SEVEN_DAYS_MS;
+
+  const ticketCountByHostId = new Map();
+  for (const t of tickets) {
+    if (t.host_id) {
+      ticketCountByHostId.set(
+        t.host_id,
+        (ticketCountByHostId.get(t.host_id) || 0) + 1,
+      );
+    }
+  }
 
   const hostsByAuthId = new Map();
   const hostsByEmail = new Map();
@@ -181,6 +191,9 @@ export default async function handler(req, res) {
       whatsappVerified: Boolean(matchedHost?.whatsapp_verified),
       phone: matchedHost?.phone || '',
       termsAccepted: Boolean(matchedHost?.terms_accepted_at),
+      ticketsCount: matchedHost?.id
+        ? ticketCountByHostId.get(matchedHost.id) || 0
+        : 0,
       createdAt: u.created_at || matchedHost?.created_at || '',
       lastSignInAt: u.last_sign_in_at || '',
     });
@@ -197,6 +210,7 @@ export default async function handler(req, res) {
       whatsappVerified: Boolean(h.whatsapp_verified),
       phone: h.phone || '',
       termsAccepted: Boolean(h.terms_accepted_at),
+      ticketsCount: ticketCountByHostId.get(h.id) || 0,
       createdAt: h.created_at || '',
       lastSignInAt: '',
     });
@@ -240,6 +254,51 @@ export default async function handler(req, res) {
     (r) => !r.journey_date || r.journey_date >= todayIst,
   ).length;
 
+  // Build 14-day IST growth series (users signed up + tickets posted per day)
+  const dailyMap = new Map();
+  const nowIstBase = Date.parse(`${todayIst}T00:00:00Z`);
+  for (let offset = 13; offset >= 0; offset -= 1) {
+    const dayDate = new Date(nowIstBase - offset * 24 * 60 * 60 * 1000);
+    const iso = dayDate.toISOString().slice(0, 10);
+    const label = dayDate.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+    dailyMap.set(iso, { date: iso, label, users: 0, tickets: 0 });
+  }
+  for (const u of combinedUsers) {
+    const day = u.createdAt ? toIstDateString(u.createdAt) : '';
+    if (dailyMap.has(day)) {
+      dailyMap.get(day).users += 1;
+    }
+  }
+  for (const t of tickets) {
+    const day = t.created_at ? toIstDateString(t.created_at) : '';
+    if (dailyMap.has(day)) {
+      dailyMap.get(day).tickets += 1;
+    }
+  }
+
+  const activeSellersCount = combinedUsers.filter(
+    (u) => u.ticketsCount > 0,
+  ).length;
+
+  const recentListings = tickets.slice(0, 40).map((t) => ({
+    id: t.id,
+    mode: t.mode,
+    serviceName: t.service_name,
+    from: t.origin,
+    to: t.destination,
+    price: t.price,
+    date: t.journey_date,
+    availability: t.availability,
+    whatsappVerified: Boolean(t.whatsapp_verified),
+    hostName: t.host_name || 'Seller',
+    isHidden: Boolean(t.is_hidden),
+    createdAt: t.created_at,
+  }));
+
   return res.status(200).json({
     ok: true,
     generatedAt: new Date().toISOString(),
@@ -254,6 +313,7 @@ export default async function handler(req, res) {
       hostsCount: hosts.length,
       adminsCount: hosts.filter((h) => h.role === 'admin').length,
       verifiedSellersCount: hosts.filter((h) => h.whatsapp_verified).length,
+      activeSellersCount,
       termsAcceptedCount: hosts.filter((h) => Boolean(h.terms_accepted_at)).length,
       newUsersToday,
       newUsersLast7Days,
@@ -265,6 +325,8 @@ export default async function handler(req, res) {
       urgentRequestsActive,
       byMode,
     },
+    dailyActivity: Array.from(dailyMap.values()),
+    recentListings,
     users: combinedUsers,
   });
 }
