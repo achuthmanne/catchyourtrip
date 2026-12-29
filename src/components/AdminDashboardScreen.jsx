@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CheckCircle2,
-  ExternalLink,
-  LayoutDashboard,
   LogOut,
   RefreshCw,
   Search,
@@ -17,16 +14,18 @@ import { isSwappableRouteMode } from '../utils/routeMatcher';
 import { buildShortTicketUrl } from '../utils/ticketSlug';
 import NotFoundScreen from './NotFoundScreen';
 import SharpArrow from './SharpArrow';
+import { TravelModeIllustration } from './TravelModeIcon';
+import VerifiedSellerBadge from './VerifiedSellerBadge';
 import './AdminDashboardScreen.css';
 
 const MODE_LABELS = [
-  { key: 'train', label: 'Trains' },
-  { key: 'bus', label: 'Buses' },
-  { key: 'cab', label: 'Cabs' },
-  { key: 'movie', label: 'Movies' },
-  { key: 'event', label: 'Events' },
-  { key: 'hotel', label: 'Hotels' },
-  { key: 'voucher', label: 'Vouchers' },
+  { key: 'train', label: 'trains' },
+  { key: 'bus', label: 'buses' },
+  { key: 'cab', label: 'cabs' },
+  { key: 'movie', label: 'movies' },
+  { key: 'event', label: 'events' },
+  { key: 'hotel', label: 'hotels' },
+  { key: 'voucher', label: 'vouchers' },
 ];
 
 function formatDateTimeIst(isoStr) {
@@ -55,8 +54,8 @@ function formatDateShortIst(isoStr) {
 }
 
 function getInitial(name, email) {
-  const src = String(name || email || 'A').trim();
-  return src ? src.charAt(0).toUpperCase() : 'A';
+  const src = String(name || email || 'U').trim();
+  return src ? src.charAt(0).toUpperCase() : 'U';
 }
 
 function GrowthChart({ dailyActivity = [] }) {
@@ -77,21 +76,21 @@ function GrowthChart({ dailyActivity = [] }) {
       : dailyActivity[dailyActivity.length - 1] || null;
 
   return (
-    <div className="adm-chart-card">
+    <div className="adm-card">
       <div className="adm-card-head">
         <div>
-          <h2 className="adm-card-title">14-Day Growth</h2>
+          <h2 className="adm-card-title">14-day growth</h2>
           <p className="adm-card-sub">
-            Daily signups &amp; listings created (IST)
+            daily signups &amp; listings created (IST)
           </p>
         </div>
 
         <div className="adm-chart-legend">
           <span className="adm-legend-item">
-            <span className="adm-dot is-users" /> Users
+            <span className="adm-dot is-users" /> users
           </span>
           <span className="adm-legend-item">
-            <span className="adm-dot is-tickets" /> Listings
+            <span className="adm-dot is-tickets" /> listings
           </span>
         </div>
       </div>
@@ -114,9 +113,10 @@ function GrowthChart({ dailyActivity = [] }) {
 
       <div className="adm-bars-grid" role="img" aria-label="14 day activity chart">
         {dailyActivity.map((day, idx) => {
-          const userHeight = day.users > 0 ? Math.max(8, (day.users / maxBar) * 100) : 3;
+          const userHeight =
+            day.users > 0 ? Math.max(10, (day.users / maxBar) * 100) : 4;
           const ticketHeight =
-            day.tickets > 0 ? Math.max(8, (day.tickets / maxBar) * 100) : 3;
+            day.tickets > 0 ? Math.max(10, (day.tickets / maxBar) * 100) : 4;
           const isSelected = hoveredIdx === idx;
           return (
             <button
@@ -206,7 +206,7 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
 
   useEffect(() => {
     if (metrics?.ok) {
-      document.title = 'Founder Console · catch your ticket';
+      document.title = 'overview · catch your ticket';
     }
   }, [metrics]);
 
@@ -258,7 +258,7 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
 
   const counts = metrics?.counts || null;
   if (!counts) {
-    return <div style={{ minHeight: '100vh', background: '#f8fafc' }} />;
+    return <div style={{ minHeight: '100vh', background: '#ffffff' }} />;
   }
 
   const totalBase = Math.max(1, counts.totalUsers);
@@ -271,636 +271,620 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
   const termsPct = Math.round((counts.termsAcceptedCount / totalBase) * 100);
 
   const funnelSteps = [
-    { label: 'Signed up', count: counts.totalUsers, pct: 100 },
-    { label: 'Accepted Terms', count: counts.termsAcceptedCount, pct: termsPct },
+    { label: 'signed up', count: counts.totalUsers, pct: 100 },
+    { label: 'accepted terms', count: counts.termsAcceptedCount, pct: termsPct },
     {
-      label: 'Verified WhatsApp',
+      label: 'verified whatsapp',
       count: counts.verifiedSellersCount,
       pct: verifiedPct,
     },
     {
-      label: 'Posted a Listing',
+      label: 'posted a listing',
       count: counts.activeSellersCount || 0,
       pct: sellersPct,
     },
   ];
 
+  const navTabs = [
+    { id: 'overview', label: 'overview' },
+    { id: 'users', label: 'users', count: counts.totalUsers },
+    { id: 'listings', label: 'listings', count: counts.ticketsActive },
+  ];
+
   return (
-    <div className="adm-shell">
-      <aside className="adm-sidebar">
-        <div className="adm-side-top">
-          <button
-            type="button"
-            className="adm-side-brand"
-            onClick={onBackHome}
-          >
-            <span className="adm-wordmark">
-              catch <span className="adm-wordmark-red">your</span> ticket
-            </span>
-          </button>
-          <span className="adm-env-pill">
-            <span className="adm-live-dot" />
-            <span>Production Console</span>
-          </span>
-        </div>
-
-        <nav className="adm-side-nav" aria-label="Dashboard sections">
-          <button
-            type="button"
-            className={`adm-nav-item ${
-              activeTab === 'overview' ? 'is-active' : ''
-            }`}
-            onClick={() => setActiveTab('overview')}
-          >
-            <LayoutDashboard size={17} strokeWidth={2} />
-            <span>Overview</span>
-          </button>
-
-          <button
-            type="button"
-            className={`adm-nav-item ${activeTab === 'users' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('users')}
-          >
-            <Users size={17} strokeWidth={2} />
-            <span>Users</span>
-            <span className="adm-nav-badge">{counts.totalUsers}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`adm-nav-item ${
-              activeTab === 'listings' ? 'is-active' : ''
-            }`}
-            onClick={() => setActiveTab('listings')}
-          >
-            <Ticket size={17} strokeWidth={2} />
-            <span>Listings</span>
-            <span className="adm-nav-badge">{counts.ticketsActive}</span>
-          </button>
-        </nav>
-
-        <div className="adm-side-footer">
-          <div className="adm-owner-card">
-            <span className="adm-owner-avatar">
-              {getInitial(metrics.admin?.name, metrics.admin?.email)}
-            </span>
-            <div className="adm-owner-meta">
-              <strong>{metrics.admin?.name || 'Owner'}</strong>
-              <span>{metrics.admin?.email}</span>
-            </div>
-          </div>
-
-          <div className="adm-side-links">
+    <div className="adm-screen">
+      <header className="adm-navbar">
+        <div className="adm-navbar-inner">
+          <div className="adm-nav-left">
             <button
               type="button"
-              className="adm-side-link"
+              className="adm-brand-btn"
               onClick={onBackHome}
+              aria-label="Back to splash screen"
             >
-              <SharpArrow direction="left" className="adm-arrow-sm" />
-              <span>Public site</span>
-            </button>
-            <button
-              type="button"
-              className="adm-side-link is-danger"
-              onClick={async () => {
-                await onSignOut?.();
-                onBackHome?.();
-              }}
-            >
-              <LogOut size={14} strokeWidth={2} />
-              <span>Sign out</span>
+              <span className="adm-brand-text">
+                catch{' '}
+                <span className="adm-brand-accent">
+                  your
+                  <svg
+                    className="adm-brand-arc"
+                    viewBox="0 0 120 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 10 Q58 2 118 7"
+                      stroke="#ef233c"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>{' '}
+                ticket
+              </span>
             </button>
           </div>
-        </div>
-      </aside>
 
-      <div className="adm-workspace">
-        <header className="adm-mobile-top">
-          <div className="adm-mobile-bar">
-            <span className="adm-wordmark">
-              catch <span className="adm-wordmark-red">your</span> ticket
-            </span>
-            <div className="adm-mobile-actions">
-              <button
-                type="button"
-                className="adm-icon-btn"
-                onClick={loadDashboard}
-                disabled={loading}
-                aria-label="Refresh metrics"
-              >
-                <RefreshCw
-                  size={15}
-                  className={loading ? 'adm-spin' : ''}
-                />
-              </button>
-              <button
-                type="button"
-                className="adm-pill-btn"
-                onClick={onBackHome}
-              >
-                Site
-              </button>
+          <nav className="adm-nav-center" aria-label="Console navigation">
+            <div className="adm-tabs-pill" role="tablist">
+              {navTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  className={`adm-nav-tab ${
+                    activeTab === tab.id ? 'is-active' : ''
+                  }`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {typeof tab.count === 'number' ? (
+                    <span className="adm-nav-count">{tab.count}</span>
+                  ) : null}
+                </button>
+              ))}
             </div>
-          </div>
+          </nav>
 
-          <div className="adm-mobile-tabs">
+          <div className="adm-nav-right">
             <button
               type="button"
-              className={`adm-m-tab ${
-                activeTab === 'overview' ? 'is-active' : ''
-              }`}
-              onClick={() => setActiveTab('overview')}
-            >
-              Overview
-            </button>
-            <button
-              type="button"
-              className={`adm-m-tab ${activeTab === 'users' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('users')}
-            >
-              Users ({counts.totalUsers})
-            </button>
-            <button
-              type="button"
-              className={`adm-m-tab ${
-                activeTab === 'listings' ? 'is-active' : ''
-              }`}
-              onClick={() => setActiveTab('listings')}
-            >
-              Listings ({counts.ticketsActive})
-            </button>
-          </div>
-        </header>
-
-        <main className="adm-content">
-          <div className="adm-page-head">
-            <div>
-              <h1 className="adm-page-title">
-                {activeTab === 'overview'
-                  ? 'Executive Overview'
-                  : activeTab === 'users'
-                    ? 'Users Directory'
-                    : 'Listings Inventory'}
-              </h1>
-              <p className="adm-page-sub">
-                catchyourticket.in · synced {formatDateTimeIst(metrics.generatedAt)}{' '}
-                IST
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="adm-refresh-btn"
+              className="adm-ghost-btn"
               onClick={loadDashboard}
               disabled={loading}
+              aria-label="Refresh dashboard data"
             >
               <RefreshCw
                 size={14}
                 strokeWidth={2.2}
                 className={loading ? 'adm-spin' : ''}
               />
-              <span>{loading ? 'Syncing...' : 'Refresh data'}</span>
+              <span>{loading ? 'syncing' : 'refresh'}</span>
+            </button>
+
+            <div className="adm-owner-pill" title={metrics.admin?.email}>
+              <span className="adm-owner-avatar" aria-hidden="true">
+                {getInitial(metrics.admin?.name, metrics.admin?.email)}
+              </span>
+              <span className="adm-owner-name">
+                {metrics.admin?.name || 'Owner'}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="adm-ghost-btn"
+              onClick={onBackHome}
+            >
+              public site
+            </button>
+
+            <button
+              type="button"
+              className="adm-ghost-btn is-signout"
+              onClick={async () => {
+                await onSignOut?.();
+                onBackHome?.();
+              }}
+              aria-label="Sign out"
+            >
+              <LogOut size={14} strokeWidth={2.1} />
             </button>
           </div>
+        </div>
+      </header>
 
-          {activeTab === 'overview' ? (
-            <>
-              <section className="adm-kpi-row" aria-label="Key Metrics">
-                <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Total Users</span>
-                    <span className="adm-kpi-icon-box">
-                      <Users size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">{counts.totalUsers}</strong>
-                    {counts.newUsersLast7Days > 0 ? (
-                      <span className="adm-delta is-positive">
-                        +{counts.newUsersLast7Days} · 7d
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="adm-kpi-foot">
-                    {counts.newUsersToday} joined today ·{' '}
-                    {counts.authUsersCount} auth accounts
-                  </p>
-                </article>
+      <main className="adm-main">
+        <div className="adm-hero">
+          <div className="adm-hero-copy">
+            <div className="adm-hero-eyebrow">
+              <span className="adm-live-dot" aria-hidden="true" />
+              <span>live · catchyourticket.in · updated {formatDateTimeIst(metrics.generatedAt)}</span>
+            </div>
+            <h1 className="adm-hero-title">
+              {activeTab === 'overview' ? (
+                <>
+                  platform <span className="adm-hero-accent">overview</span>
+                </>
+              ) : activeTab === 'users' ? (
+                <>
+                  registered <span className="adm-hero-accent">users</span>
+                </>
+              ) : (
+                <>
+                  live <span className="adm-hero-accent">listings</span>
+                </>
+              )}
+            </h1>
+          </div>
 
-                <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Verified Sellers</span>
-                    <span className="adm-kpi-icon-box is-green">
-                      <ShieldCheck size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">
-                      {counts.verifiedSellersCount}
-                    </strong>
-                    <span className="adm-delta">{verifiedPct}% rate</span>
-                  </div>
-                  <p className="adm-kpi-foot">
-                    WhatsApp confirmed out of {counts.totalUsers} users
-                  </p>
-                </article>
+          <div className="adm-hero-pills">
+            <span className="adm-status-chip">
+              <ShieldCheck size={14} strokeWidth={2.2} />
+              <span>owner verified</span>
+            </span>
+          </div>
+        </div>
 
-                <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Active Sellers</span>
-                    <span className="adm-kpi-icon-box">
-                      <TrendingUp size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">
-                      {counts.activeSellersCount || 0}
-                    </strong>
-                    <span className="adm-delta">{sellersPct}% hosted</span>
-                  </div>
-                  <p className="adm-kpi-foot">
-                    Users who posted at least 1 listing
-                  </p>
-                </article>
-
-                <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Live Listings</span>
-                    <span className="adm-kpi-icon-box is-red">
-                      <Zap size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">
-                      {counts.ticketsActive}
-                    </strong>
-                    <span className="adm-delta">
-                      {counts.ticketsSold} sold
-                    </span>
-                  </div>
-                  <p className="adm-kpi-foot">
-                    {counts.urgentRequestsActive} active urgent requests
-                  </p>
-                </article>
-              </section>
-
-              <section className="adm-analytics-split">
-                <GrowthChart dailyActivity={metrics.dailyActivity || []} />
-
-                <div className="adm-funnel-card">
-                  <div className="adm-card-head">
-                    <div>
-                      <h2 className="adm-card-title">User Funnel</h2>
-                      <p className="adm-card-sub">
-                        Activation from signup to listing
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="adm-funnel-list">
-                    {funnelSteps.map((step) => (
-                      <div key={step.label} className="adm-funnel-item">
-                        <div className="adm-funnel-labels">
-                          <span>{step.label}</span>
-                          <strong>
-                            {step.count}{' '}
-                            <span className="adm-pct">({step.pct}%)</span>
-                          </strong>
-                        </div>
-                        <div className="adm-track">
-                          <div
-                            className="adm-fill"
-                            style={{ width: `${Math.min(100, step.pct)}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="adm-cat-mini">
-                    <span className="adm-cat-mini-title">
-                      Active by category
-                    </span>
-                    <div className="adm-cat-chips">
-                      {MODE_LABELS.map(({ key, label }) => {
-                        const n = counts.byMode?.[key] ?? 0;
-                        return (
-                          <span
-                            key={key}
-                            className={`adm-cat-chip ${n > 0 ? 'has-val' : ''}`}
-                          >
-                            {label} <strong>{n}</strong>
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
+        {activeTab === 'overview' ? (
+          <div className="adm-stack">
+            <section className="adm-kpi-grid" aria-label="Key Metrics">
+              <article className="adm-kpi-card is-primary">
+                <div className="adm-kpi-head">
+                  <span className="adm-kpi-label">total users</span>
+                  <span className="adm-kpi-icon is-crimson">
+                    <Users size={16} strokeWidth={2.1} />
+                  </span>
                 </div>
-              </section>
+                <div className="adm-kpi-num-row">
+                  <strong className="adm-kpi-num">{counts.totalUsers}</strong>
+                  {counts.newUsersLast7Days > 0 ? (
+                    <span className="adm-delta is-green">
+                      +{counts.newUsersLast7Days} · 7d
+                    </span>
+                  ) : null}
+                </div>
+                <p className="adm-kpi-meta">
+                  {counts.newUsersToday} joined today · {counts.authUsersCount}{' '}
+                  auth accounts
+                </p>
+              </article>
 
-              <section className="adm-surface-card">
-                <div className="adm-surface-head">
+              <article className="adm-kpi-card">
+                <div className="adm-kpi-head">
+                  <span className="adm-kpi-label">verified sellers</span>
+                  <span className="adm-kpi-icon is-green">
+                    <ShieldCheck size={16} strokeWidth={2.1} />
+                  </span>
+                </div>
+                <div className="adm-kpi-num-row">
+                  <strong className="adm-kpi-num">
+                    {counts.verifiedSellersCount}
+                  </strong>
+                  <span className="adm-delta">{verifiedPct}% rate</span>
+                </div>
+                <p className="adm-kpi-meta">
+                  whatsapp verified out of {counts.totalUsers} users
+                </p>
+              </article>
+
+              <article className="adm-kpi-card">
+                <div className="adm-kpi-head">
+                  <span className="adm-kpi-label">active sellers</span>
+                  <span className="adm-kpi-icon">
+                    <TrendingUp size={16} strokeWidth={2.1} />
+                  </span>
+                </div>
+                <div className="adm-kpi-num-row">
+                  <strong className="adm-kpi-num">
+                    {counts.activeSellersCount || 0}
+                  </strong>
+                  <span className="adm-delta">{sellersPct}% hosted</span>
+                </div>
+                <p className="adm-kpi-meta">
+                  users who posted at least 1 listing
+                </p>
+              </article>
+
+              <article className="adm-kpi-card">
+                <div className="adm-kpi-head">
+                  <span className="adm-kpi-label">live listings</span>
+                  <span className="adm-kpi-icon is-crimson">
+                    <Zap size={16} strokeWidth={2.1} />
+                  </span>
+                </div>
+                <div className="adm-kpi-num-row">
+                  <strong className="adm-kpi-num">
+                    {counts.ticketsActive}
+                  </strong>
+                  <span className="adm-delta">{counts.ticketsSold} sold</span>
+                </div>
+                <p className="adm-kpi-meta">
+                  {counts.urgentRequestsActive} active urgent requests
+                </p>
+              </article>
+            </section>
+
+            <section className="adm-analytics-split">
+              <GrowthChart dailyActivity={metrics.dailyActivity || []} />
+
+              <div className="adm-card">
+                <div className="adm-card-head">
                   <div>
-                    <h2 className="adm-card-title">Latest Signups</h2>
+                    <h2 className="adm-card-title">user funnel</h2>
                     <p className="adm-card-sub">
-                      Most recent users who joined catch your ticket
+                      conversion from signup to active seller
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="adm-text-btn"
-                    onClick={() => setActiveTab('users')}
-                  >
-                    <span>View all {allUsers.length} users</span>
-                    <SharpArrow className="adm-arrow-sm" />
-                  </button>
                 </div>
 
-                <div className="adm-table-scroll">
-                  <table className="adm-table">
-                    <thead>
-                      <tr>
-                        <th>User</th>
-                        <th>WhatsApp</th>
-                        <th>Listings</th>
-                        <th>Joined</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {allUsers.slice(0, 6).map((user) => (
-                        <tr key={user.id}>
-                          <td>
-                            <div className="adm-u-cell">
-                              <span className="adm-u-avatar">
-                                {getInitial(user.name, user.email)}
-                              </span>
-                              <div className="adm-u-text">
-                                <strong>
-                                  {user.name}
-                                  {user.role === 'admin' ? (
-                                    <span className="adm-role-tag">owner</span>
-                                  ) : null}
-                                </strong>
-                                <span>{user.email}</span>
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            {user.whatsappVerified ? (
-                              <span className="adm-status-pill is-verified">
-                                <CheckCircle2 size={12} strokeWidth={2.3} />
-                                <span>
-                                  {user.phone ? `+91 ${user.phone}` : 'Verified'}
-                                </span>
-                              </span>
-                            ) : user.phone ? (
-                              <span className="adm-muted-val">
-                                +91 {user.phone}
-                              </span>
-                            ) : (
-                              <span className="adm-muted-val">Not linked</span>
-                            )}
-                          </td>
-                          <td>
-                            <span className="adm-count-val">
-                              {user.ticketsCount || 0}
-                            </span>
-                          </td>
-                          <td className="adm-date-td">
-                            {formatDateShortIst(user.createdAt)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            </>
-          ) : activeTab === 'users' ? (
-            <section className="adm-surface-card">
-              <div className="adm-surface-head is-toolbar">
-                <div className="adm-filter-group">
-                  {[
-                    { id: 'all', label: `All (${allUsers.length})` },
-                    {
-                      id: 'verified',
-                      label: `Verified (${counts.verifiedSellersCount})`,
-                    },
-                    {
-                      id: 'sellers',
-                      label: `Sellers (${counts.activeSellersCount || 0})`,
-                    },
-                    {
-                      id: 'admins',
-                      label: `Owner (${counts.adminsCount})`,
-                    },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      className={`adm-seg-btn ${
-                        userFilter === tab.id ? 'is-active' : ''
-                      }`}
-                      onClick={() => setUserFilter(tab.id)}
-                    >
-                      {tab.label}
-                    </button>
+                <div className="adm-funnel-list">
+                  {funnelSteps.map((step, i) => (
+                    <div key={step.label} className="adm-funnel-item">
+                      <div className="adm-funnel-labels">
+                        <span>{step.label}</span>
+                        <strong>
+                          {step.count}{' '}
+                          <span className="adm-pct">({step.pct}%)</span>
+                        </strong>
+                      </div>
+                      <div className="adm-track">
+                        <div
+                          className={`adm-fill ${i === 3 ? 'is-crimson' : ''}`}
+                          style={{ width: `${Math.min(100, step.pct)}%` }}
+                        />
+                      </div>
+                    </div>
                   ))}
                 </div>
 
-                <label className="adm-search-field">
-                  <Search size={14} strokeWidth={2} />
-                  <input
-                    type="search"
-                    placeholder="Search name, email, or phone..."
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                  />
-                </label>
-              </div>
-
-              {filteredUsers.length === 0 ? (
-                <p className="adm-empty-state">No matching users found.</p>
-              ) : (
-                <div className="adm-table-scroll">
-                  <table className="adm-table">
-                    <thead>
-                      <tr>
-                        <th>User</th>
-                        <th>WhatsApp</th>
-                        <th>Listings</th>
-                        <th>Provider</th>
-                        <th>Joined (IST)</th>
-                        <th>Last Active</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredUsers.map((user) => (
-                        <tr key={user.id}>
-                          <td>
-                            <div className="adm-u-cell">
-                              <span className="adm-u-avatar">
-                                {getInitial(user.name, user.email)}
-                              </span>
-                              <div className="adm-u-text">
-                                <strong>
-                                  {user.name}
-                                  {user.role === 'admin' ? (
-                                    <span className="adm-role-tag">owner</span>
-                                  ) : null}
-                                </strong>
-                                <span>{user.email}</span>
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            {user.whatsappVerified ? (
-                              <span className="adm-status-pill is-verified">
-                                <CheckCircle2 size={12} strokeWidth={2.3} />
-                                <span>
-                                  {user.phone ? `+91 ${user.phone}` : 'Verified'}
-                                </span>
-                              </span>
-                            ) : user.phone ? (
-                              <span className="adm-muted-val">
-                                +91 {user.phone}
-                              </span>
-                            ) : (
-                              <span className="adm-muted-val">Not linked</span>
-                            )}
-                          </td>
-                          <td>
-                            <span className="adm-count-val">
-                              {user.ticketsCount || 0}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="adm-provider-tag">
-                              {user.provider}
-                            </span>
-                          </td>
-                          <td className="adm-date-td">
-                            {formatDateTimeIst(user.createdAt)}
-                          </td>
-                          <td className="adm-date-td">
-                            {formatDateTimeIst(user.lastSignInAt)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="adm-cat-block">
+                  <span className="adm-cat-title">active by category</span>
+                  <div className="adm-cat-chips">
+                    {MODE_LABELS.map(({ key, label }) => {
+                      const n = counts.byMode?.[key] ?? 0;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`adm-cat-chip ${n > 0 ? 'has-val' : ''}`}
+                          onClick={() => {
+                            setListingModeFilter(key);
+                            setActiveTab('listings');
+                          }}
+                        >
+                          <TravelModeIllustration
+                            mode={key}
+                            active={n > 0}
+                            className="adm-cat-svg"
+                          />
+                          <span>{label}</span>
+                          <strong>{n}</strong>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
+              </div>
             </section>
-          ) : (
-            <section className="adm-surface-card">
-              <div className="adm-surface-head is-toolbar">
-                <div className="adm-filter-group">
-                  <button
-                    type="button"
-                    className={`adm-seg-btn ${
-                      listingModeFilter === 'all' ? 'is-active' : ''
-                    }`}
-                    onClick={() => setListingModeFilter('all')}
-                  >
-                    All ({recentListings.length})
-                  </button>
-                  {MODE_LABELS.map(({ key, label }) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`adm-seg-btn ${
-                        listingModeFilter === key ? 'is-active' : ''
-                      }`}
-                      onClick={() => setListingModeFilter(key)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
 
-                <label className="adm-search-field">
-                  <Search size={14} strokeWidth={2} />
-                  <input
-                    type="search"
-                    placeholder="Search title, route, seller..."
-                    value={listingSearch}
-                    onChange={(e) => setListingSearch(e.target.value)}
-                  />
-                </label>
+            <section className="adm-card is-table-card">
+              <div className="adm-surface-head">
+                <div>
+                  <h2 className="adm-card-title">latest signups</h2>
+                  <p className="adm-card-sub">
+                    most recent accounts registered on catch your ticket
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="adm-view-all-btn"
+                  onClick={() => setActiveTab('users')}
+                >
+                  <span>view all {allUsers.length} users</span>
+                  <SharpArrow className="adm-arrow-sm" />
+                </button>
               </div>
 
-              {filteredListings.length === 0 ? (
-                <p className="adm-empty-state">No matching listings found.</p>
-              ) : (
-                <div className="adm-table-scroll">
-                  <table className="adm-table">
-                    <thead>
-                      <tr>
-                        <th>Listing</th>
-                        <th>Route / Venue</th>
-                        <th>Seller</th>
-                        <th>Price</th>
-                        <th>Status</th>
-                        <th>Posted</th>
-                        <th />
+              <div className="adm-table-scroll">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>user</th>
+                      <th>whatsapp</th>
+                      <th>listings</th>
+                      <th>joined</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allUsers.slice(0, 6).map((user) => (
+                      <tr key={user.id}>
+                        <td>
+                          <div className="adm-u-cell">
+                            <span className="adm-u-avatar">
+                              {getInitial(user.name, user.email)}
+                            </span>
+                            <div className="adm-u-text">
+                              <strong>
+                                {user.name}
+                                {user.role === 'admin' ? (
+                                  <span className="adm-owner-tag">owner</span>
+                                ) : null}
+                              </strong>
+                              <span>{user.email}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="adm-wa-wrap">
+                            {user.whatsappVerified ? (
+                              <VerifiedSellerBadge variant="stamp" />
+                            ) : (
+                              <span className="adm-muted-val">
+                                {user.phone ? 'unverified' : 'not linked'}
+                              </span>
+                            )}
+                            {user.phone ? (
+                              <span className="adm-phone-num">
+                                +91 {user.phone}
+                              </span>
+                            ) : null}
+                          </div>
+                        </td>
+                        <td>
+                          <span className="adm-count-val">
+                            {user.ticketsCount || 0}
+                          </span>
+                        </td>
+                        <td className="adm-date-td">
+                          {formatDateShortIst(user.createdAt)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {filteredListings.map((item) => (
-                        <tr key={item.id}>
-                          <td>
-                            <div className="adm-listing-cell">
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        ) : activeTab === 'users' ? (
+          <section className="adm-card is-table-card">
+            <div className="adm-surface-head is-toolbar">
+              <div className="adm-filter-pills">
+                {[
+                  { id: 'all', label: `all (${allUsers.length})` },
+                  {
+                    id: 'verified',
+                    label: `verified (${counts.verifiedSellersCount})`,
+                  },
+                  {
+                    id: 'sellers',
+                    label: `sellers (${counts.activeSellersCount || 0})`,
+                  },
+                  {
+                    id: 'admins',
+                    label: `owner (${counts.adminsCount})`,
+                  },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={`adm-seg-pill ${
+                      userFilter === tab.id ? 'is-active' : ''
+                    }`}
+                    onClick={() => setUserFilter(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="adm-search-pill">
+                <Search size={14} strokeWidth={2.1} />
+                <input
+                  type="search"
+                  placeholder="search name, email, or phone..."
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                />
+              </label>
+            </div>
+
+            {filteredUsers.length === 0 ? (
+              <p className="adm-empty-state">no matching users found.</p>
+            ) : (
+              <div className="adm-table-scroll">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>user</th>
+                      <th>whatsapp</th>
+                      <th>listings</th>
+                      <th>provider</th>
+                      <th>joined (IST)</th>
+                      <th>last active</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredUsers.map((user) => (
+                      <tr key={user.id}>
+                        <td>
+                          <div className="adm-u-cell">
+                            <span className="adm-u-avatar">
+                              {getInitial(user.name, user.email)}
+                            </span>
+                            <div className="adm-u-text">
+                              <strong>
+                                {user.name}
+                                {user.role === 'admin' ? (
+                                  <span className="adm-owner-tag">owner</span>
+                                ) : null}
+                              </strong>
+                              <span>{user.email}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="adm-wa-wrap">
+                            {user.whatsappVerified ? (
+                              <VerifiedSellerBadge variant="stamp" />
+                            ) : (
+                              <span className="adm-muted-val">
+                                {user.phone ? 'unverified' : 'not linked'}
+                              </span>
+                            )}
+                            {user.phone ? (
+                              <span className="adm-phone-num">
+                                +91 {user.phone}
+                              </span>
+                            ) : null}
+                          </div>
+                        </td>
+                        <td>
+                          <span className="adm-count-val">
+                            {user.ticketsCount || 0}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="adm-provider-pill">
+                            {user.provider}
+                          </span>
+                        </td>
+                        <td className="adm-date-td">
+                          {formatDateTimeIst(user.createdAt)}
+                        </td>
+                        <td className="adm-date-td">
+                          {formatDateTimeIst(user.lastSignInAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        ) : (
+          <section className="adm-card is-table-card">
+            <div className="adm-surface-head is-toolbar">
+              <div className="adm-filter-pills">
+                <button
+                  type="button"
+                  className={`adm-seg-pill ${
+                    listingModeFilter === 'all' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setListingModeFilter('all')}
+                >
+                  all ({recentListings.length})
+                </button>
+                {MODE_LABELS.map(({ key, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`adm-seg-pill ${
+                      listingModeFilter === key ? 'is-active' : ''
+                    }`}
+                    onClick={() => setListingModeFilter(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="adm-search-pill">
+                <Search size={14} strokeWidth={2.1} />
+                <input
+                  type="search"
+                  placeholder="search title, route, seller..."
+                  value={listingSearch}
+                  onChange={(e) => setListingSearch(e.target.value)}
+                />
+              </label>
+            </div>
+
+            {filteredListings.length === 0 ? (
+              <p className="adm-empty-state">no matching listings found.</p>
+            ) : (
+              <div className="adm-table-scroll">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>listing</th>
+                      <th>route / venue</th>
+                      <th>seller</th>
+                      <th>price</th>
+                      <th>status</th>
+                      <th>posted</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredListings.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <div className="adm-listing-cell">
+                            <TravelModeIllustration
+                              mode={item.mode}
+                              active
+                              className="adm-cat-svg"
+                            />
+                            <div className="adm-listing-copy">
                               <span className="adm-mode-tag">{item.mode}</span>
                               <strong>{item.serviceName}</strong>
                             </div>
-                          </td>
-                          <td className="adm-route-td">
-                            {isSwappableRouteMode(item.mode)
-                              ? `${item.from} → ${item.to}`
-                              : `${item.from} · ${item.to}`}
-                          </td>
-                          <td>{item.hostName}</td>
-                          <td className="adm-price-td">
-                            {item.price ? `₹${item.price}` : '—'}
-                          </td>
-                          <td>
-                            <span
-                              className={`adm-status-pill ${
-                                item.availability === 'sold'
-                                  ? 'is-sold'
-                                  : item.availability === 'on hold'
-                                    ? 'is-hold'
-                                    : 'is-verified'
-                              }`}
-                            >
-                              {item.availability}
-                            </span>
-                          </td>
-                          <td className="adm-date-td">
-                            {formatDateShortIst(item.createdAt)}
-                          </td>
-                          <td>
-                            <a
-                              href={buildShortTicketUrl(item)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="adm-ext-link"
-                              aria-label="Open listing"
-                            >
-                              <ExternalLink size={14} />
-                            </a>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-        </main>
-      </div>
+                          </div>
+                        </td>
+                        <td className="adm-route-td">
+                          {isSwappableRouteMode(item.mode)
+                            ? `${item.from} → ${item.to}`
+                            : `${item.from} · ${item.to}`}
+                        </td>
+                        <td>
+                          <div className="adm-wa-wrap">
+                            <span>{item.hostName}</span>
+                            {item.whatsappVerified ? (
+                              <VerifiedSellerBadge variant="stamp" />
+                            ) : null}
+                          </div>
+                        </td>
+                        <td className="adm-price-td">
+                          {item.price ? `₹${item.price}` : '—'}
+                        </td>
+                        <td>
+                          <span
+                            className={`adm-avail-pill ${
+                              item.availability === 'sold'
+                                ? 'is-sold'
+                                : item.availability === 'on hold'
+                                  ? 'is-hold'
+                                  : 'is-avail'
+                            }`}
+                          >
+                            {item.availability}
+                          </span>
+                        </td>
+                        <td className="adm-date-td">
+                          {formatDateShortIst(item.createdAt)}
+                        </td>
+                        <td>
+                          <a
+                            href={buildShortTicketUrl(item)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="adm-ext-link"
+                            aria-label="Open listing"
+                          >
+                            <Ticket size={14} strokeWidth={2.1} />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
     </div>
   );
 }
