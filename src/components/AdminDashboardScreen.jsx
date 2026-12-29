@@ -6,11 +6,8 @@ import {
   LogOut,
   RefreshCw,
   Search,
-  ShieldCheck,
   Ticket,
-  TrendingUp,
   Users,
-  Zap,
 } from 'lucide-react';
 import { fetchAdminMetrics } from '../data/adminStore';
 import { isSwappableRouteMode } from '../utils/routeMatcher';
@@ -298,10 +295,6 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
               catch <span className="adm-wordmark-red">your</span> ticket
             </span>
           </button>
-          <span className="adm-env-pill">
-            <span className="adm-live-dot" />
-            <span>Production Console</span>
-          </span>
         </div>
 
         <nav className="adm-side-nav" aria-label="Dashboard sections">
@@ -467,77 +460,38 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
             <>
               <section className="adm-kpi-row" aria-label="Key Metrics">
                 <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Total Users</span>
-                    <span className="adm-kpi-icon-box">
-                      <Users size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">{counts.totalUsers}</strong>
-                    {counts.newUsersLast7Days > 0 ? (
-                      <span className="adm-delta is-positive">
-                        +{counts.newUsersLast7Days} · 7d
-                      </span>
-                    ) : null}
-                  </div>
+                  <span className="adm-kpi-name">Total Users</span>
+                  <strong className="adm-kpi-num">{counts.totalUsers}</strong>
                   <p className="adm-kpi-foot">
-                    {counts.newUsersToday} joined today ·{' '}
-                    {counts.authUsersCount} auth accounts
+                    {counts.newUsersToday} joined today
                   </p>
                 </article>
 
                 <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Verified Sellers</span>
-                    <span className="adm-kpi-icon-box is-green">
-                      <ShieldCheck size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">
-                      {counts.verifiedSellersCount}
-                    </strong>
-                    <span className="adm-delta">{verifiedPct}% rate</span>
-                  </div>
+                  <span className="adm-kpi-name">Verified Sellers</span>
+                  <strong className="adm-kpi-num">
+                    {counts.verifiedSellersCount}
+                  </strong>
                   <p className="adm-kpi-foot">
-                    WhatsApp confirmed out of {counts.totalUsers} users
+                    Out of {counts.totalUsers} users
                   </p>
                 </article>
 
                 <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Active Sellers</span>
-                    <span className="adm-kpi-icon-box">
-                      <TrendingUp size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">
-                      {counts.activeSellersCount || 0}
-                    </strong>
-                    <span className="adm-delta">{sellersPct}% hosted</span>
-                  </div>
+                  <span className="adm-kpi-name">Active Sellers</span>
+                  <strong className="adm-kpi-num">
+                    {counts.activeSellersCount || 0}
+                  </strong>
                   <p className="adm-kpi-foot">
-                    Users who posted at least 1 listing
+                    Posted at least 1 listing
                   </p>
                 </article>
 
                 <article className="adm-kpi">
-                  <div className="adm-kpi-top">
-                    <span className="adm-kpi-name">Live Listings</span>
-                    <span className="adm-kpi-icon-box is-red">
-                      <Zap size={16} strokeWidth={2} />
-                    </span>
-                  </div>
-                  <div className="adm-kpi-num-row">
-                    <strong className="adm-kpi-num">
-                      {counts.ticketsActive}
-                    </strong>
-                    <span className="adm-delta">
-                      {counts.ticketsSold} sold
-                    </span>
-                  </div>
+                  <span className="adm-kpi-name">Live Listings</span>
+                  <strong className="adm-kpi-num">
+                    {counts.ticketsActive}
+                  </strong>
                   <p className="adm-kpi-foot">
                     {counts.urgentRequestsActive} active urgent requests
                   </p>
