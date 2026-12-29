@@ -265,11 +265,9 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
   const sellersPct = Math.round(
     ((counts.activeSellersCount || 0) / totalBase) * 100,
   );
-  const termsPct = Math.round((counts.termsAcceptedCount / totalBase) * 100);
 
   const funnelSteps = [
     { label: 'Signed up', count: counts.totalUsers, pct: 100 },
-    { label: 'Accepted Terms', count: counts.termsAcceptedCount, pct: termsPct },
     {
       label: 'Verified WhatsApp',
       count: counts.verifiedSellersCount,
@@ -281,6 +279,11 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
       pct: sellersPct,
     },
   ];
+
+  const activeCategoryItems = MODE_LABELS.map((item) => ({
+    ...item,
+    count: counts.byMode?.[item.key] ?? 0,
+  })).filter((item) => item.count > 0);
 
   return (
     <div className="adm-shell">
@@ -535,19 +538,17 @@ function AdminDashboardScreen({ currentUser, onSignOut, onBackHome }) {
                     <span className="adm-cat-mini-title">
                       Active by category
                     </span>
-                    <div className="adm-cat-chips">
-                      {MODE_LABELS.map(({ key, label }) => {
-                        const n = counts.byMode?.[key] ?? 0;
-                        return (
-                          <span
-                            key={key}
-                            className={`adm-cat-chip ${n > 0 ? 'has-val' : ''}`}
-                          >
-                            {label} <strong>{n}</strong>
+                    {activeCategoryItems.length > 0 ? (
+                      <div className="adm-cat-chips">
+                        {activeCategoryItems.map(({ key, label, count }) => (
+                          <span key={key} className="adm-cat-chip has-val">
+                            {label} <strong>{count}</strong>
                           </span>
-                        );
-                      })}
-                    </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="adm-cat-empty">No active listings yet</p>
+                    )}
                   </div>
                 </div>
               </section>
