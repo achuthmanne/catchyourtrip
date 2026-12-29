@@ -86,6 +86,13 @@ export default async function handler(req, res) {
     showCount ? `${qtyText} available` : 'Available'
   } (${modeLabel}) ${descPlace} on ${humanDate}${ticket.departure_time ? ` at ${ticket.departure_time}` : ''}${priceText ? ` at ${priceText}` : ''}.${showSeatClass ? ` ${seatDescLabel}: ${ticket.seat_class || 'Standard'}.` : ''} Connect directly on WhatsApp via catch your ticket.`;
 
+  const validFromDate = ticket.created_at
+    ? new Date(ticket.created_at)
+    : new Date();
+  const validFromIso = Number.isNaN(validFromDate.getTime())
+    ? new Date().toISOString()
+    : validFromDate.toISOString();
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -94,6 +101,11 @@ export default async function handler(req, res) {
         name: `${ticket.service_name} (${titlePlace})`,
         description,
         category: ticket.mode,
+        sku: ticket.id,
+        brand: {
+          '@type': 'Brand',
+          name: 'catch your ticket',
+        },
         image: `${SITE_ORIGIN}/og-share.jpg?v=2`,
         url: canonicalUrl,
         offers: {
@@ -102,7 +114,42 @@ export default async function handler(req, res) {
           priceCurrency: 'INR',
           price: Number(ticket.price) || 0,
           availability: 'https://schema.org/InStock',
+          validFrom: validFromIso,
           validThrough: ticket.journey_date,
+          priceValidUntil: ticket.journey_date,
+          hasMerchantReturnPolicy: {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: 'IN',
+            returnPolicyCategory:
+              'https://schema.org/MerchantReturnNotPermitted',
+          },
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: {
+              '@type': 'MonetaryAmount',
+              value: 0,
+              currency: 'INR',
+            },
+            shippingDestination: {
+              '@type': 'DefinedRegion',
+              addressCountry: 'IN',
+            },
+            deliveryTime: {
+              '@type': 'ShippingDeliveryTime',
+              handlingTime: {
+                '@type': 'QuantitativeValue',
+                minValue: 0,
+                maxValue: 0,
+                unitCode: 'DAY',
+              },
+              transitTime: {
+                '@type': 'QuantitativeValue',
+                minValue: 0,
+                maxValue: 0,
+                unitCode: 'DAY',
+              },
+            },
+          },
         },
       },
       {
