@@ -844,6 +844,8 @@
 .boarding-pass-body {
   min-width: 0;
   padding: 26px 28px 20px;
+  display: flex;
+  flex-direction: column;
 }
 
 .bp-top-row {
@@ -1006,11 +1008,19 @@
   padding: 0 18px;
 }
 
+.bp-details-grid:has(+ .bp-notes) {
+  margin-bottom: 20px;
+}
+
 .boarding-pass-body.is-no-route .bp-details-grid,
-.boarding-pass-body.is-no-route .bp-notes,
 .boarding-pass-body.is-no-route .bp-vote-summary {
   padding-left: 0;
   padding-right: 0;
+}
+
+.boarding-pass-body.is-no-route .bp-notes {
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .bp-details-grid > div {
@@ -1494,12 +1504,14 @@
 }
 
 .bp-notes {
-  margin: 14px 0 0;
-  padding: 0 18px;
+  margin: auto 18px 0;
+  padding: 14px 8px 2px;
+  border-top: 1px solid #e4e4e7;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   line-height: 1.5;
-  color: #0a0a0a;
+  color: #52525b;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
@@ -1869,16 +1881,28 @@
     padding: 0 10px;
   }
 
-  .bp-notes,
+  .bp-details-grid:has(+ .bp-notes) {
+    margin-bottom: 16px;
+  }
+
+  .bp-notes {
+    margin: auto 10px 0;
+    padding: 12px 6px 2px;
+  }
+
   .bp-vote-summary {
     padding: 0 10px;
   }
 
   .boarding-pass-body.is-no-route .bp-details-grid,
-  .boarding-pass-body.is-no-route .bp-notes,
   .boarding-pass-body.is-no-route .bp-vote-summary {
     padding-left: 0;
     padding-right: 0;
+  }
+
+  .boarding-pass-body.is-no-route .bp-notes {
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .bp-label {

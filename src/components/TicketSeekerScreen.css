@@ -424,6 +424,8 @@
   flex: 1;
   min-width: 0;
   padding: 24px 26px 18px;
+  display: flex;
+  flex-direction: column;
 }
 
 .seeker-card-top {
@@ -601,10 +603,18 @@
   padding: 0 18px;
 }
 
-.seeker-ticket-body.is-no-route .st-details-grid,
-.seeker-ticket-body.is-no-route .st-notes {
+.st-details-grid:not(:last-child) {
+  margin-bottom: 20px;
+}
+
+.seeker-ticket-body.is-no-route .st-details-grid {
   padding-left: 0;
   padding-right: 0;
+}
+
+.seeker-ticket-body.is-no-route .st-notes {
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .st-details-grid > div {
@@ -711,12 +721,14 @@
 }
 
 .st-notes {
-  margin: 14px 0 0;
-  padding: 0 18px;
+  margin: auto 18px 0;
+  padding: 14px 8px 2px;
+  border-top: 1px solid #e4e4e7;
   font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   line-height: 1.5;
-  color: #0a0a0a;
+  color: #52525b;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
@@ -1196,16 +1208,24 @@
     font-size: 0.94rem;
   }
 
+  .st-details-grid:not(:last-child) {
+    margin-bottom: 16px;
+  }
+
   .st-notes {
-    margin-top: 10px;
-    padding: 0 10px;
+    margin: auto 10px 0;
+    padding: 12px 6px 2px;
     font-size: 0.8rem;
   }
 
-  .seeker-ticket-body.is-no-route .st-details-grid,
-  .seeker-ticket-body.is-no-route .st-notes {
+  .seeker-ticket-body.is-no-route .st-details-grid {
     padding-left: 0;
     padding-right: 0;
+  }
+
+  .seeker-ticket-body.is-no-route .st-notes {
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .st-stub {
